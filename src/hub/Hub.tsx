@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { NodoMark } from '../arcade/brand/NodoMark'
 import { games, type GameEntry } from '../arcade/games'
 // Miniaturas livianas (una pose de cada juego). El lobby no carga nada más de los juegos.
-import cartaThumb from '../games/carta/assets/art/papa-noel.webp'
+import cartaThumb from '../games/carta/assets/poses/santa/saludando.webp'
 import bolasThumb from '../games/hasta-las-bolas/assets/characters/santa/celebrate.webp'
 
 const INK = '#4a151d'

@@ -1,6 +1,6 @@
 # Integración de arte
 
-Escrito para quien prepara o integra ilustraciones de **Papá Noel está hasta las bolas** (juego 1). Para "Tu carta a Papá Noel", ver [CARTA.md](CARTA.md).
+Escrito para quien prepara o integra ilustraciones de **Papá Noel está hasta las bolas** (juego 1). Para "Tu carta a Papá Noel" (pack de poses de Work, pipeline `CARTA.poses`, auditoría con `scripts/audit-poses.mjs` y cómo sumar poses), ver [CARTA.md](CARTA.md#assets).
 
 ## Cómo está armada la animación
 

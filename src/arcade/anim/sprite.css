@@ -16,6 +16,10 @@
   transform-origin: 50% 100%;
 }
 .sprite.is-flipped > .sprite__motion { scale: -1 1; }
+/* Cambio de estado: el clip nuevo aparece encima del anterior en un fundido corto (ver Sprite.tsx). */
+.sprite__motion.is-entering > .sprite__frame { animation: sprite-in .09s ease-out both; }
+.sprite__motion.is-leaving { z-index: 0; }
+@keyframes sprite-in { from { opacity: 0; } to { opacity: 1; } }
 
 .sprite__frame { position: absolute; inset: 0; visibility: hidden; }
 .sprite__frame.is-on { visibility: visible; }
@@ -67,6 +71,8 @@
 .motion--peek { animation: m-peek 4.6s ease-in-out infinite; }
 .motion--nod { animation: m-nod 1.4s ease-in-out infinite; }
 .motion--pop { animation: m-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.motion--scribble { animation: m-scribble .56s ease-in-out infinite; }
+.motion--wave { animation: m-wave 1.15s ease-in-out infinite; }
 
 @keyframes m-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, .985); } }
 @keyframes m-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
@@ -103,6 +109,14 @@
   70% { transform: translateX(-2%) rotate(-1deg); }
 }
 @keyframes m-nod { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(2deg) translateY(.6%); } 50% { transform: rotate(-1deg); } }
+/* Escribir: la cabeza y el lápiz bajan un poquito al trazar (sobre una pose quieta de escritura). */
+@keyframes m-scribble {
+  0%, 100% { transform: rotate(0) translateY(0) scale(1, 1); }
+  35% { transform: rotate(1.3deg) translateY(.5%) scale(1.006, .992); }
+  65% { transform: rotate(-.4deg) translateY(0) scale(1, 1); }
+}
+/* Saludar: vaivén suave desde los pies, más vivo que "sway". */
+@keyframes m-wave { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg) translateY(-.6%); } }
 @keyframes m-pop { 0% { transform: scale(.6, 1.2); } 60% { transform: scale(1.06, .95); } 100% { transform: scale(1); } }
 
 .sprite__debug {

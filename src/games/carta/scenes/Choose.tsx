@@ -20,9 +20,9 @@ export function Choose({ selected, onSelect, onNext, onBack }: Props) {
       <h2 id="choose-title" className="scene-title">¿Quién te acompaña a escribir?</h2>
 
       <div className="choose__row" role="radiogroup" aria-label="Elegí tu personaje">
-        {order.map((id, i) => {
+        {order.map(id => {
           const isOn = selected === id
-          const state = isOn ? 'happy' : 'idle'
+          const state = isOn ? 'chosen' : 'idle'
           return (
             <button
               key={id}
@@ -33,8 +33,7 @@ export function Choose({ selected, onSelect, onNext, onBack }: Props) {
             >
               <span className="kid-pick__spot" aria-hidden="true" />
               <span className="kid-pick__sprite">
-                {/* El de la derecha mira hacia el centro. */}
-                <Sprite character={kids[id]} state={state} flip={i === 1} />
+                <Sprite character={kids[id]} state={state} />
               </span>
               {isOn && <Burst key={id} />}
               <span className="kid-pick__label">{kids[id].name}</span>

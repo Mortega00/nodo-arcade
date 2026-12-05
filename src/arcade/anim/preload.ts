@@ -11,3 +11,15 @@ export function preloadCharacters(characters: Character[]): void {
   }
   urls.forEach(url => { const img = new Image(); img.src = url; img.decode?.().catch(() => {}) })
 }
+
+/** Precarga solo las poses que usan ciertos estados (para no bajar un pack entero antes de tiempo). */
+export function preloadStates<S extends string>(character: Character<S>, states: S[]): void {
+  const urls = new Set<string>()
+  for (const state of states) {
+    for (const frame of character.clips[state]?.frames ?? []) {
+      const pose = character.poses[frame.pose]
+      if (pose && pose.kind !== 'parts') urls.add(pose.src)
+    }
+  }
+  urls.forEach(url => { const img = new Image(); img.src = url; img.decode?.().catch(() => {}) })
+}

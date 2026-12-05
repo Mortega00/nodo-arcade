@@ -46,20 +46,28 @@
 .night__barrio { height: 26%; }
 .sleigh-pass {
   position: absolute;
-  top: 19%;
+  top: 15%;
   left: 0;
-  width: clamp(150px, 38vw, 300px);
+  width: clamp(210px, 58vw, 440px);
   animation: sleigh 13s linear infinite;
   animation-delay: 1.2s;
   transform: translateX(-110%);
 }
-.sleigh-pass img { width: 100%; height: auto; filter: drop-shadow(0 0 10px #fff2b066); }
+/* Equipo armado sobre las proporciones del arte aprobado (1774 × 887): trineo atrás, tres renos en diagonal. */
+.sleigh-team { position: relative; aspect-ratio: 2; filter: drop-shadow(0 0 10px #fff2b055); }
+.sleigh-team__sleigh { position: absolute; left: 0; top: 16.9%; width: 35.9%; height: auto; animation: sleigh-bob .68s ease-in-out infinite; }
+.sleigh-team__reno { position: absolute; height: 60%; animation: gallop .34s ease-in-out infinite; }
+.sleigh-team__reno--1 { left: 29%; top: 23%; z-index: 3; }
+.sleigh-team__reno--2 { left: 50.5%; top: 7%; z-index: 2; animation-delay: -.17s; }
+.sleigh-team__reno--3 { left: 71%; top: -9%; z-index: 1; }
+@keyframes gallop { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5%; } }
+@keyframes sleigh-bob { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -2%; rotate: -1.5deg; } }
 .sleigh-pass::after {
   content: '';
   position: absolute;
   right: 92%;
-  top: 46%;
-  width: 70%;
+  top: 62%;
+  width: 50%;
   height: 4px;
   border-radius: 4px;
   background: linear-gradient(90deg, transparent, #fff2b0aa);
@@ -165,7 +173,23 @@
   gap: 14px;
   padding: calc(max(12px, env(safe-area-inset-top)) + 58px) 12px 28px;
 }
-.write__letter { width: min(94vw, 560px); }
+.write__letter { position: relative; width: min(94vw, 560px); container-type: inline-size; }
+/*
+ * El chico se sienta en el borde inferior izquierdo de la carta, con las piernas colgando del papel.
+ * Medidas en cqw (ancho de la carta; alto de la carta = 130,65cqw). La caja mide 32cqw de alto y se ubica
+ * para que la punta del lápiz (ancla "lapiz" de la pose, --tip-x/--tip-y en % de la caja) caiga sobre el
+ * margen del papel, en (11cqw, 125cqw). El texto termina antes (letter.css: bottom 18,5 %): no lo tapa.
+ */
+.write__kid {
+  --h: 42cqw;
+  position: absolute;
+  z-index: 3;
+  left: calc(11cqw - var(--h) * var(--aspect) * var(--tip-x) / 100);
+  top: calc(125cqw - var(--h) * var(--tip-y) / 100);
+  height: var(--h);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px #0005);
+}
 .write__side { width: min(94vw, 560px); display: flex; flex-direction: column; gap: 14px; }
 .write__buddy { display: flex; align-items: flex-end; gap: 10px; }
 .write__buddy .bubble { order: 2; flex: 1; margin-bottom: 30px; }
@@ -181,7 +205,7 @@
   border-bottom: 3px solid var(--ink);
   transform: rotate(45deg);
 }
-.write__kid { height: 130px; flex: none; }
+.write__side { margin-top: 22px; }
 
 .tools {
   padding: 12px 12px 14px;
@@ -238,12 +262,13 @@
     min-height: var(--screen-h);
     padding: 24px clamp(16px, 3vw, 48px);
   }
-  .write__letter { grid-column: 2; grid-row: 1; width: min(calc((var(--screen-h) - 48px) * .7654), 42vw); }
+  /* Un poco más baja que la pantalla: las piernas del chico cuelgan debajo del borde de la carta. */
+  .write__letter { grid-column: 2; grid-row: 1; width: min(calc((var(--screen-h) - 120px) * .7654), 42vw); margin-bottom: 60px; }
   .write__side { display: contents; }
-  .write__buddy { grid-column: 1; grid-row: 1; flex-direction: column; align-items: center; }
-  .write__buddy .bubble { order: 0; margin: 0 0 6px; text-align: center; }
-  .write__buddy .bubble::before { left: 50%; bottom: -12px; margin-left: -9px; transform: rotate(-45deg); }
-  .write__kid { height: min(46vh, 380px); }
+  .write__side { margin-top: 0; }
+  .write__buddy { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-end; align-self: end; margin-bottom: 21vh; }
+  .write__buddy .bubble { order: 0; margin: 0; text-align: center; }
+  .write__buddy .bubble::before { left: auto; right: -12px; bottom: 12px; transform: rotate(-135deg); }
   .tools { grid-column: 3; grid-row: 1; align-self: center; margin-bottom: 90px; }
   .write__done { grid-column: 3; grid-row: 1; align-self: end; margin-bottom: 8vh; }
   .sticker-tray { grid-template-columns: repeat(4, 1fr); }
@@ -251,13 +276,83 @@
 
 /* ---------- 4 · Sobre ---------- */
 .scene-title--desk { padding: calc(max(12px, env(safe-area-inset-top)) + 64px) 64px 0; font-size: clamp(1.45rem, 6vw, 2.4rem); }
-.envelope-scene { display: flex; flex-direction: column; align-items: center; }
+.envelope-scene { position: relative; height: var(--screen-h); overflow: hidden; }
+.envelope-scene .scene-title { position: relative; z-index: 5; }
+
+/* Plano general: el chico sentado sobre el escritorio, con su carta en las manos. */
+.env-wide {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  transform-origin: 50% 70%;
+  transition: opacity .35s ease, transform .6s cubic-bezier(.5, 0, .3, 1);
+}
+.env-wide__kid {
+  --h: min(48vh, calc(var(--screen-h) - 330px), 120vw);
+  position: absolute;
+  left: 50%;
+  bottom: 150px;
+  height: var(--h);
+  aspect-ratio: var(--aspect);
+  translate: -50% 0;
+}
+.env-wide__kid::before {
+  /* Sombra de apoyo sobre la madera. */
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -3%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #3a1a0e77, transparent);
+}
+.env-wide__say {
+  /* Arriba de la cabeza, centrado: entra entero en cualquier ancho, sea cual sea la pose. */
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  translate: -50% 0;
+  max-width: 13em;
+  white-space: nowrap;
+  animation: bubble-in .35s cubic-bezier(.3, 1.5, .5, 1);
+}
+.env-wide__burst { position: absolute; left: 50%; top: 40%; }
+/* El sobre sale de la mano: arranca en el ancla "sobre" de la pose y se va al cielo. */
+.env-fly {
+  position: absolute;
+  left: var(--gx);
+  top: var(--gy);
+  width: var(--gw);
+  translate: -50% -50%;
+  rotate: var(--grot);
+  z-index: 3;
+  animation: env-fly .95s cubic-bezier(.45, 0, .55, 1) forwards;
+}
+@keyframes env-fly {
+  0% { transform: none; }
+  25% { transform: translate(-10%, 10%) scale(1.15) rotate(-6deg); }
+  100% { transform: translate(140%, -260%) scale(.35) rotate(25deg); opacity: .9; }
+}
+
+/* Plano detalle: la carta real. Cámara: el general se acerca a las manos y el detalle aparece. */
+.env-insert {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding-top: calc(max(12px, env(safe-area-inset-top)) + 140px);
+  transition: opacity .4s ease, transform .6s cubic-bezier(.5, 0, .3, 1);
+}
+.shot-insert .env-wide { opacity: 0; transform: scale(1.45); }
+.shot-wide .env-insert { opacity: 0; transform: scale(.72) translateY(18%); pointer-events: none; }
 .env-stage {
   --S: min(78vw, 380px, 46vh, calc(var(--screen-h) * .62 - 120px));
   position: relative;
   width: var(--S);
   height: calc(var(--S) * 1.5);
-  margin-top: clamp(14px, 3vh, 30px);
 }
 .env-stage__env { display: contents; }
 .env-stage .env__body,
@@ -304,7 +399,6 @@
 @keyframes env-bounce { 30% { transform: translateY(-6%) scale(1.04, .96); } 60% { transform: translateY(0) scale(.98, 1.03); } }
 @keyframes seal-shine { 50% { filter: brightness(1.25) drop-shadow(0 0 8px #ffe07a); } }
 
-.env-kid { position: absolute; left: max(1%, calc(50% - 330px)); bottom: 112px; height: clamp(92px, 17vh, 200px); z-index: 4; }
 .env-actions {
   position: absolute;
   left: 0;
@@ -323,5 +417,6 @@
 .env-actions .btn--ghost { min-height: 40px; font-size: .95rem; padding: .3em 1em; }
 @media (min-width: 900px) and (orientation: landscape) {
   .env-stage { --S: min(40vw, 420px, 44vh); }
-  .env-kid { left: max(3%, calc(50% - 620px)); bottom: 16vh; height: 40vh; }
+  .env-wide__kid { --h: min(60vh, calc(var(--screen-h) - 300px)); bottom: 13vh; }
+  .env-insert { padding-top: max(110px, 13vh); }
 }

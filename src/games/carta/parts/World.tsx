@@ -172,12 +172,22 @@ export function AerialVillage() {
 }
 
 /** Nieve que cae (capa HTML, va por encima de la escena). */
-export function Snow({ count = 34 }: { count?: number }) {
-  const r = seeded(3)
+export function Snow({ count = 34, near = false }: { count?: number; near?: boolean }) {
+  // near: copos grandes, rápidos y algo desenfocados delante de todo (paralaje: da profundidad).
+  const r = seeded(near ? 11 : 3)
   return (
-    <div className="snow" aria-hidden="true">
+    <div className={`snow${near ? ' snow--near' : ''}`} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <i key={i} style={{ left: `${r() * 100}%`, width: `${3 + r() * 5}px`, animationDuration: `${5 + r() * 6}s`, animationDelay: `${-r() * 10}s`, opacity: 0.5 + r() * 0.5 }} />
+        <i
+          key={i}
+          style={{
+            left: `${r() * 100}%`,
+            width: `${near ? 9 + r() * 7 : 3 + r() * 5}px`,
+            animationDuration: `${near ? 2.6 + r() * 1.6 : 5 + r() * 6}s`,
+            animationDelay: `${-r() * 10}s`,
+            opacity: near ? 0.55 + r() * 0.3 : 0.5 + r() * 0.5,
+          }}
+        />
       ))}
     </div>
   )

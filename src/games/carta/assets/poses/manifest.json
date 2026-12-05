@@ -1,0 +1,206 @@
+{
+ "santa": {
+  "box": {
+   "x": 170,
+   "y": 70,
+   "w": 684,
+   "h": 912
+  },
+  "w": 570,
+  "h": 760,
+  "actions": {
+   "idle": [
+    "idle"
+   ],
+   "recibiendo-carta": [
+    "recibiendo-carta"
+   ],
+   "agarrando-carta": [
+    "agarrando-carta"
+   ],
+   "sosteniendo-carta": [
+    "sosteniendo-carta"
+   ],
+   "abriendo-sobre": [
+    "abriendo-sobre"
+   ],
+   "leyendo": [
+    "leyendo"
+   ],
+   "emocionado": [
+    "emocionado"
+   ],
+   "feliz": [
+    "feliz"
+   ],
+   "saludando": [
+    "saludando"
+   ],
+   "final": [
+    "final"
+   ]
+  }
+ },
+ "nene": {
+  "box": {
+   "x": 185,
+   "y": 70,
+   "w": 627,
+   "h": 912
+  },
+  "w": 426,
+  "h": 620,
+  "actions": {
+   "idle": [
+    "idle"
+   ],
+   "elegido": [
+    "elegido"
+   ],
+   "escribiendo": [
+    "escribiendo"
+   ],
+   "pensando": [
+    "pensando"
+   ],
+   "mostrando-carta": [
+    "mostrando-carta"
+   ],
+   "doblando-carta": [
+    "doblando-carta"
+   ],
+   "sobre": [
+    "sobre"
+   ],
+   "saludando": [
+    "saludando"
+   ],
+   "mirando-cielo": [
+    "mirando-cielo"
+   ],
+   "feliz-final": [
+    "feliz-final"
+   ]
+  }
+ },
+ "nena": {
+  "box": {
+   "x": 212,
+   "y": 70,
+   "w": 583,
+   "h": 912
+  },
+  "w": 396,
+  "h": 620,
+  "actions": {
+   "idle": [
+    "idle"
+   ],
+   "elegida": [
+    "elegida"
+   ],
+   "escribiendo": [
+    "escribiendo"
+   ],
+   "pensando": [
+    "pensando"
+   ],
+   "mostrando-carta": [
+    "mostrando-carta"
+   ],
+   "doblando-carta": [
+    "doblando-carta"
+   ],
+   "sobre": [
+    "sobre"
+   ],
+   "saludando": [
+    "saludando"
+   ],
+   "mirando-cielo": [
+    "mirando-cielo"
+   ],
+   "feliz-final": [
+    "feliz-final"
+   ]
+  }
+ },
+ "duende": {
+  "box": {
+   "x": 181,
+   "y": 70,
+   "w": 661,
+   "h": 912
+  },
+  "w": 362,
+  "h": 500,
+  "actions": {
+   "esperando-cartas": [
+    "esperando-cartas"
+   ],
+   "caminando": [
+    "caminando-1",
+    "caminando-2",
+    "caminando-3"
+   ],
+   "corriendo-con-carta": [
+    "corriendo-con-carta-1",
+    "corriendo-con-carta-2"
+   ],
+   "senalando-buzon": [
+    "senalando-buzon"
+   ],
+   "sorprendido": [
+    "sorprendido"
+   ],
+   "festejando": [
+    "festejando"
+   ],
+   "asomandose": [
+    "asomandose"
+   ],
+   "saludando": [
+    "saludando"
+   ]
+  }
+ },
+ "reno": {
+  "box": {
+   "x": 41,
+   "y": 120,
+   "w": 941,
+   "h": 862
+  },
+  "w": 480,
+  "h": 440,
+  "actions": {
+   "quieto-sonriente": [
+    "quieto-sonriente"
+   ],
+   "parpadeando": [
+    "quieto-sonriente",
+    "parpadeando-2",
+    "parpadeando-3",
+    "parpadeando-4"
+   ],
+   "trotando": [
+    "trotando-1",
+    "trotando-2"
+   ],
+   "volando": [
+    "volando-1",
+    "volando-2"
+   ],
+   "tirando-trineo": [
+    "tirando-trineo-1",
+    "tirando-trineo-2"
+   ],
+   "frenando-suave": [
+    "frenando-suave"
+   ],
+   "festejando": [
+    "festejando"
+   ]
+  }
+ }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { preloadCharacters } from '../../arcade/anim/preload'
+import { preloadCharacters, preloadStates } from '../../arcade/anim/preload'
 import { loadMuted, play, setMuted } from './audio'
-import { castList, type KidId } from './cast'
+import { duende, helpers, kids, reno, type KidId } from './cast'
 import { emptyLetter, type Letter } from './letter'
 import { Choose } from './scenes/Choose'
 import { EnvelopeScene } from './scenes/EnvelopeScene'
@@ -11,6 +11,7 @@ import { Welcome } from './scenes/Welcome'
 import { Write } from './scenes/Write'
 import pueblo from './assets/art/pueblo.webp'
 import cartaPaper from './assets/art/carta.webp'
+import trineoSolo from './assets/art/trineo-solo.webp'
 
 export type Scene = 'bienvenida' | 'elegir' | 'escribir' | 'sobre' | 'viaje' | 'casa'
 const scenes: Scene[] = ['bienvenida', 'elegir', 'escribir', 'sobre', 'viaje', 'casa']
@@ -36,14 +37,25 @@ export default function App() {
   const [muted, setMutedState] = useState(loadMuted)
 
   useEffect(() => setMuted(muted), [muted])
+  // Precarga por etapas (los packs de poses pesan): lo de la bienvenida ya, el chico elegido al elegirlo,
+  // y Papá Noel, duendes y renos mientras la persona escribe, cuando el navegador está ocioso.
   useEffect(() => {
-    preloadCharacters(castList)
-    // Lo pesado del viaje se pide cuando el navegador está ocioso, mientras la persona escribe.
-    const later = () => preloadImages([pueblo, cartaPaper])
+    preloadStates(reno, ['idle', 'pull', 'pull-b'])
+    preloadStates(duende, ['peek'])
+    preloadStates(kids.nene, ['idle', 'chosen'])
+    preloadStates(kids.nena, ['idle', 'chosen'])
+    preloadImages([trineoSolo])
+  }, [])
+  useEffect(() => {
+    if (chosen) preloadCharacters([kids[kid]])
+  }, [kid, chosen])
+  useEffect(() => {
+    if (scene === 'bienvenida' || scene === 'elegir') return
+    const later = () => { preloadCharacters(helpers); preloadImages([pueblo, cartaPaper]) }
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
     if (idle) idle(later)
     else window.setTimeout(later, 800)
-  }, [])
+  }, [scene])
   useEffect(() => { window.scrollTo(0, 0) }, [scene])
 
   const go = (next: Scene) => setScene(next)
@@ -83,6 +95,7 @@ export default function App() {
         {scene === 'viaje' && <Journey onArrive={() => go('casa')} />}
         {scene === 'casa' && (
           <House
+            kid={kid}
             letter={letter}
             onAgain={() => { setLetter(emptyLetter); go('escribir') }}
             onHome={() => { setLetter(emptyLetter); setChosen(false); go('bienvenida') }}

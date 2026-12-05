@@ -1,3 +1,27 @@
+# Evidencia de QA: 5 de diciembre de 2026 (v0.5.0, poses tiernas en Tu carta a Papá Noel)
+
+- Comando: `npm run check` (lint, build, `test:smoke` del juego 1 en 6 viewports y `test:carta`). Pasó completo.
+- `test:carta`, además de lo de v0.4.0, verifica la actuación por estados:
+  - Elegir: el chico elegido pasa a "¡elegido!".
+  - Escribir: queda listo con el lápiz. Si se intenta avanzar sin texto, piensa. Al tipear, escribe. Su caja nunca tapa el área de texto.
+  - Ensobrado: dobla, aparece el detalle del plegado, lo mete en el sobre y queda saludando con el sobre. Al mandar, el sobre sale volando de su mano y el chico mira al cielo.
+  - Casa: Papá Noel estira la mano, agarra, sostiene, abre, lee (el globo muestra el texto escrito), se emociona, se pone feliz y saluda. En el final tiene las manos en el corazón, con el chico feliz sobre la tarjeta.
+  - En cada escena: ninguna imagen rota.
+- Juego 1: sus archivos no cambiaron respecto del checkpoint `79b36c0`. El motor compartido solo sumó cosas (anclas, `cycle`, fundido, motions nuevas) y el smoke test del juego 1 pasa.
+- Teclado virtual simulado (390×460 con la carta enfocada): el texto queda visible y el chico no lo tapa.
+- Auditoría del pack tierno en [`poses-tiernas/`](poses-tiernas/) (láminas, comparación de escalas, `audit.json`); la del pack de revisión 1, en [`poses/`](poses/).
+- Capturas revisadas a mano:
+  - [`screenshots/carta/`](screenshots/carta/) a 320, 390, 768 y 1440;
+  - la tira completa del ensobrado y la de la casa a 390;
+  - el instante en que Papá Noel atrapa la carta (el sobre cae sobre el dibujado en su mano);
+  - la bienvenida con el duende asomado;
+  - la escritura y el final en escritorio.
+- Pesos: poses 2,0 MB (53 archivos, cargados por etapas); arte 363 KB; JS del juego ~21 KB gzip.
+
+Pendiente:
+- No se probó en celulares físicos. Faltan iOS Safari (`dvh`, teclado virtual real, audio) y un Android de gama baja para el viaje.
+- No se hizo una pasada con lector de pantalla.
+
 # Evidencia de QA: 5 de diciembre de 2026 (v0.4.0, NODO Arcade + Tu carta a Papá Noel)
 
 - Comando: `npm run check`, que corre lint, build, `test:smoke` (juego 1, ahora en `/hasta-las-bolas/`) y `test:carta` (juego 2 y lobby). Pasó completo.

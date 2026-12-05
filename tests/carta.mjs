@@ -31,14 +31,31 @@ async function noOverflow(page, label) {
   assert.ok(overflow <= 1, `${label}: desborde horizontal de ${overflow}px`)
 }
 const shot = (page, name) => page.screenshot({ path: `qa/screenshots/carta/${name}.png` })
+/** Ninguna imagen rota: todas las que ya cargaron tienen tamaño real. */
+async function noBrokenImages(page, label) {
+  const broken = await page.evaluate(() => [...document.images].filter(img => img.complete && img.naturalWidth === 0).map(img => img.src))
+  assert.deepEqual(broken, [], `${label}: imágenes rotas`)
+}
+/** Espera a que un personaje esté actuando un estado. */
+const acting = (page, scope, state, timeout = 15000) => page.locator(`${scope} .sprite[data-state="${state}"]`).first().waitFor({ state: 'attached', timeout })
 
 async function writeLetter(page, label) {
   await page.getByRole('heading', { name: 'Escribí tu carta' }).waitFor({ state: 'attached' })
+  // El chico arranca sentado y agarra el lápiz (preparación).
+  await acting(page, '.write__kid', 'ready', 4000)
   // Sin texto no avanza: el chico pide al menos un deseo.
   await page.getByRole('button', { name: '¡Mi carta está lista!' }).click()
   await page.getByText('¡Escribí aunque sea un deseo!').waitFor()
   const text = page.getByRole('textbox', { name: 'Tu carta para Papá Noel' })
+  // Sin texto se pone a pensar; al escribir, escribe (secuencia dibujada).
+  await acting(page, '.write__kid', 'think', 1000)
+  await text.pressSequentially('Hola', { delay: 30 })
+  await acting(page, '.write__kid', 'write', 2000)
   await text.fill(SECRET)
+  // El chico se sienta en el borde de la carta: nunca tapa el área de texto.
+  const kidTop = await page.locator('.write__kid').evaluate(el => el.getBoundingClientRect().top)
+  const textBottom = await text.evaluate(el => el.getBoundingClientRect().bottom)
+  assert.ok(kidTop >= textBottom - 4, `${label}: el chico tapa el texto (${kidTop} < ${textBottom})`)
   await page.getByRole('button', { name: '+ Una pelota' }).click()
   assert.match(await text.inputValue(), /• Una pelota/, `${label}: la idea no se sumó a la carta`)
   await page.getByRole('button', { name: 'Pegar estrella' }).click()
@@ -79,7 +96,7 @@ try {
     assert.equal(await page.getByRole('button', { name: '¡Vamos a escribir!' }).count(), 0, 'El botón aparece sin elegir')
     await page.getByRole('radio', { name: 'La nena' }).click()
     assert.equal(await page.getByRole('radio', { name: 'La nena' }).getAttribute('aria-checked'), 'true')
-    await page.locator('.kid-pick.is-on .sprite[data-state="happy"]').waitFor()
+    await page.locator('.kid-pick.is-on .sprite[data-state="chosen"]').waitFor()
     await noOverflow(page, `${label} elegir`)
     await page.waitForTimeout(500)
     await shot(page, `2-elegir-${width}`)
@@ -91,10 +108,22 @@ try {
 
     const send = page.getByRole('button', { name: '¡Mandar al Polo Norte!' })
     await page.locator('.fold').getByText(SECRET).first().waitFor({ state: 'attached' })
-    await page.waitForFunction(() => !document.querySelector('.env-actions button')?.hasAttribute('disabled'), null, { timeout: 10000 })
+    // Montaje: el chico dobla (plano general) → detalle del plegado → vuelve al chico → … → parado con el sobre.
+    if (full) {
+      await acting(page, '.env-wide', 'fold', 6000)
+      await page.locator('.envelope-scene.shot-insert .env-stage.is-fold-1').waitFor({ timeout: 6000 })
+      await acting(page, '.env-wide', 'envelope', 6000)
+    }
+    await page.waitForFunction(() => !document.querySelector('.env-actions button')?.hasAttribute('disabled'), null, { timeout: 16000 })
+    await acting(page, '.env-wide', 'proud', 2000)
     await noOverflow(page, `${label} sobre`)
+    await noBrokenImages(page, `${label} sobre`)
+    await page.waitForTimeout(500) // la captura, después del fundido de pose y de la entrada de los botones
     await shot(page, `4-sobre-${width}`)
     await send.click()
+    // El sobre sale de la mano del chico, que saluda.
+    await page.locator('.env-fly').waitFor({ state: 'attached' })
+    await acting(page, '.env-wide', 'sky', 2000)
 
     await page.getByText('¡Allá va tu carta!').waitFor()
     if (full) {
@@ -110,11 +139,19 @@ try {
 
     await page.getByRole('heading', { name: '¡Tu carta llegó al Polo Norte!' }).waitFor({ state: 'attached', timeout: 15000 })
     if (full) {
-      await page.waitForTimeout(3500)
+      // Papá Noel: estira la mano, agarra, sostiene, abre y lee en voz alta lo que escribió el chico.
+      for (const state of ['reach', 'catch', 'hold', 'open']) await acting(page, '.room__santa', state, 6000)
       await page.locator('.held__letter').getByText(SECRET).waitFor()
+      await acting(page, '.room__santa', 'read', 1000)
       await shot(page, '7-casa-lee-390')
+      await acting(page, '.room__santa', 'moved', 6000)
+      await acting(page, '.room__santa', 'happy', 6000)
+      await acting(page, '.room__santa', 'wave', 6000)
     }
-    await page.locator('.final-sheet.is-on').waitFor({ timeout: 12000 })
+    await page.locator('.final-sheet.is-on').waitFor({ timeout: 20000 })
+    await acting(page, '.room__santa', 'love', 2000)
+    await acting(page, '.final-sheet__kid', 'final', 2000)
+    await noBrokenImages(page, `${label} casa`)
     await page.waitForTimeout(900)
     await noOverflow(page, `${label} final`)
     await shot(page, `8-final-${width}`)
@@ -129,10 +166,10 @@ try {
     if (full) {
       await page.getByRole('textbox', { name: 'Tu carta para Papá Noel' }).fill('Hola')
       await page.getByRole('button', { name: '¡Mi carta está lista!' }).click()
-      await page.waitForFunction(() => !document.querySelector('.env-actions button')?.hasAttribute('disabled'), null, { timeout: 10000 })
+      await page.waitForFunction(() => !document.querySelector('.env-actions button')?.hasAttribute('disabled'), null, { timeout: 16000 })
       await page.getByRole('button', { name: '¡Mandar al Polo Norte!' }).click()
       await page.getByRole('button', { name: 'Saltar el viaje' }).click()
-      await page.locator('.final-sheet.is-on').waitFor({ timeout: 12000 })
+      await page.locator('.final-sheet.is-on').waitFor({ timeout: 20000 })
       await page.getByRole('button', { name: 'Volver al inicio' }).click()
       await page.getByRole('button', { name: '¡Quiero escribir mi carta!' }).waitFor()
     }

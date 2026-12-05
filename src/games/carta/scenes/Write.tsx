@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { anchorOf } from '../../../arcade/anim/clips'
 import { Sprite } from '../../../arcade/anim/Sprite'
+import type { CSSProperties } from 'react'
 import { play } from '../audio'
 import { kids, type KidId, type KidState } from '../cast'
 import { addWish, MAX_STICKERS, placeSticker, stickerKinds, stickerNames, wishIdeas, type Letter } from '../letter'
@@ -17,17 +19,32 @@ const tips = [
 ]
 
 export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
-  const [mood, setMood] = useState<KidState>('idle')
+  // El chico arranca con el lápiz listo; escribe mientras se tipea, piensa si nadie hace nada y festeja los stickers.
+  const [mood, setMood] = useState<KidState>('ready')
   const [tip, setTip] = useState(0)
+  const [say, setSay] = useState<string | null>(null)
   const [nudge, setNudge] = useState(false)
   const moodTimer = useRef(0)
+  const idleTimer = useRef(0)
+  const sayTimer = useRef(0)
 
+  /** Actúa un estado un rato y vuelve a "listo con el lápiz"; si nadie hace nada, se pone a pensar. */
   const act = (next: KidState, ms: number) => {
     setMood(next)
     window.clearTimeout(moodTimer.current)
-    moodTimer.current = window.setTimeout(() => setMood('idle'), ms)
+    window.clearTimeout(idleTimer.current)
+    moodTimer.current = window.setTimeout(() => setMood('ready'), ms)
+    idleTimer.current = window.setTimeout(() => setMood('think'), ms + 7000)
   }
-  useEffect(() => () => window.clearTimeout(moodTimer.current), [])
+  const speak = (text: string) => {
+    setSay(text)
+    window.clearTimeout(sayTimer.current)
+    sayTimer.current = window.setTimeout(() => setSay(null), 2600)
+  }
+  useEffect(() => {
+    moodTimer.current = window.setTimeout(() => act('ready', 0), 650)
+    return () => [moodTimer, idleTimer, sayTimer].forEach(t => window.clearTimeout(t.current))
+  }, [])
   useEffect(() => {
     const t = window.setInterval(() => setTip(i => (i + 1) % tips.length), 6500)
     return () => window.clearInterval(t)
@@ -35,9 +52,12 @@ export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
 
   const ready = letter.text.trim().length > 0
   const finish = () => {
-    if (!ready) { setNudge(true); act('laugh', 1400); return }
+    if (!ready) { setNudge(true); setMood('think'); return }
     onDone()
   }
+  const pencil = anchorOf(kids[kid], 'escribiendo', 'lapiz') ?? { x: 53, y: 62 }
+  const kidPlace = { '--aspect': kids[kid].aspect, '--tip-x': pencil.x, '--tip-y': pencil.y } as CSSProperties
+  const bubble = nudge && !ready ? '¡Escribí aunque sea un deseo!' : say ?? tips[tip]
 
   return (
     <section className="scene write" aria-labelledby="write-title">
@@ -49,20 +69,21 @@ export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
 
       <div className="write__layout">
         <div className="write__letter">
-          <LetterPaper letter={letter} onChange={onChange} onTyping={() => act('write', 1800)} />
+          <LetterPaper letter={letter} onChange={onChange} onTyping={() => act('write', 1400)} />
+          {/* Sentado en el borde de la carta: la punta del lápiz toca el papel (ancla "lapiz" de la pose). */}
+          <div className="write__kid" aria-hidden="true" style={kidPlace}><Sprite character={kids[kid]} state={mood} /></div>
         </div>
 
         <aside className="write__side">
           <div className="write__buddy">
-            <p className="bubble" aria-live="polite">{nudge && !ready ? '¡Escribí aunque sea un deseo!' : tips[tip]}</p>
-            <div className="write__kid"><Sprite character={kids[kid]} state={mood} /></div>
+            <p className="bubble" aria-live="polite">{bubble}</p>
           </div>
 
           <div className="tools">
             <p className="tools__label">Ideas para pedir</p>
             <div className="chips">
               {wishIdeas.map(wish => (
-                <button key={wish} className="chip" onClick={() => { onChange(addWish(letter, wish)); play('tap'); act('cheer', 1300) }}>
+                <button key={wish} className="chip" onClick={() => { onChange(addWish(letter, wish)); play('tap'); act('write', 1500); speak('¡Mirá vos qué hermoso deseo!') }}>
                   + {wish}
                 </button>
               ))}
@@ -77,7 +98,7 @@ export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
                   className="sticker-btn"
                   disabled={letter.stickers.length >= MAX_STICKERS}
                   aria-label={`Pegar ${stickerNames[kind]}`}
-                  onClick={() => { onChange(placeSticker(letter, kind)); play('sticker'); act('cheer', 1100) }}
+                  onClick={() => { onChange(placeSticker(letter, kind)); play('sticker'); act('yay', 900); speak('¡Qué lindo queda!') }}
                 >
                   <Sticker kind={kind} />
                 </button>

@@ -1,4 +1,4 @@
-import type { Clip, Frame, Motion, Pose } from './types'
+import type { Anchor, Character, Clip, Frame, Motion, Pose } from './types'
 
 // Helpers para escribir clips legibles en la definición de cada personaje.
 // "pose~" = la pose espejada (gira el cuerpo sin dibujo nuevo).
@@ -22,6 +22,11 @@ export const once = (frames: [string, number][], motion?: Motion): Clip => ({
   frames: frames.map(([pose, ms]) => frame(pose, ms)), loop: false, motion,
 })
 
+/** Secuencia en loop con duración propia por cuadro (por ejemplo, un parpadeo cada tanto). */
+export const cycle = (frames: [string, number][], motion?: Motion): Clip => ({
+  frames: frames.map(([pose, ms]) => frame(pose, ms)), loop: true, motion,
+})
+
 /** Las N celdas de un sprite sheet como secuencia en loop: sheet('run', 8, 83). */
 export const sheet = (pose: string, count: number, ms: number, motion?: Motion): Clip => ({
   frames: Array.from({ length: count }, (_, cell) => ({ pose, ms, cell })), loop: true, motion,
@@ -30,3 +35,8 @@ export const sheet = (pose: string, count: number, ms: number, motion?: Motion):
 /** Pose de imagen suelta. */
 export const image = (src: string, w: number, h: number, extra: Partial<Pose> = {}): Pose =>
   ({ kind: 'image', src, aspect: w / h, ...extra }) as Pose
+
+/** Punto de agarre de una pose (en % de la caja), o null si la pose no lo define. */
+export function anchorOf(character: Character, pose: string, name: string): Anchor | null {
+  return character.poses[pose]?.anchors?.[name] ?? null
+}

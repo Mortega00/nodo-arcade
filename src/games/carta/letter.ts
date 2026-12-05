@@ -33,7 +33,7 @@ export const wishIdeas = [
 
 /** Lugares libres del margen (en % de la carta) donde caen los stickers nuevos. */
 const spots: [number, number][] = [
-  [80, 14], [16, 88], [86, 50], [12, 24], [50, 92], [86, 84], [14, 56], [70, 8], [30, 8], [88, 30],
+  [80, 14], [86, 66], [86, 50], [12, 24], [50, 92], [86, 84], [14, 56], [70, 8], [30, 8], [88, 30],
 ]
 
 export function placeSticker(letter: Letter, kind: StickerKind): Letter {

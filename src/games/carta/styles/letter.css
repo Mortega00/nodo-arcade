@@ -8,7 +8,7 @@
   filter: drop-shadow(0 12px 14px #0006);
 }
 .letter__paper { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; }
-.letter__body { position: absolute; left: 14%; right: 13%; top: 15.5%; bottom: 13.5%; display: flex; flex-direction: column; }
+.letter__body { position: absolute; left: 14%; right: 13%; top: 15.5%; bottom: 18.5%; display: flex; flex-direction: column; }
 .letter__hello { margin: 0 0 1cqw; font-family: var(--hand); font-size: 8.4cqw; line-height: 1; color: var(--red-d); }
 .letter__text {
   --line: 7.4cqw;
@@ -30,7 +30,7 @@
 textarea.letter__text { overflow-y: auto; scrollbar-width: thin; }
 .letter__text::placeholder { color: #8a7a9b; opacity: .8; }
 .letter.is-editable .letter__text:focus { background-color: #fff8e855; border-radius: 2cqw; }
-.letter__bye { margin: 1.5cqw 0 0; align-self: center; font-family: var(--hand); font-size: 6.2cqw; color: var(--red-d); }
+.letter__bye { margin: 1.5cqw 0 0; align-self: flex-end; font-family: var(--hand); font-size: 6.2cqw; color: var(--red-d); }
 .letter__bye span { color: var(--red); }
 
 .letter__stickers { position: absolute; inset: 0; pointer-events: none; }

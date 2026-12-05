@@ -3,7 +3,7 @@ import { Sprite } from '../../../arcade/anim/Sprite'
 import { duende, reno } from '../cast'
 import { Barrio, Garland, Moon, Sparkles, Stars } from '../parts/NightSky'
 import buzon from '../assets/art/buzon.webp'
-import trineo from '../assets/art/trineo.webp'
+import trineoSolo from '../assets/art/trineo-solo.webp'
 
 export function NightBackdrop({ sleigh = false }: { sleigh?: boolean }) {
   return (
@@ -12,9 +12,15 @@ export function NightBackdrop({ sleigh = false }: { sleigh?: boolean }) {
       <Sparkles count={7} />
       <Moon />
       {sleigh && (
-        // El trineo cruza el cielo cada tanto: es un recorte que se traslada (no está animado por cuadros).
+        // El trineo cruza el cielo cada tanto. El trineo con Papá Noel es un recorte del arte aprobado;
+        // los tres renos son los del pack, galopando con sus cuadros de "tirando del trineo" a contratiempo.
         <div className="sleigh-pass">
-          <img src={trineo} alt="" width={1100} height={536} />
+          <div className="sleigh-team">
+            <img className="sleigh-team__sleigh" src={trineoSolo} alt="" width={560} height={628} />
+            <span className="sleigh-team__reno sleigh-team__reno--1"><Sprite character={reno} state="pull" /></span>
+            <span className="sleigh-team__reno sleigh-team__reno--2"><Sprite character={reno} state="pull-b" /></span>
+            <span className="sleigh-team__reno sleigh-team__reno--3"><Sprite character={reno} state="pull" /></span>
+          </div>
         </div>
       )}
       <Barrio className="night__barrio" />

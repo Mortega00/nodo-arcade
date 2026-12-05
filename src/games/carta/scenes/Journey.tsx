@@ -1,6 +1,8 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { useReducedMotion, useTimeline } from '../../../arcade/motion'
+import { Sprite } from '../../../arcade/anim/Sprite'
 import { play } from '../audio'
+import { duende, reno } from '../cast'
 import { ClosedEnvelope } from '../parts/EnvelopeArt'
 import { Barrio, Moon, Sparkles, Stars } from '../parts/NightSky'
 import { StarTrail } from '../parts/StarTrail'
@@ -80,6 +82,8 @@ export function Journey({ onArrive }: { onArrive: () => void }) {
         <div className="globe-box"><div className="d-cam"><Globe /></div></div>
         <div className="d-aerial"><AerialVillage /></div>
         <div className="aurora"><i /><i /></div>
+        {/* Un reno del pack cruza volando (2 cuadros dibujados de "volando"). */}
+        <div className="d-reno"><Sprite character={reno} state="fly" /></div>
         <div className="flight d-flight"><ClosedEnvelope className="flyer" /></div>
       </div>
 
@@ -94,9 +98,17 @@ export function Journey({ onArrive }: { onArrive: () => void }) {
             <i key={i} className="e-glow" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${(i % 4) * 0.5}s` }} />
           ))}
           <i className="e-door" />
+          {/*
+            Vida en la plaza: personajes del pack con sus ciclos dibujados. Cada uno avanza a la velocidad
+            de su paso (journey.css, .e-life), así caminar parece caminar y no una imagen que se desliza.
+          */}
+          <div className="e-life e-life--walker"><Sprite character={duende} state="walk" /></div>
+          <div className="e-life e-life--runner"><Sprite character={duende} state="run" /></div>
+          <div className="e-life e-life--reno"><Sprite character={reno} state="trot" flip /></div>
           <div className="flight e-flight"><ClosedEnvelope className="flyer" /></div>
         </div>
         <Snow />
+        <Snow near count={10} />
         <div className="e-flash" />
       </div>
 

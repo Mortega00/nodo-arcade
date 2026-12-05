@@ -1,132 +1,198 @@
-import { hold, image, once, seq } from '../../arcade/anim/clips'
-import type { Character } from '../../arcade/anim/types'
-import art from './assets/art/manifest.json'
-import santaImg from './assets/art/papa-noel.webp'
-import duendeImg from './assets/art/duende.webp'
-import renoImg from './assets/art/reno.webp'
-// Los chicos son el mismo arte aprobado del juego 1 (gorro navideño, ropa roja y verde).
-import kidSizes from '../hasta-las-bolas/assets/characters/manifest.json'
-import ninoIdle from '../hasta-las-bolas/assets/characters/nino/idle.webp'
-import ninoCelebrate from '../hasta-las-bolas/assets/characters/nino/celebrate.webp'
-import ninoPoint from '../hasta-las-bolas/assets/characters/nino/point.webp'
-import ninoLaugh from '../hasta-las-bolas/assets/characters/nino/laugh.webp'
-import ninoDance from '../hasta-las-bolas/assets/characters/nino/dance.webp'
-import ninaIdle from '../hasta-las-bolas/assets/characters/nina/idle.webp'
-import ninaCelebrate from '../hasta-las-bolas/assets/characters/nina/celebrate.webp'
-import ninaPoint from '../hasta-las-bolas/assets/characters/nina/point.webp'
-import ninaLaugh from '../hasta-las-bolas/assets/characters/nina/laugh.webp'
-import ninaDance from '../hasta-las-bolas/assets/characters/nina/dance.webp'
+import { cycle, hold, image, once, seq } from '../../arcade/anim/clips'
+import type { Anchor, Character, Pose } from '../../arcade/anim/types'
+import pack from './assets/poses/manifest.json'
 
 /*
  * Elenco de "Tu carta a Papá Noel".
  *
- * Papá Noel, el duende y el reno tienen HOY una sola pose base: todos sus estados son PROVISIONALES
- * (movimiento procedural sobre esa pose) y lo dicen en `provisional`. Cuando llegue el pack de poses:
- *   1. dejar los PNG en art/source/carta/{personaje}/{pose}.png y sumarlos al pipeline,
- *   2. agregar las poses acá y reemplazar el clip del estado (por ejemplo, read: seq(['read-1','read-2'], 300)),
- *   3. borrar el `provisional`. Las escenas no cambian: piden estados, no imágenes.
+ * Todos los personajes salen de los packs de poses de Work (npm run art -- --juego carta →
+ * assets/poses/{personaje}/*.webp; ver CARTA.poses en scripts/prepare-art.mjs):
+ *   · Papá Noel, nene y nena: pack "poses tiernas" (diseños aprobados finales).
+ *   · Duende y reno: ciclos de la revisión 1 + poses sueltas del pack tierno (mismo diseño, misma escala).
+ * Todos los cuadros de un personaje comparten lienzo y punto de apoyo (el pipeline los recorta con la
+ * misma caja), así que cambiar de pose no mueve los pies.
  *
- * Los chicos ya tienen varias poses reales (idle, celebrate, point, laugh, dance): sus clips alternan dibujos.
+ * Cada estado es un clip:
+ *   - cuadros dibujados (seq/cycle/once) cuando el pack trae secuencia,
+ *   - una pose dibujada + `motion` (capa procedural suave) cuando el pack trae una sola pose para ese momento,
+ *   - `provisional` SOLO si no hay dibujo para ese estado (se ve con ?debug=anim).
+ * Las escenas piden estados, nunca imágenes.
  */
 
-type Size = { w: number; h: number }
-const size = (name: keyof typeof art): Size => art[name]
+type PackEntry = { box: { x: number; y: number; w: number; h: number }; w: number; h: number; actions: Record<string, string[]> }
+const packs = pack as Record<string, PackEntry>
+const urls = import.meta.glob('./assets/poses/*/*.webp', { eager: true, import: 'default' }) as Record<string, string>
 
-export type SantaState = 'idle' | 'wait' | 'receive' | 'read' | 'happy'
-export type HelperState = 'idle' | 'work' | 'cheer' | 'peek'
-export type KidState = 'idle' | 'happy' | 'write' | 'cheer' | 'laugh' | 'wave'
-export type KidId = 'nene' | 'nena'
+/** Todas las poses de un personaje del pack: una por archivo (`escribiendo-1`, `sentado`…). */
+function packPoses(id: string, extra: Record<string, Partial<Pose>> = {}): Record<string, Pose> {
+  const entry = packs[id]
+  const poses: Record<string, Pose> = {}
+  for (const files of Object.values(entry.actions)) {
+    for (const file of files) {
+      const src = urls[`./assets/poses/${id}/${file}.webp`]
+      if (!src) throw new Error(`Falta la pose ${id}/${file}`)
+      poses[file] = image(src, entry.w, entry.h, extra[file])
+    }
+  }
+  return poses
+}
+const aspect = (id: string) => packs[id].w / packs[id].h
 
-const santaBase = image(santaImg, size('papa-noel').w, size('papa-noel').h, {
-  eyes: [{ x: 43.7, y: 26.8, w: 11, h: 8.8 }, { x: 56.4, y: 29, w: 11.4, h: 9 }],
-})
+/** Convierte un punto medido sobre el lienzo original de 1024 px (en %) a % de la caja del personaje. */
+function at(id: string, x: number, y: number, w?: number, rotate?: number): Anchor {
+  const { box } = packs[id]
+  return {
+    x: +(((x / 100) * 1024 - box.x) / box.w * 100).toFixed(1),
+    y: +(((y / 100) * 1024 - box.y) / box.h * 100).toFixed(1),
+    ...(w ? { w: +((w / 100) * 1024 / box.w * 100).toFixed(1) } : {}),
+    ...(rotate ? { rotate } : {}),
+  }
+}
+
+// ---------------------------------------------------------------- Papá Noel
+
+/*
+ * Papá Noel tierno (pack "poses tiernas"): diez poses clave, una por momento de la recompensa.
+ *   espera → la carta aparece y estira la mano para RECIBIRLA → la AGARRA (¡sorpresa!) → la SOSTIENE contra
+ *   el pecho → ABRE el sobre → LEE → se EMOCIONA → se pone FELIZ → SALUDA → cierre con las manos en el corazón.
+ * Ninguna pose tiene la energía del juego 1: acá es acogedor y cariñoso.
+ */
+export type SantaState = 'wait' | 'reach' | 'catch' | 'hold' | 'open' | 'read' | 'moved' | 'happy' | 'wave' | 'love'
 
 export const santa: Character<SantaState> = {
   id: 'santa',
   name: 'Papá Noel',
-  aspect: santaBase.aspect,
-  lid: '#f6c8a4',
-  poses: { base: santaBase },
+  aspect: aspect('santa'),
+  poses: packPoses('santa', {
+    // Medido con `node scripts/audit-poses.mjs art/source/carta/poses-tiernas qa/poses-tiernas --grid papa`.
+    'agarrando-carta': { anchors: { sobre: at('santa', 36, 51, 15, 10) } },
+  }),
   clips: {
-    idle: hold('base', 'breathe', 'pose base respirando'),
-    wait: hold('base', 'sway', 'falta pose "esperando cartas" (mirando hacia arriba, manos juntas)'),
-    receive: hold('base', 'pop', 'falta pose "atrapando la carta con las dos manos"'),
-    read: hold('base', 'read', 'falta secuencia "leyendo" (carta en las manos, ojos recorriendo, sonrisa)'),
-    happy: hold('base', 'hop', 'falta pose "jo, jo, jo" (panza que rebota, ojos cerrados de felicidad)'),
+    wait: hold('idle', 'breathe'),
+    reach: hold('recibiendo-carta', 'sway'),
+    catch: hold('agarrando-carta', 'pop'),
+    hold: hold('sosteniendo-carta', 'breathe'),
+    open: hold('abriendo-sobre', 'nod'),
+    read: hold('leyendo', 'read'),
+    moved: hold('emocionado', 'breathe'),
+    happy: hold('feliz', 'hop'),
+    wave: hold('saludando', 'wave'),
+    love: hold('final', 'breathe'),
+  },
+  transitions: {
+    // Anticipación: antes de agarrarla, la mano todavía estirada un instante.
+    'wait>catch': once([['recibiendo-carta', 220]], 'none'),
   },
 }
 
-const duendeBase = image(duendeImg, size('duende').w, size('duende').h, {
-  eyes: [{ x: 36, y: 31.5, w: 12.3, h: 8.4 }, { x: 52.4, y: 33.4, w: 12, h: 8.6 }],
-})
+// ---------------------------------------------------------------- Duende
 
-export const duende: Character<HelperState> = {
+export type ElfState = 'wait' | 'walk' | 'run' | 'point' | 'surprised' | 'cheer' | 'peek' | 'wave'
+
+export const duende: Character<ElfState> = {
   id: 'duende',
   name: 'Duende',
-  aspect: duendeBase.aspect,
-  lid: '#f3c09a',
-  poses: { base: duendeBase },
+  aspect: aspect('duende'),
+  poses: packPoses('duende'),
   clips: {
-    idle: hold('base', 'breathe', 'pose base respirando'),
-    work: hold('base', 'work', 'falta secuencia "trabajando" (envolviendo regalos, martillando un juguete)'),
-    cheer: hold('base', 'cheer', 'falta pose "festejando" (brazos arriba)'),
-    peek: hold('base', 'peek', 'falta pose "espiando" (asomado detrás de algo)'),
+    wait: hold('esperando-cartas', 'breathe'),
+    // Caminar: 3 cuadros dibujados en ciclo contacto–paso–contacto–paso. El avance lo pone la escena
+    // a la velocidad de la zancada (ver .walker en journey.css), así los pies no patinan.
+    walk: cycle([['caminando-1', 150], ['caminando-2', 150], ['caminando-3', 150], ['caminando-2', 150]]),
+    run: seq(['corriendo-con-carta-1', 'corriendo-con-carta-2'], 140),
+    point: hold('senalando-buzon', 'nod'),
+    surprised: hold('sorprendido', 'pop'),
+    cheer: hold('festejando', 'hop'),
+    // Asomado detrás del buzón: pose dibujada (pack tierno) con un vaivén suave.
+    peek: hold('asomandose', 'sway'),
+    wave: hold('saludando', 'wave'),
+  },
+  transitions: {
+    'wait>cheer': once([['sorprendido', 160]], 'pop'),
   },
 }
 
-const renoBase = image(renoImg, size('reno').w, size('reno').h, {
-  eyes: [{ x: 49.9, y: 36.7, w: 12, h: 10 }, { x: 64.6, y: 34.3, w: 11, h: 10 }],
-})
+// ---------------------------------------------------------------- Reno
 
-export const reno: Character<HelperState> = {
+export type RenoState = 'idle' | 'trot' | 'fly' | 'pull' | 'pull-b' | 'brake' | 'cheer'
+
+export const reno: Character<RenoState> = {
   id: 'reno',
   name: 'Reno',
-  aspect: renoBase.aspect,
-  lid: '#d98a52',
-  poses: { base: renoBase },
+  aspect: aspect('reno'),
+  poses: packPoses('reno'),
   clips: {
-    idle: hold('base', 'breathe', 'pose base respirando'),
-    work: hold('base', 'nod', 'falta pose "ayudando"'),
-    cheer: hold('base', 'hop', 'falta pose "saltando de alegría"'),
-    peek: hold('base', 'peek', 'falta pose "espiando"'),
+    // Parpadeo dibujado (4 cuadros del pack): abre, entrecierra, cierra, vuelve; cada tanto mira al costado.
+    idle: cycle([
+      ['quieto-sonriente', 2600], ['parpadeando-2', 60], ['parpadeando-3', 110], ['parpadeando-2', 60],
+      ['quieto-sonriente', 2100], ['parpadeando-4', 900],
+    ], 'breathe'),
+    trot: seq(['trotando-1', 'trotando-2'], 190),
+    fly: seq(['volando-1', 'volando-2'], 210, 'float'),
+    // Tirar del trineo: dos cuadros. "pull-b" va a contratiempo para que el equipo galope alternado.
+    pull: seq(['tirando-trineo-1', 'tirando-trineo-2'], 170),
+    'pull-b': seq(['tirando-trineo-2', 'tirando-trineo-1'], 170),
+    brake: hold('frenando-suave', 'pop'),
+    cheer: hold('festejando', 'hop'),
+  },
+  transitions: {
+    'idle>cheer': once([['frenando-suave', 180]], 'none'),
   },
 }
 
-type KidArt = { idle: string; celebrate: string; point: string; laugh: string; dance: string }
+// ---------------------------------------------------------------- Chicos
 
-function kid(id: KidId, sizes: Record<string, { w: number; h: number; rh: number }>, src: KidArt, eyes: [number, number, number, number][], lid: string): Character<KidState> {
-  const pose = (name: keyof KidArt, extra = {}) => image(src[name], sizes[name].w, sizes[name].h, { rh: sizes[name].rh, ...extra })
-  const idle = pose('idle', { eyes: eyes.map(([x, y, w, h]) => ({ x, y, w, h })) })
+/*
+ * Nene y nena tiernos (pack "poses tiernas"): una pose clave por momento del juego, todas con la misma
+ * escala de cabeza (sentados y parados), así que no necesitan corrección `rh`.
+ *   elegir: idle → ¡elegido! · escribir: escribiendo / pensando · ensobrar: mostrando la carta → doblándola →
+ *   metiéndola en el sobre → ¡festejo! → saludando con el sobre · enviar: mirando al cielo · cierre: feliz.
+ * Las poses sentadas tienen los pies en el piso del lienzo (silla invisible), como el resto.
+ */
+export type KidId = 'nene' | 'nena'
+export type KidState =
+  | 'idle' | 'chosen' | 'ready' | 'write' | 'think' | 'yay'
+  | 'show' | 'fold' | 'envelope' | 'party' | 'proud' | 'sky' | 'final'
+
+function kid(id: KidId, pencil: Anchor, envelope: Anchor): Character<KidState> {
+  const chosen = id === 'nene' ? 'elegido' : 'elegida'
   return {
     id,
     name: id === 'nene' ? 'El nene' : 'La nena',
-    aspect: idle.aspect,
-    lid,
-    poses: { idle, celebrate: pose('celebrate'), point: pose('point'), laugh: pose('laugh'), dance: pose('dance') },
+    aspect: aspect(id),
+    poses: packPoses(id, {
+      escribiendo: { anchors: { lapiz: pencil } },
+      saludando: { anchors: { sobre: envelope } },
+    }),
     clips: {
       idle: hold('idle', 'breathe'),
-      // Elegido: festeja alternando dos dibujos al ritmo de un saltito.
-      happy: seq(['celebrate', 'dance', 'celebrate', 'laugh'], 310, 'hop'),
-      write: { ...hold('point', 'nod'), provisional: 'falta pose "escribiendo con lápiz": hoy señala la carta' },
-      cheer: seq(['celebrate', 'laugh'], 380, 'cheer'),
-      laugh: hold('laugh', 'bob'),
-      wave: { ...seq(['celebrate', 'celebrate~'], 420, 'sway'), provisional: 'falta pose "saludando con la mano"' },
+      chosen: hold(chosen, 'hop'),
+      // Escribir: la pose de escritura quieta respira; mientras se tipea, el lápiz traza (capa "scribble").
+      ready: hold('escribiendo', 'breathe'),
+      write: hold('escribiendo', 'scribble'),
+      think: hold('pensando', 'sway'),
+      // Sticker pegado: la misma pose con un rebotecito de alegría.
+      yay: hold('escribiendo', 'pop'),
+      show: hold('mostrando-carta', 'breathe'),
+      fold: hold('doblando-carta', 'nod'),
+      envelope: hold('sobre', 'nod'),
+      party: hold(chosen, 'hop'),
+      proud: hold('saludando', 'wave'),
+      // El sobre ya salió volando: lo sigue con la mirada.
+      sky: hold('mirando-cielo', 'sway'),
+      final: hold('feliz-final', 'breathe'),
     },
     transitions: {
-      // Anticipación: se ríe un instante antes de saltar.
-      'idle>happy': once([['laugh', 160]], 'pop'),
-      'write>cheer': once([['laugh', 140]], 'pop'),
+      // Elegido: un "pop" de anticipación antes del saltito.
+      'idle>chosen': once([['idle', 120]], 'pop'),
     },
   }
 }
 
-const k = kidSizes as Record<string, Record<string, { w: number; h: number; rh: number }>>
-
 export const kids: Record<KidId, Character<KidState>> = {
-  nene: kid('nene', k.nino, { idle: ninoIdle, celebrate: ninoCelebrate, point: ninoPoint, laugh: ninoLaugh, dance: ninoDance },
-    [[57.3, 28.9, 17.5, 9.6], [76.7, 26.1, 12.6, 8.6]], '#eca46a'),
-  nena: kid('nena', k.nina, { idle: ninaIdle, celebrate: ninaCelebrate, point: ninaPoint, laugh: ninaLaugh, dance: ninaDance },
-    [[54.6, 29.4, 15.8, 8.6], [69.1, 27.2, 12.4, 8.6]], '#e8985c'),
+  // Medidos con `node scripts/audit-poses.mjs art/source/carta/poses-tiernas qa/poses-tiernas --grid nene|nena`.
+  nene: kid('nene', at('nene', 51.5, 58.6), at('nene', 54, 54.5, 15, 8)),
+  nena: kid('nena', at('nena', 50, 57.8), at('nena', 67, 51.6, 13, -10)),
 }
 
-export const castList = [santa, duende, reno, kids.nene, kids.nena] as Character[]
+export const helpers = [santa, duende, reno] as Character[]

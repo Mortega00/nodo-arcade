@@ -13,6 +13,12 @@
 /** Ojo para el parpadeo procedural, en % de la imagen de la pose. */
 export type Eye = { x: number; y: number; w: number; h: number }
 
+/**
+ * Punto de agarre o de contacto de una pose (la punta del lápiz, el sobre en la mano), en % de la caja
+ * del personaje. Las escenas lo usan para pegar objetos a las manos: `anchorOf(personaje, pose, 'sobre')`.
+ */
+export type Anchor = { x: number; y: number; w?: number; rotate?: number }
+
 /** Parte de una pose armada por partes, en % de la caja del personaje. */
 export type Part = { src: string; x: number; y: number; w: number; rotate?: number; origin?: string }
 
@@ -25,6 +31,7 @@ type PoseBase = {
   dx?: number
   dy?: number
   eyes?: Eye[]
+  anchors?: Record<string, Anchor>
 }
 
 export type Pose =
@@ -43,7 +50,7 @@ export type Frame = {
 /** Capas procedurales disponibles (ver sprite.css). */
 export type Motion =
   | 'breathe' | 'sway' | 'bob' | 'hop' | 'cheer' | 'wiggle' | 'lean' | 'read'
-  | 'float' | 'work' | 'peek' | 'nod' | 'pop' | 'none'
+  | 'float' | 'work' | 'peek' | 'nod' | 'pop' | 'scribble' | 'wave' | 'none'
 
 export type Clip = {
   frames: Frame[]

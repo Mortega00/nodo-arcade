@@ -84,14 +84,16 @@ function PoseView({ pose, frame, lid }: { pose: Pose; frame: Frame; lid?: string
   )
 }
 
-function ClipPlayer<S extends string>({ character, clip, label, onEnd }: { character: Character<S>; clip: Clip; label: string; onEnd?: () => void }) {
+type PlayerProps<S extends string> = { character: Character<S>; clip: Clip; label: string; onEnd?: () => void; leaving?: boolean; entering?: boolean }
+
+function ClipPlayer<S extends string>({ character, clip, label, onEnd, leaving, entering }: PlayerProps<S>) {
   const reduced = useReducedMotion()
   const index = useFrameIndex(clip, reduced, onEnd)
   // Todas las poses del clip quedan montadas y solo una visible: el cambio de cuadro es instantáneo.
   const unique = [...new Map(clip.frames.map(frame => [frameKey(frame), frame])).values()]
   const active = frameKey(clip.frames[index])
   return (
-    <span className={`sprite__motion motion--${clip.motion ?? 'none'}`}>
+    <span className={`sprite__motion motion--${clip.motion ?? 'none'}${leaving ? ' is-leaving' : ''}${entering ? ' is-entering' : ''}`}>
       {unique.map(frame => {
         const pose = character.poses[frame.pose]
         if (!pose) return null
@@ -101,7 +103,7 @@ function ClipPlayer<S extends string>({ character, clip, label, onEnd }: { chara
           </span>
         )
       })}
-      {debug && (
+      {debug && !leaving && (
         <small className={`sprite__debug${clip.provisional ? ' is-provisional' : ''}`}>
           {label}{clip.provisional ? ` · PROVISIONAL: ${clip.provisional}` : ''}
         </small>
@@ -124,27 +126,47 @@ type SpriteProps<S extends string> = {
  * y después el clip del estado. Si falta el clip, cae a "idle".
  */
 export function Sprite<S extends string>({ character, state, className = '', style, flip }: SpriteProps<S>) {
-  const [shown, setShown] = useState<{ state: S; via: Clip | null; n: number }>({ state, via: null, n: 0 })
+  const reduced = useReducedMotion()
+  const [shown, setShown] = useState<Shown<S>>({ state, via: null, n: 0, prev: null })
   if (shown.state !== state) {
     // Derivado durante el render (patrón de React para "estado anterior"): sin efectos ni parpadeos.
     const via = character.transitions?.[`${shown.state}>${state}` as `${S}>${S}`] ?? null
-    setShown({ state, via, n: shown.n + 1 })
+    setShown({ state, via, n: shown.n + 1, prev: reduced ? null : { key: keyOf(shown), clip: clipOf(character, shown), label: labelOf(character, shown) } })
   }
-  const clip = shown.via ?? character.clips[shown.state] ?? character.clips['idle' as S]
-  const label = shown.via ? `${character.id}: transición → ${shown.state}` : `${character.id}: ${shown.state}`
+  // El clip anterior queda un instante debajo (en su cuadro actual) mientras el nuevo aparece encima:
+  // el cambio de pose es un fundido corto en vez de un corte, y tapa la decodificación de la imagen nueva.
+  useEffect(() => {
+    if (!shown.prev) return
+    const t = window.setTimeout(() => setShown(s => ({ ...s, prev: null })), CROSSFADE_MS)
+    return () => window.clearTimeout(t)
+  }, [shown.prev])
+  const clip = clipOf(character, shown)
   return (
     <span
       className={`sprite sprite--${character.id} ${flip ? 'is-flipped' : ''} ${className}`}
       style={{ '--box-aspect': character.aspect, ...style } as CSSProperties}
       data-state={shown.state}
     >
+      {shown.prev && <ClipPlayer key={shown.prev.key} character={character} clip={shown.prev.clip} label={shown.prev.label} leaving />}
       <ClipPlayer
-        key={`${shown.n}-${shown.via ? 'via' : 'clip'}`}
+        key={keyOf(shown)}
         character={character}
         clip={clip}
-        label={label}
+        label={labelOf(character, shown)}
+        entering={Boolean(shown.prev)}
         onEnd={shown.via ? () => setShown(s => ({ ...s, via: null })) : undefined}
       />
     </span>
   )
+}
+
+const CROSSFADE_MS = 90
+
+type Shown<S extends string> = { state: S; via: Clip | null; n: number; prev: { key: string; clip: Clip; label: string } | null }
+const keyOf = (shown: Shown<string>) => `${shown.n}-${shown.via ? 'via' : 'clip'}`
+function clipOf<S extends string>(character: Character<S>, shown: Shown<S>): Clip {
+  return shown.via ?? character.clips[shown.state] ?? character.clips['idle' as S]
+}
+function labelOf<S extends string>(character: Character<S>, shown: Shown<S>) {
+  return shown.via ? `${character.id}: transición → ${shown.state}` : `${character.id}: ${shown.state}`
 }

@@ -17,6 +17,7 @@
 //      npm run art -- --lineup <carpeta>  (además dibuja una lámina de control de escala por personaje)
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { readPack } from './lib/pose-pack.mjs'
 
 const IDLE_HEIGHT = 640 // px de salida de la pose idle: ~2x la altura máxima en pantalla
 const QUALITY = 0.82
@@ -52,14 +53,43 @@ const POSE_OPTIONS = {
 const CARTA = {
   source: 'art/source/carta',
   out: 'src/games/carta/assets/art',
+  // Papá Noel, duende y reno salen del pack de poses (abajo); de los originales base solo quedan escenarios y objetos.
   items: {
-    'papa-noel': { file: 'papa-noel-base.png', height: 900 },
-    duende: { file: 'duende-base.png', height: 640 },
-    reno: { file: 'reno-base.png', height: 640 },
     buzon: { file: 'buzon-polo-norte.png', height: 520 },
     carta: { file: 'carta-navidenia-base.png', height: 1100, quality: 0.86 },
-    trineo: { file: 'papanoel-trineo-tres-renos.png', width: 1100 },
+    // Solo el trineo con Papá Noel (sin los renos): los renos del pack tiran de él con sus propios cuadros.
+    'trineo-solo': { file: 'papanoel-trineo-tres-renos.png', crop: { x: 0, y: 150, w: 636, h: 737 }, width: 560 },
     pueblo: { file: 'pueblo-polo-norte.png', width: 1672, trim: false, quality: 0.8 },
+  },
+  /**
+   * Packs de poses de Work: personaje → acciones → fotogramas 1024×1024 (los lee scripts/lib/pose-pack.mjs).
+   *   · poses-tiernas (etapa 2): diseños aprobados finales de Papá Noel y los chicos + poses sueltas de apoyo.
+   *   · poses (revisión 1): ciclos del duende y el reno (caminar, correr, trotar, volar, tirar del trineo).
+   *     Duende y reno tienen el mismo diseño aprobado en los dos packs (referencias idénticas, misma escala).
+   * Cada personaje lista de qué pack sale y, con `only`, qué acciones usa: no se exporta nada que el juego no muestre.
+   * Todos los fotogramas de un personaje se recortan con LA MISMA caja (la unión de sus cajas útiles):
+   * así comparten lienzo y punto de apoyo y los pies no saltan al cambiar de pose. Los fotogramas
+   * idénticos se exportan una sola vez.
+   */
+  poses: {
+    out: 'src/games/carta/assets/poses',
+    characters: {
+      santa: { height: 760, from: [{ pack: 'art/source/carta/poses-tiernas', dir: 'papa' }] },
+      nene: { height: 620, from: [{ pack: 'art/source/carta/poses-tiernas', dir: 'nene' }] },
+      nena: { height: 620, from: [{ pack: 'art/source/carta/poses-tiernas', dir: 'nena' }] },
+      duende: {
+        height: 500,
+        from: [
+          { pack: 'art/source/carta/poses', dir: 'duende', only: ['esperando-cartas', 'caminando', 'corriendo-con-carta', 'senalando-buzon', 'sorprendido', 'festejando'] },
+          { pack: 'art/source/carta/poses-tiernas', dir: 'duende', only: ['asomandose', 'saludando'] },
+        ],
+      },
+      reno: {
+        height: 440,
+        from: [{ pack: 'art/source/carta/poses', dir: 'reno', only: ['quieto-sonriente', 'parpadeando', 'trotando', 'volando', 'tirando-trineo', 'frenando-suave', 'festejando'] }],
+      },
+    },
+    quality: 0.75,
   },
 }
 
@@ -138,6 +168,30 @@ async function loadTrimmed(file, options = {}) {
     trimmed.getContext('2d').drawImage(canvas, minX, minY, trimmed.width, trimmed.height, 0, 0, trimmed.width, trimmed.height)
     return { url: trimmed.toDataURL('image/png'), width: trimmed.width, height: trimmed.height }
   }, { dataUrl, options })
+}
+
+/** Caja útil (alfa > 10) de un PNG, en píxeles del original. */
+async function alphaBox(file) {
+  const dataUrl = `data:image/png;base64,${(await readFile(file)).toString('base64')}`
+  return page.evaluate(async src => {
+    const image = new Image()
+    image.src = src
+    await image.decode()
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(image, 0, 0)
+    const data = ctx.getImageData(0, 0, image.width, image.height).data
+    let x0 = image.width, y0 = image.height, x1 = 0, y1 = 0
+    for (let i = 0; i < image.width * image.height; i++) {
+      if (data[i * 4 + 3] <= 10) continue
+      const x = i % image.width, y = (i / image.width) | 0
+      if (x < x0) x0 = x
+      if (x > x1) x1 = x
+      if (y < y0) y0 = y
+      if (y > y1) y1 = y
+    }
+    return { x0, y0, x1, y1 }
+  }, dataUrl)
 }
 
 /** Redimensiona un recorte (data URL PNG) a un factor y lo exporta como WebP. */
@@ -240,7 +294,7 @@ if (wants('carta')) {
   const manifest = {}
   let total = 0
   for (const [name, item] of Object.entries(CARTA.items)) {
-    const trimmed = await loadTrimmed(`${CARTA.source}/${item.file}`, item.trim === false ? { noTrim: true } : {})
+    const trimmed = await loadTrimmed(`${CARTA.source}/${item.file}`, { ...(item.trim === false ? { noTrim: true } : {}), ...(item.crop ? { crop: item.crop } : {}) })
     const scale = item.height ? item.height / trimmed.height : Math.min(1, item.width / trimmed.width)
     const out = await exportScaled(trimmed, scale, item.quality ?? QUALITY)
     await writeFile(`${CARTA.out}/${name}.webp`, out.buffer)
@@ -253,6 +307,65 @@ if (wants('carta')) {
 `)
   process.stdout.write(`carta: ${(total / 1024).toFixed(0)} KB en total
 `)
+
+  // ---------- Pack de poses ----------
+  const P = CARTA.poses
+  const packs = new Map()
+  await rm(P.out, { recursive: true, force: true })
+  const posesManifest = {}
+  let posesTotal = 0
+  for (const [id, character] of Object.entries(P.characters)) {
+    // Acciones de todos los packs del personaje, con la ruta completa de cada fotograma.
+    const actions = []
+    for (const source of character.from) {
+      if (!packs.has(source.pack)) packs.set(source.pack, await readPack(source.pack))
+      const list = packs.get(source.pack).personajes[source.dir]
+      if (!list) throw new Error(`${source.pack} no trae ${source.dir}`)
+      for (const action of list) {
+        const name = action.accion.replace(/^\d+-/, '')
+        if (source.only && !source.only.includes(name)) continue
+        if (actions.some(a => a.name === name)) throw new Error(`${id}: la acción ${name} viene de dos packs`)
+        actions.push({ name, files: action.fotogramas.map(file => `${source.pack}/${file}`) })
+      }
+      for (const wanted of source.only ?? []) {
+        if (!list.some(a => a.accion.replace(/^\d+-/, '') === wanted)) throw new Error(`${source.pack}/${source.dir} no trae ${wanted}`)
+      }
+    }
+    // Caja común: unión de las cajas útiles de todos los fotogramas.
+    const boxes = []
+    for (const action of actions) for (const file of action.files) boxes.push(await alphaBox(file))
+    const pad = 6
+    const x0 = Math.max(0, Math.min(...boxes.map(b => b.x0)) - pad)
+    const y0 = Math.max(0, Math.min(...boxes.map(b => b.y0)) - pad)
+    const x1 = Math.min(1023, Math.max(...boxes.map(b => b.x1)) + pad)
+    const y1 = Math.min(1023, Math.max(...boxes.map(b => b.y1)) + pad)
+    const crop = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }
+    const scale = character.height / crop.h
+    await mkdir(`${P.out}/${id}`, { recursive: true })
+    const seen = new Map()
+    const entry = { box: crop, w: Math.round(crop.w * scale), h: Math.round(crop.h * scale), actions: {} }
+    let bytes = 0
+    for (const action of actions) {
+      const { name } = action
+      entry.actions[name] = []
+      for (const [n, file] of action.files.entries()) {
+        const cut = await loadTrimmed(file, { crop, noTrim: true })
+        const already = seen.get(cut.url)
+        if (already) { entry.actions[name].push(already); continue }
+        const outName = action.files.length > 1 ? `${name}-${n + 1}` : name
+        const out = await exportScaled(cut, scale, P.quality)
+        await writeFile(`${P.out}/${id}/${outName}.webp`, out.buffer)
+        seen.set(cut.url, outName)
+        entry.actions[name].push(outName)
+        bytes += out.buffer.length
+      }
+    }
+    posesManifest[id] = entry
+    posesTotal += bytes
+    process.stdout.write(`poses/${id}: ${seen.size} archivos · ${entry.w}×${entry.h} · ${(bytes / 1024).toFixed(0)} KB\n`)
+  }
+  await writeFile(`${P.out}/manifest.json`, `${JSON.stringify(posesManifest, null, 1)}\n`)
+  process.stdout.write(`poses: ${(posesTotal / 1024).toFixed(0)} KB en total\n`)
 }
 
 await browser.close()

@@ -1,0 +1,1337 @@
+{
+ "nene": {
+  "idle": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.744,
+     "halo": 0.018,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 191,
+      "y": 77,
+      "w": 537,
+      "h": 897
+     },
+     "foot": 973,
+     "head": 164,
+     "headAt": [
+      399,
+      256
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "elegido": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.763,
+     "halo": 0.034,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 244,
+      "y": 76,
+      "w": 534,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 141,
+     "headAt": [
+      433,
+      237
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "escribiendo": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.744,
+     "halo": 0.025,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 250,
+      "y": 76,
+      "w": 524,
+      "h": 899
+     },
+     "foot": 974,
+     "head": 156,
+     "headAt": [
+      466,
+      268
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "pensando": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.738,
+     "halo": 0.023,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 273,
+      "y": 76,
+      "w": 477,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 152,
+     "headAt": [
+      460,
+      254
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "mostrando-carta": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.773,
+     "halo": 0.03,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 280,
+      "y": 76,
+      "w": 462,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 138,
+     "headAt": [
+      467,
+      234
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "doblando-carta": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.752,
+     "halo": 0.025,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 266,
+      "y": 76,
+      "w": 492,
+      "h": 899
+     },
+     "foot": 974,
+     "head": 159,
+     "headAt": [
+      468,
+      256
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "sobre": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.748,
+     "halo": 0.024,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 260,
+      "y": 76,
+      "w": 504,
+      "h": 899
+     },
+     "foot": 974,
+     "head": 157,
+     "headAt": [
+      472,
+      248
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "saludando": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.754,
+     "halo": 0.032,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 229,
+      "y": 76,
+      "w": 567,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 148,
+     "headAt": [
+      409,
+      241
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "mirando-cielo": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.745,
+     "halo": 0.033,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 216,
+      "y": 76,
+      "w": 590,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 151,
+     "headAt": [
+      393,
+      245
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "feliz-final": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.781,
+     "halo": 0.018,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 227,
+      "y": 78,
+      "w": 488,
+      "h": 894
+     },
+     "foot": 971,
+     "head": 149,
+     "headAt": [
+      415,
+      243
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "_referencia": {
+   "w": 1254,
+   "h": 1254,
+   "transparent": 0.688,
+   "halo": 0.015,
+   "corner": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": {
+    "x": 190,
+    "y": 18,
+    "w": 727,
+    "h": 1213
+   },
+   "foot": 1230,
+   "head": 217,
+   "headAt": [
+    474,
+    247
+   ],
+   "touchesEdge": false
+  }
+ },
+ "nena": {
+  "idle": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.752,
+     "halo": 0.02,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 219,
+      "y": 78,
+      "w": 548,
+      "h": 895
+     },
+     "foot": 972,
+     "head": 152,
+     "headAt": [
+      437,
+      244
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "elegida": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.761,
+     "halo": 0.033,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 241,
+      "y": 76,
+      "w": 541,
+      "h": 899
+     },
+     "foot": 974,
+     "head": 150,
+     "headAt": [
+      447,
+      232
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "escribiendo": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.742,
+     "halo": 0.026,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 254,
+      "y": 76,
+      "w": 515,
+      "h": 899
+     },
+     "foot": 974,
+     "head": 158,
+     "headAt": [
+      469,
+      253
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "pensando": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.733,
+     "halo": 0.027,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 242,
+      "y": 76,
+      "w": 539,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 157,
+     "headAt": [
+      450,
+      240
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "mostrando-carta": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.76,
+     "halo": 0.031,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 253,
+      "y": 77,
+      "w": 517,
+      "h": 899
+     },
+     "foot": 975,
+     "head": 148,
+     "headAt": [
+      459,
+      234
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "doblando-carta": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.748,
+     "halo": 0.025,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 245,
+      "y": 77,
+      "w": 533,
+      "h": 899
+     },
+     "foot": 975,
+     "head": 154,
+     "headAt": [
+      464,
+      244
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "sobre": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.748,
+     "halo": 0.024,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 248,
+      "y": 76,
+      "w": 529,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 154,
+     "headAt": [
+      469,
+      246
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "saludando": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.744,
+     "halo": 0.032,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 240,
+      "y": 77,
+      "w": 543,
+      "h": 898
+     },
+     "foot": 974,
+     "head": 147,
+     "headAt": [
+      449,
+      231
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "mirando-cielo": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.753,
+     "halo": 0.033,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 235,
+      "y": 76,
+      "w": 554,
+      "h": 899
+     },
+     "foot": 974,
+     "head": 144,
+     "headAt": [
+      436,
+      231
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "feliz-final": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.78,
+     "halo": 0.033,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 256,
+      "y": 77,
+      "w": 512,
+      "h": 898
+     },
+     "foot": 974,
+     "head": 144,
+     "headAt": [
+      460,
+      231
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "_referencia": {
+   "w": 1254,
+   "h": 1254,
+   "transparent": 0.695,
+   "halo": 0.016,
+   "corner": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": {
+    "x": 206,
+    "y": 14,
+    "w": 745,
+    "h": 1216
+   },
+   "foot": 1229,
+   "head": 205,
+   "headAt": [
+    492,
+    224
+   ],
+   "touchesEdge": false
+  }
+ },
+ "papa": {
+  "idle": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.672,
+     "halo": 0.011,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 199,
+      "y": 78,
+      "w": 643,
+      "h": 890
+     },
+     "foot": 967,
+     "head": 203,
+     "headAt": [
+      541,
+      304
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "recibiendo-carta": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.668,
+     "halo": 0.02,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 181,
+      "y": 77,
+      "w": 662,
+      "h": 898
+     },
+     "foot": 974,
+     "head": 232,
+     "headAt": [
+      519,
+      320
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "agarrando-carta": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.686,
+     "halo": 0.02,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 205,
+      "y": 76,
+      "w": 615,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 208,
+     "headAt": [
+      542,
+      302
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "sosteniendo-carta": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.697,
+     "halo": 0.018,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 248,
+      "y": 76,
+      "w": 528,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 209,
+     "headAt": [
+      510,
+      304
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "abriendo-sobre": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.69,
+     "halo": 0.018,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 236,
+      "y": 76,
+      "w": 553,
+      "h": 899
+     },
+     "foot": 974,
+     "head": 207,
+     "headAt": [
+      529,
+      300
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "leyendo": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.694,
+     "halo": 0.018,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 243,
+      "y": 76,
+      "w": 536,
+      "h": 899
+     },
+     "foot": 974,
+     "head": 195,
+     "headAt": [
+      514,
+      292
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "emocionado": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.68,
+     "halo": 0.018,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 214,
+      "y": 77,
+      "w": 596,
+      "h": 899
+     },
+     "foot": 975,
+     "head": 199,
+     "headAt": [
+      537,
+      297
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "feliz": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.664,
+     "halo": 0.019,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 180,
+      "y": 77,
+      "w": 663,
+      "h": 899
+     },
+     "foot": 975,
+     "head": 208,
+     "headAt": [
+      552,
+      301
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "saludando": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.65,
+     "halo": 0.019,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 177,
+      "y": 77,
+      "w": 671,
+      "h": 899
+     },
+     "foot": 975,
+     "head": 236,
+     "headAt": [
+      490,
+      318
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "final": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.707,
+     "halo": 0.019,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 261,
+      "y": 76,
+      "w": 502,
+      "h": 899
+     },
+     "foot": 974,
+     "head": 209,
+     "headAt": [
+      502,
+      306
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "_referencia": {
+   "w": 1122,
+   "h": 1402,
+   "transparent": 0.481,
+   "halo": 0.009,
+   "corner": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": {
+    "x": 33,
+    "y": 18,
+    "w": 990,
+    "h": 1372
+   },
+   "foot": 1389,
+   "head": 240,
+   "headAt": [
+    606,
+    262
+   ],
+   "touchesEdge": false
+  }
+ },
+ "duende": {
+  "idle": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.728,
+     "halo": 0.016,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 231,
+      "y": 78,
+      "w": 551,
+      "h": 896
+     },
+     "foot": 973,
+     "head": 155,
+     "headAt": [
+      538,
+      276
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "asomandose": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.778,
+     "halo": 0.028,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 240,
+      "y": 76,
+      "w": 544,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 158,
+     "headAt": [
+      529,
+      268
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "festejando": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.69,
+     "halo": 0.071,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 222,
+      "y": 76,
+      "w": 581,
+      "h": 900
+     },
+     "foot": 975,
+     "head": 147,
+     "headAt": [
+      596,
+      256
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "ayudando": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.726,
+     "halo": 0.026,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 237,
+      "y": 77,
+      "w": 549,
+      "h": 898
+     },
+     "foot": 974,
+     "head": 155,
+     "headAt": [
+      541,
+      270
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "saludando": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.705,
+     "halo": 0.03,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 213,
+      "y": 77,
+      "w": 597,
+      "h": 899
+     },
+     "foot": 975,
+     "head": 148,
+     "headAt": [
+      561,
+      259
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "_referencia": {
+   "w": 1122,
+   "h": 1402,
+   "transparent": 0.577,
+   "halo": 0.013,
+   "corner": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": {
+    "x": 138,
+    "y": 17,
+    "w": 843,
+    "h": 1370
+   },
+   "foot": 1386,
+   "head": 211,
+   "headAt": [
+    648,
+    272
+   ],
+   "touchesEdge": false
+  }
+ },
+ "reno": {
+  "idle": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.718,
+     "halo": 0.016,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 183,
+      "y": 128,
+      "w": 684,
+      "h": 841
+     },
+     "foot": 968,
+     "head": 95,
+     "headAt": [
+      566,
+      431
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "feliz": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.716,
+     "halo": 0.03,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 208,
+      "y": 127,
+      "w": 608,
+      "h": 849
+     },
+     "foot": 975,
+     "head": 92,
+     "headAt": [
+      528,
+      421
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "tirando-trineo": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.681,
+     "halo": 0.033,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 101,
+      "y": 126,
+      "w": 822,
+      "h": 850
+     },
+     "foot": 975,
+     "head": 88,
+     "headAt": [
+      676,
+      424
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "mirando-camara": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.723,
+     "halo": 0.028,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 213,
+      "y": 126,
+      "w": 597,
+      "h": 850
+     },
+     "foot": 975,
+     "head": 96,
+     "headAt": [
+      515,
+      397
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "celebrando": {
+   "tipo": "pose_clave",
+   "frames": [
+    {
+     "w": 1024,
+     "h": 1024,
+     "transparent": 0.733,
+     "halo": 0.029,
+     "corner": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "box": {
+      "x": 213,
+      "y": 126,
+      "w": 597,
+      "h": 849
+     },
+     "foot": 974,
+     "head": 9,
+     "headAt": [
+      459,
+      250
+     ],
+     "touchesEdge": false
+    }
+   ]
+  },
+  "_referencia": {
+   "w": 1209,
+   "h": 1300,
+   "transparent": 0.568,
+   "halo": 0.013,
+   "corner": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": {
+    "x": 98,
+    "y": 14,
+    "w": 1038,
+    "h": 1275
+   },
+   "foot": 1288,
+   "head": 11,
+   "headAt": [
+    720,
+    342
+   ],
+   "touchesEdge": false
+  }
+ }
+}
