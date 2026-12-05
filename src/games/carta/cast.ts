@@ -49,6 +49,11 @@ function at(id: string, x: number, y: number, w?: number, rotate?: number): Anch
   }
 }
 
+/** Polígono de recorte (dedos por delante del sobre) medido en % del lienzo de 1024, pasado a % de la caja. */
+function poly(id: string, points: [number, number][]): string {
+  return points.map(([x, y]) => { const a = at(id, x, y); return `${a.x}% ${a.y}%` }).join(', ')
+}
+
 // ---------------------------------------------------------------- Papá Noel
 
 /*
@@ -65,7 +70,30 @@ export const santa: Character<SantaState> = {
   aspect: aspect('santa'),
   poses: packPoses('santa', {
     // Medido con `node scripts/audit-poses.mjs art/source/carta/poses-tiernas qa/poses-tiernas --grid papa`.
-    'agarrando-carta': { anchors: { sobre: at('santa', 36, 51, 15, 10) } },
+    // El sobre del juego (uno solo) va de mano en mano, tapando el sobre crema que trae dibujado cada pose:
+    // mano levantada (lo atrapa) → lo baja para mirarlo → contra el pecho → lo abre → (leyendo: ya es la hoja).
+    'recibiendo-carta': { anchors: { sobre: at('santa', 24.5, 35.5, 14, -14) } },
+    'agarrando-carta': {
+      anchors: { sobre: at('santa', 36.5, 50, 17, 10) },
+      front: [
+        poly('santa', [[19, 46], [24, 40.5], [29.5, 41], [31, 47], [30.5, 55], [26, 58.5], [19.5, 56]]),
+        poly('santa', [[42.5, 52], [45, 43.5], [49.5, 43.5], [53, 48.5], [56.5, 52], [55.5, 58.5], [48, 60.5], [42.5, 57.5]]),
+      ],
+    },
+    'sosteniendo-carta': {
+      anchors: { sobre: at('santa', 46.8, 54, 19.5) },
+      front: [
+        poly('santa', [[28.5, 52], [36, 51.5], [41.5, 53], [42, 58.5], [38.5, 62], [30, 61.5]]),
+        poly('santa', [[51.5, 53.5], [58, 52.5], [61.5, 56], [60.5, 61.5], [53, 62], [51, 58.5]]),
+      ],
+    },
+    'abriendo-sobre': {
+      anchors: { sobre: at('santa', 44.8, 56.3, 18.8, -3) },
+      front: [
+        poly('santa', [[30.5, 46], [35, 40.5], [41, 41], [43, 46], [41.5, 52.5], [35, 54], [30.5, 51]]),
+        poly('santa', [[49, 57], [55, 54.5], [60.5, 57], [60.5, 62.5], [54, 64.5], [49, 62]]),
+      ],
+    },
   }),
   clips: {
     wait: hold('idle', 'breathe'),
@@ -154,7 +182,11 @@ export type KidState =
   | 'idle' | 'chosen' | 'ready' | 'write' | 'think' | 'yay'
   | 'show' | 'fold' | 'envelope' | 'party' | 'proud' | 'sky' | 'final'
 
-function kid(id: KidId, pencil: Anchor, envelope: Anchor): Character<KidState> {
+type Grip = { anchor: Anchor; front: string[] }
+/** Dónde lleva el sobre del juego cada chico: metiéndole la carta, en el puño del festejo y saludando. */
+type KidGrips = { sobre: Grip; festejo: Grip; saludando: Grip }
+
+function kid(id: KidId, pencil: Anchor, grips: KidGrips): Character<KidState> {
   const chosen = id === 'nene' ? 'elegido' : 'elegida'
   return {
     id,
@@ -162,7 +194,9 @@ function kid(id: KidId, pencil: Anchor, envelope: Anchor): Character<KidState> {
     aspect: aspect(id),
     poses: packPoses(id, {
       escribiendo: { anchors: { lapiz: pencil } },
-      saludando: { anchors: { sobre: envelope } },
+      sobre: { anchors: { sobre: grips.sobre.anchor }, front: grips.sobre.front },
+      [chosen]: { anchors: { sobre: grips.festejo.anchor }, front: grips.festejo.front },
+      saludando: { anchors: { sobre: grips.saludando.anchor }, front: grips.saludando.front },
     }),
     clips: {
       idle: hold('idle', 'breathe'),
@@ -191,8 +225,31 @@ function kid(id: KidId, pencil: Anchor, envelope: Anchor): Character<KidState> {
 
 export const kids: Record<KidId, Character<KidState>> = {
   // Medidos con `node scripts/audit-poses.mjs art/source/carta/poses-tiernas qa/poses-tiernas --grid nene|nena`.
-  nene: kid('nene', at('nene', 51.5, 58.6), at('nene', 54, 54.5, 15, 8)),
-  nena: kid('nena', at('nena', 50, 57.8), at('nena', 67, 51.6, 13, -10)),
+  // Los sobres dibujados en las poses (rojos, con arbolito) quedan tapados por el sobre del juego.
+  nene: kid('nene', at('nene', 51.5, 58.6), {
+    sobre: { anchor: at('nene', 59.5, 62.5, 20.5, -3), front: [
+      poly('nene', [[62.5, 61], [67.5, 60], [70.5, 63], [69.5, 68], [64.5, 69], [62, 66]]),
+      poly('nene', [[44.5, 51], [50, 49.5], [55, 51.5], [56, 56.5], [50, 58.5], [45, 56.5]]),
+    ] },
+    festejo: { anchor: at('nene', 72, 34.5, 13, -12), front: [
+      poly('nene', [[66, 34], [71.5, 31.5], [76.5, 33.5], [76.5, 39.5], [71, 42.5], [66, 39.5]]),
+    ] },
+    saludando: { anchor: at('nene', 54.2, 54.2, 18.8, 8), front: [
+      poly('nene', [[41, 54], [46, 52.5], [50.5, 55], [51, 60], [47, 62], [41.5, 60.5]]),
+    ] },
+  }),
+  nena: kid('nena', at('nena', 50, 57.8), {
+    sobre: { anchor: at('nena', 57.5, 62.5, 19.5, -2), front: [
+      poly('nena', [[62.5, 61], [67.5, 60.5], [69.5, 64], [67.5, 68.5], [63, 68.5], [61.5, 65]]),
+      poly('nena', [[43.5, 51], [51, 51], [56, 56.5], [50, 59], [45, 57.5]]),
+    ] },
+    festejo: { anchor: at('nena', 71, 35, 13, -12), front: [
+      poly('nena', [[65, 36], [70, 33], [75.5, 34], [76.5, 40], [71, 42.5], [66, 40.5]]),
+    ] },
+    saludando: { anchor: at('nena', 66.3, 52.3, 18, -10), front: [
+      poly('nena', [[70, 51], [74, 49.5], [77, 52.5], [76, 57.5], [71.5, 59], [69, 56]]),
+    ] },
+  }),
 }
 
 export const helpers = [santa, duende, reno] as Character[]

@@ -12,7 +12,7 @@ Experiencia para chicos y familias: elegir un compañero, escribir la carta, ens
 
 | # | Escena | Archivo | Qué pasa |
 | --- | --- | --- | --- |
-| 1 | Bienvenida | `scenes/Welcome.tsx` | Cielo, guirnalda, barrio. El trineo cruza tirado por tres renos que galopan a contratiempo. Un reno parpadea y **el duende se asoma** detrás del buzón (pose dibujada) |
+| 1 | Bienvenida (START) | `scenes/Welcome.tsx` | Cielo, guirnalda, barrio. El trineo cruza tirado por tres renos que galopan a contratiempo. Un reno parpadea y **el duende se asoma** detrás del buzón (pose dibujada). Título + "Empezar". Al tocarlo, **intro breve**: "Muy lejos, en el Polo Norte, hay una casita llena de luces donde esperan cartas de todas partes." y "¿Mandamos la tuya?" aparecen a ritmo de lectura, con "Saltear"; al final, "¡Sí, vamos!". Con movimiento reducido, las dos frases aparecen juntas. "Escribir otra carta" no la repite |
 | 2 | Elegir personaje | `scenes/Choose.tsx` | Nene y nena tiernos, de pie. Al elegir, un "pop" de anticipación y **¡elegido!** (salto con los puños arriba) con estrellitas; el otro se atenúa |
 | 3 | Escribir | `scenes/Write.tsx` | El chico **sentado en el borde de la carta grande, escribiendo** en su hoja. Mientras se tipea, el lápiz traza. Si nadie hace nada, **piensa**. Con una idea, escribe y dice "¡Mirá vos qué hermoso deseo!". Con un sticker, da un rebotecito |
 | 4 | Ensobrado | `scenes/EnvelopeScene.tsx` | Montaje en continuidad: último trazo → **muestra la carta** ("¡Terminé!") → **la dobla** → detalle del plegado real → **la mete en el sobre** → detalle de solapa y sello → **¡festejo!** → queda **saludando con el sobre** |
@@ -22,16 +22,19 @@ Experiencia para chicos y familias: elegir un compañero, escribir la carta, ens
 | 8 | Casa de Papá Noel | `scenes/House.tsx` | Ver la secuencia abajo |
 | 9 | Final | `scenes/House.tsx` | "¡Tu carta llegó al Polo Norte!" y el mensaje de Papá Noel. Él con **las manos en el corazón**, los duendes saludando y **el chico feliz** parado sobre la tarjeta. Botones "Escribir otra carta" y "Volver al inicio" |
 
-En la casa, Papá Noel espera y, cuando aparece el sobre:
-1. **estira la mano**;
-2. **lo agarra** sorprendido: el sobre que vuela cae justo sobre el dibujado en su mano;
-3. "¡Una carta para mí!";
-4. **lo sostiene** contra el pecho;
-5. **lo abre**;
-6. **la lee en voz alta**: el globo muestra lo que escribió el chico;
-7. **se emociona**: "¡Mirá vos qué hermoso deseo!";
-8. **se pone feliz**: "¡Jo, jo, jo! ¡Qué alegría recibir tu carta!";
-9. **saluda**: "¡Gracias por escribirme!".
+En la casa, Papá Noel espera y, cuando aparece el sobre (pasos de `House.tsx`):
+1. `enter` · espera;
+2. `look` · **ve venir el sobre y estira la mano**: el sobre entra desde arriba a la derecha en arco, con estela, y termina en la palma;
+3. `catch` · **lo atrapa** (rebote corto en la mano);
+4. `grab` · **lo agarra** sorprendido: "¡Una carta para mí!";
+5. `hold` · **lo sostiene** contra el pecho, con los pulgares por encima;
+6. `open` · **lo abre**: el mismo sobre, ahora con la solapa levantada;
+7. `read` · **la lee en voz alta**: el sobre se guarda y el globo muestra lo que escribió el chico;
+8. `smile` · **se emociona**: "¡Mirá vos qué hermoso deseo!";
+9. `cheer` · **se pone feliz**: "¡Jo, jo, jo! ¡Qué alegría recibir tu carta!";
+10. `wave` · **saluda**: "¡Gracias por escribirme!".
+
+Cada paso dura lo que tarda su acción o lo que tarda en leerse su frase a ritmo infantil (`PACE_KIDS` en `src/arcade/dialogue.ts`), lo que sea más largo. "Saltar al final" (arriba a la izquierda) va directo a la tarjeta final.
 
 Mientras tanto, un duende entra caminando y los duendes y el reno reaccionan.
 
@@ -44,12 +47,22 @@ Todo está en `App.tsx`: una máquina de escenas simple (`bienvenida → elegir 
 | `/carta/` | Bienvenida (el trineo cruza a los ~1,5 s y cada 13 s) |
 | `?escena=elegir` | Elegir personaje |
 | `?escena=escribir&chico=nene` | Escritura. Tipear: escribe. Esperar 7 s: piensa. Tocar una idea: la escribe. Pegar un sticker: rebota |
-| `?escena=sobre&chico=nena` | Ensobrado completo (~9 s) con una carta de ejemplo; "¡Mandar al Polo Norte!" muestra el envío |
+| `?escena=sobre&chico=nena` | Ensobrado completo (~13 s) con una carta de ejemplo; "¡Mandar al Polo Norte!" muestra el envío |
 | `?escena=viaje` · `&toma=tierra` · `&toma=polo` · `&toma=aldea` | Viaje entero o desde una toma |
-| `?escena=casa&chico=nene` | Casa de Papá Noel y final (~12 s) |
+| `?escena=casa&chico=nene` | Casa de Papá Noel y final (~27 s) |
 | `?debug=anim` (sumado a cualquiera) | Sobre cada personaje: su estado y, en naranja, si el clip es provisional |
 
 Con `prefers-reduced-motion`: los personajes quedan quietos en su pose, el ensobrado arranca listo (el chico saludando con el sobre), el viaje son cinco postales y la casa abre en el final.
+
+## Continuidad de la carta: un solo sobre
+
+Antes había dos sobres a la vez: el dibujado en la mano del personaje y el del juego encima, pegado con una posición calculada aparte. En los cambios de pose se veía doble o saltaba.
+
+Ahora el sobre es **un solo objeto que lleva el motor** (`held` en `<Sprite>`):
+- Cada pose declara dónde va el objeto (ancla `sobre`: posición, ancho y giro, en `cast.ts`). Al cambiar de pose, el sobre **viaja** de un ancla a la otra con una transición de 0,32 s, no salta.
+- Cada pose declara también sus **dedos delanteros** (`front`): polígonos que se recortan de la misma imagen y se dibujan **encima** del sobre. Así el pulgar de Papá Noel o el puño del chico lo agarran de verdad.
+- El sobre dibujado en el arte queda tapado por el del juego (las anclas lo cubren), así que en todo el recorrido se ve **el mismo diseño**: crema, solapa roja, sello de estrella.
+- Recorrido completo: el chico lo muestra abierto mientras mete la carta → lo cierra y festeja con el sobre en el puño → saluda con él → **sale volando de su mano** (`.kid-env.is-flying`) → viaje → entra a la casa en arco (`.house-env.is-arriving`) → **cae en la palma** de Papá Noel (`is-caught`) → agarrar → sostener → abrir (`OpenEnvelope`) → se guarda para leer.
 
 ## Privacidad
 
@@ -65,7 +78,8 @@ El juego usa el motor compartido `src/arcade/anim` (el mismo del juego 1):
 | Pieza | Qué admite |
 | --- | --- |
 | **Pose** (`kind`) | `image` (dibujo suelto), `sheet` (celda de sprite sheet), `parts` (armado por partes). `rh`, `dx`, `dy`: escala y corrimiento por pose |
-| **Ancla** (`anchors`) | Puntos de agarre por pose, en % de la caja: `lapiz`, `sobre`. Las escenas pegan objetos a las manos con `anchorOf(personaje, pose, nombre)` |
+| **Ancla** (`anchors`) | Puntos de agarre por pose, en % de la caja: `lapiz`, `sobre` (con ancho y giro) |
+| **Objeto en la mano** (`held`) | Un solo objeto que sigue al ancla de la pose actual y viaja entre anclas. `front` (por pose) dibuja los dedos encima |
 | **Clip** | `hold` (pose quieta), `seq` (loop parejo), `cycle` (loop con duración por cuadro), `once` (una vez), `sheet(...)` |
 | **Transición** | `transitions: { 'idle>chosen': once([['idle', 120]], 'pop') }`: se reproduce una vez al cambiar de estado (anticipación) |
 | **Fundido** | Al cambiar de estado, la pose anterior queda 90 ms debajo y la nueva aparece encima: no hay cortes |
@@ -82,7 +96,8 @@ Las escenas piden **estados** (`<Sprite character={santa} state="read" />`), nun
   | --- | --- | --- |
   | `lapiz` | Escribiendo | Nene (51,5, 58,6), nena (50, 57,8) |
   | `sobre` | Saludando (de ahí sale volando) | Nene (54, 54,5), nena (67, 51,6) |
-  | `sobre` | Papá Noel agarrando la carta | (36, 51) |
+  | `sobre` | Papá Noel recibiendo / agarrando / sosteniendo / abriendo | (24,5, 35,5) · (36,5, 50) · (46,8, 54) · (44,8, 56,3) |
+  | `sobre` | Chicos con el sobre / festejo / saludando | Nene (59,5, 62,5) · (72, 34,5) · (54,2, 54,2); nena (57,5, 62,5) · (71, 35) · (66,3, 52,3) |
 
 ## Poses integradas
 
@@ -179,11 +194,12 @@ El script lee los dos formatos de manifest de Work (`scripts/lib/pose-pack.mjs`)
 
 1. **Interior de la casa de Papá Noel / taller** ilustrado, en 2 o 3 capas. Es el fondo de la recompensa emocional.
 2. **Escribiendo en 3 o 4 cuadros** (lápiz que avanza, levanta la vista, sonríe) y **saludando en 2 o 3 cuadros** para chicos y Papá Noel: son los dos gestos más largos en pantalla.
-3. **Sobre de los chicos con el diseño del juego** (crema, solapa roja, sello de estrella), así el general y el detalle muestran el mismo objeto.
-4. **Transiciones:** chico sentado → parado, y Papá Noel de "agarrando" a "sosteniendo".
-5. **Vista aérea de la Ciudad de las Luces**, **planeta** y **ciudad de noche** ilustrados.
-6. **Ciclos fluidos de apoyo:** duende caminando de 6 a 8 cuadros; reno trotando, volando y tirando de 4 o más.
-7. **Escritorio** y **habitación del chico** de noche.
+3. **Sobre de los chicos con el diseño del juego** (crema, solapa roja, sello de estrella). Hoy el sobre del juego tapa al dibujado y los dedos se recortan encima; con el arte propio no haría falta.
+4. **Papá Noel "mirando venir la carta"** (la cabeza hacia arriba a la derecha, antes de estirar la mano). Hoy usa "recibiendo carta" para ver venir y estirar.
+5. **Transiciones:** chico sentado → parado, y Papá Noel de "agarrando" a "sosteniendo".
+6. **Vista aérea de la Ciudad de las Luces**, **planeta** y **ciudad de noche** ilustrados.
+7. **Ciclos fluidos de apoyo:** duende caminando de 6 a 8 cuadros; reno trotando, volando y tirando de 4 o más.
+8. **Escritorio** y **habitación del chico** de noche.
 
 Especificación:
 - **Personajes:** PNG transparente, en el mismo lienzo y con el mismo punto de apoyo (1024×1024, pivote 512, 976) y la misma escala de cabeza.

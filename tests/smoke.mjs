@@ -14,7 +14,7 @@ const baseURL = `http://127.0.0.1:${PORT}/hasta-las-bolas/`
 const endings = [
   ['Que los pibes lo saquen a patadas', 'Golazo a la pelopincho'],
   ['Dejá que El Amargo «ayude»', 'Navidad a la parrilla'],
-  ['Negociá con el reno', 'Paritaria histórica'],
+  ['Que Ramón negocie con los renos', 'Paritaria histórica'],
   ['Ventilador industrial al palo', 'Expreso a Mar del Plata'],
   ['Poné un perreo', 'Perreo hasta el 25'],
   ['Prestale la amoladora al Amargo', 'Rescate con obra incluida'],
@@ -47,11 +47,26 @@ try {
     await page.waitForTimeout(900) // dejar terminar la entrada del título
     await page.screenshot({ path: `qa/screenshots/intro-${width}.png` })
 
-    // Primera vez: cold open que presenta al elenco
-    await page.getByRole('button', { name: /Arrancar el operativo/ }).click()
+    // START → intro breve (placas que se suman) → primera vez: presentación del elenco → decisiones.
+    await page.getByRole('button', { name: 'Comenzar' }).click()
+    await page.locator('.panel--story').waitFor()
+    if (width === 390) {
+      // Ritmo: la primera placa no se va antes de poder leerla, y "Siguiente" la adelanta.
+      await page.waitForTimeout(1500)
+      assert.equal(await page.locator('.story__line').count(), 1, 'La intro avanzó antes de poder leer la primera frase')
+      await page.getByRole('button', { name: /Siguiente/ }).click()
+      await page.locator('.story__line').nth(1).waitFor()
+    }
+    await page.getByRole('button', { name: /Saltear intro/ }).click()
     await page.locator('.panel--script').waitFor()
     await page.locator('.actor[data-actor="reno"]').waitFor({ state: 'attached', timeout: 4000 })
-    await page.getByRole('button', { name: /Adelantar/ }).click()
+    if (width === 390) {
+      // Un diálogo queda en pantalla lo que tarda en leerse (≥ 2,5 s para una frase de 50 caracteres).
+      const first = await page.locator('.script__line').textContent()
+      await page.waitForTimeout(2500)
+      assert.equal(await page.locator('.script__line').textContent(), first, 'El diálogo cambió antes de poder leerlo')
+    }
+    await page.getByRole('button', { name: /Saltear escena/ }).click()
 
     await page.getByRole('heading', { name: 'Che, ¿cómo lo sacamos?' }).waitFor()
     assert.equal(await page.locator('.card').count(), 6)
@@ -68,9 +83,16 @@ try {
       // Debe haber actuación: actores animados y, en algún momento, una onomatopeya
       const animated = await page.locator('.actor__motion').first().evaluate(el => el.getAnimations().length)
       assert.ok(animated > 0, `${button}: sin animación de personajes`)
-      await page.locator('.bang').first().waitFor({ timeout: 6000 })
+      await page.locator('.bang').first().waitFor({ timeout: 12000 })
       if (width === 390 && index === 1) await page.screenshot({ path: 'qa/screenshots/accion-390.png' })
-      await page.getByRole('heading', { level: 2, name: finale }).waitFor({ timeout: 12000 })
+      if (width !== 390) {
+        // Fuera de 390 se avanza con "Siguiente" (nunca corta una animación: espera a que termine).
+        while (!(await page.getByRole('heading', { level: 2, name: finale }).count())) {
+          await page.getByRole('button', { name: /Siguiente/ }).click({ timeout: 4000 }).catch(() => {})
+          await page.waitForTimeout(250)
+        }
+      }
+      await page.getByRole('heading', { level: 2, name: finale }).waitFor({ timeout: 40000 })
       await noOverflow(page, `${label} final ${index}`)
       if (width === 390) await page.screenshot({ path: `qa/screenshots/final-${index}-390.png` })
       await page.getByRole('button', { name: /Probá otra locura/ }).click()
@@ -80,7 +102,9 @@ try {
     if (width === 390) {
       assert.equal(await page.locator('.card.is-found').count(), 6, 'La colección no registró los 6 finales')
       await page.reload()
-      await page.getByRole('button', { name: /Volver al quilombo/ }).click()
+      // Partida nueva con progreso: START → intro breve → directo a las decisiones (el elenco ya se presentó).
+      await page.getByRole('button', { name: 'Comenzar' }).click()
+      await page.getByRole('button', { name: /Saltear intro/ }).click()
       await page.getByRole('heading', { name: 'Che, ¿cómo lo sacamos?' }).waitFor()
       assert.equal(await page.locator('.card.is-found').count(), 6, 'La colección no persistió')
     }
@@ -91,9 +115,9 @@ try {
   const reduced = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
   watch(reduced, 'reduced')
   await reduced.goto(`${baseURL}?fase=elegir`)
-  await reduced.getByRole('button', { name: 'Negociá con el reno' }).focus()
+  await reduced.getByRole('button', { name: 'Que Ramón negocie con los renos' }).focus()
   await reduced.keyboard.press('Enter')
-  await reduced.getByRole('heading', { level: 2, name: 'Paritaria histórica' }).waitFor({ timeout: 12000 })
+  await reduced.getByRole('heading', { level: 2, name: 'Paritaria histórica' }).waitFor({ timeout: 40000 })
   await reduced.close()
 
   // Sistema de poses: todas las imágenes del clip cargan y un clip de dos poses alterna cuadros.
@@ -113,10 +137,11 @@ try {
   const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   watch(touch, 'touch')
   await touch.goto(baseURL)
-  await touch.getByRole('button', { name: /Arrancar el operativo/ }).tap()
-  await touch.getByRole('button', { name: /Adelantar/ }).tap()
+  await touch.getByRole('button', { name: 'Comenzar' }).tap()
+  await touch.getByRole('button', { name: /Saltear intro/ }).tap()
+  await touch.getByRole('button', { name: /Saltear escena/ }).tap()
   await touch.getByRole('button', { name: 'Poné un perreo' }).tap()
-  await touch.getByRole('button', { name: /Adelantar/ }).tap()
+  await touch.getByRole('button', { name: /Saltear escena/ }).tap()
   await touch.getByRole('heading', { level: 2, name: 'Perreo hasta el 25' }).waitFor({ timeout: 5000 })
   await touch.close()
 

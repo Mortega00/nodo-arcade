@@ -63,3 +63,16 @@ export function ClosedEnvelope({ className = '' }: { className?: string }) {
     </span>
   )
 }
+
+/**
+ * Sobre abierto, mismas piezas: la solapa levantada (se ve su cara interna) detrás del cuerpo.
+ * `flap={false}`: solo el cuerpo, con la boca abierta (la carta entrando se ve por encima).
+ */
+export function OpenEnvelope({ className = '', flap = true }: { className?: string; flap?: boolean }) {
+  return (
+    <span className={`env env--closed env--open ${className}`} aria-hidden="true">
+      {flap && <span className="env__flap is-up"><EnvelopeFlap inside /></span>}
+      <EnvelopeBody />
+    </span>
+  )
+}

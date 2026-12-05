@@ -115,6 +115,32 @@ export function Parrilla({ cut, shake }: { cut: boolean; shake: boolean }) {
   )
 }
 
+/**
+ * Labio delantero de la chimenea. Va por ENCIMA de Papá Noel (la parrilla entera va por debajo):
+ * es la mitad de adelante del remate, desde el borde frontal de la boca hacia abajo. Junto con la
+ * máscara de .actor-layer.is-chimney hace que Papá Noel quede adentro del caño y no detrás de un rectángulo.
+ * Mismas coordenadas que <Parrilla> (viewBox 352×600) y el mismo grupo .parrilla__stack, así tiembla igual.
+ */
+export function ParrillaFront({ cut, shake, kicking }: { cut: boolean; shake: boolean; kicking: boolean }) {
+  return (
+    <svg className={`set set--parrilla-front ${cut ? 'is-cut' : ''} ${shake ? 'is-shaking' : ''} ${kicking ? 'is-kicking' : ''}`} viewBox="0 0 352 600" aria-hidden="true">
+      <defs>
+        <filter id="lip-soot" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="3" /></filter>
+      </defs>
+      <g className="parrilla__stack">
+        {/* Sombra de contacto: el borde de la boca oscurece el cuerpo justo donde entra al caño. */}
+        <path d="M116 11 A60 5.5 0 0 0 236 11" fill="none" stroke="#2a1216" strokeOpacity=".45" strokeWidth="12" filter="url(#lip-soot)" />
+        <path d="M104 12 L114 14 A62 6 0 0 0 238 14 L248 12 V50 H104 Z" fill="#d8735a" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+        <path d="M112 40 H240" stroke="#a8432f" strokeWidth="6" />
+        <path d="M122 19 Q176 28 230 19" fill="none" stroke="#f2a58a" strokeWidth="3" opacity=".8" />
+        <g className="lip__dust">
+          {[132, 150, 204, 222].map((x, i) => <circle key={x} cx={x} cy={16} r={i % 2 ? 3 : 4} fill="#c9573f" stroke={INK} strokeWidth="1.5" />)}
+        </g>
+      </g>
+    </svg>
+  )
+}
+
 function Pool({ part }: { part: 'back' | 'front' }) {
   if (part === 'back') {
     return (
@@ -137,7 +163,7 @@ function Pool({ part }: { part: 'back' | 'front' }) {
   )
 }
 
-export function Rooftop({ cut, shake }: { cut: boolean; shake: boolean }) {
+export function Rooftop({ cut, shake, kicking = false }: { cut: boolean; shake: boolean; kicking?: boolean }) {
   return (
     <>
       <Skyline />
@@ -148,6 +174,7 @@ export function Rooftop({ cut, shake }: { cut: boolean; shake: boolean }) {
       <Pool part="back" />
       <Pool part="front" />
       <Parrilla cut={cut} shake={shake} />
+      <ParrillaFront cut={cut} shake={shake} kicking={kicking} />
       <div className={`smoke ${cut ? 'smoke--stump' : ''}`} aria-hidden="true">
         {Array.from({ length: 7 }).map((_, i) => <i key={i} style={{ animationDelay: `${i * 0.55}s` }} />)}
       </div>

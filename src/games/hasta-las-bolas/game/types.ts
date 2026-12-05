@@ -28,8 +28,14 @@ export type ActorCue = {
   flip?: boolean
   /** Multiplicador de tamaño sobre la altura base del personaje. */
   scale?: number
-  /** Porcentaje del cuerpo oculto desde abajo (chimenea, pileta, parapeto). */
+  /** Porcentaje del cuerpo oculto desde abajo (pileta, parapeto). */
   clip?: number
+  /**
+   * Está dentro de la chimenea: lo que queda por debajo de la boca, adentro del caño, se oculta con una
+   * máscara fija al mundo (no al personaje), y el labio delantero de la chimenea se dibuja por encima.
+   * Así patalea, se sacude o sale volando sin que el corte se mueva con él.
+   */
+  chimney?: boolean
   z?: number
   /** Duración del desplazamiento desde la posición anterior, en ms. */
   travel?: number
@@ -76,6 +82,11 @@ export type Beat = {
   shake?: boolean
   flash?: boolean
   sound?: SoundId
+  /**
+   * Pausa cómica en ms: el momento se queda quieto un rato más después de que se leyó (el remate respira).
+   * La duración total la calcula el director: lo más largo entre `duration`, la lectura y los viajes, + pausa.
+   */
+  pause?: number
 }
 
 export type ChoiceId = 'patada' | 'aceite' | 'paritaria' | 'turbo' | 'perreo' | 'amoladora'
@@ -100,4 +111,5 @@ export type Choice = {
   ending: Ending
 }
 
-export type Phase = 'intro' | 'coldopen' | 'choosing' | 'action' | 'ending'
+/** intro = pantalla de START · story = introducción breve · coldopen = presentación del elenco (solo la 1.ª vez). */
+export type Phase = 'intro' | 'story' | 'coldopen' | 'choosing' | 'action' | 'ending'

@@ -14,6 +14,8 @@
 .env--closed { display: block; aspect-ratio: 1420 / 790; }
 .env--closed > svg, .env--closed > .env__flap, .env--closed > .env__flap > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .env--closed .env__flap { overflow: visible; }
+/* Abierto: la solapa gira sobre su bisagra (12 % desde arriba del sobre) y queda parada detrás del cuerpo. */
+.env--open .env__flap.is-up { transform: scaleY(-1); transform-origin: 50% 12%; }
 .flyer::after {
   content: '';
   position: absolute;

@@ -32,6 +32,12 @@ type PoseBase = {
   dy?: number
   eyes?: Eye[]
   anchors?: Record<string, Anchor>
+  /**
+   * Partes del dibujo que van POR DELANTE de un objeto sostenido (dedos, pulgares): polígonos CSS en % de
+   * la propia imagen. El motor las recorta de la misma pose y las dibuja encima del objeto, así el objeto
+   * queda agarrado de verdad y no pegado sobre la mano. Ver `held` en <Sprite>.
+   */
+  front?: string[]
 }
 
 export type Pose =

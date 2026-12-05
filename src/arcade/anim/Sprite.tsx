@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from '../motion'
 import type { Character, Clip, Frame, Pose } from './types'
 import './sprite.css'
@@ -112,6 +112,47 @@ function ClipPlayer<S extends string>({ character, clip, label, onEnd, leaving, 
   )
 }
 
+/**
+ * Un objeto en la mano (el sobre): uno solo, que pasa de una pose a la otra por el ancla `anchor` de cada pose.
+ * - Si la pose nueva tiene el ancla, el objeto se desliza hasta ahí (no salta ni se duplica).
+ * - Si no la tiene, se queda donde estaba (por ejemplo, mientras sale volando).
+ * - `hidden` lo apaga (todavía no llegó, o ya se guardó).
+ * - Las partes `front` de la pose (dedos) se dibujan encima, y el objeto acompaña la capa procedural del clip.
+ */
+export type Held = { anchor: string; children: ReactNode; className?: string; hidden?: boolean }
+
+function HeldLayer<S extends string>({ character, clip, held }: { character: Character<S>; clip: Clip; held: Held }) {
+  const main = clip.frames[clip.frames.length - 1]
+  const pose = character.poses[main.pose]
+  const found = pose?.anchors?.[held.anchor]
+  const anchor = found && main.mirror ? { ...found, x: 100 - found.x, rotate: -(found.rotate ?? 0) } : found
+  // Último lugar conocido (derivado en el render): sin ancla, el objeto se queda ahí.
+  const [last, setLast] = useState(anchor ?? null)
+  // Cada vez que reaparece después de estar oculto, se monta de nuevo: aparece en su lugar, sin deslizarse.
+  const [shownAt, setShownAt] = useState({ n: 0, hidden: Boolean(held.hidden) })
+  if (anchor && (anchor.x !== last?.x || anchor.y !== last?.y || anchor.w !== last?.w || anchor.rotate !== last?.rotate)) setLast(anchor)
+  if (Boolean(held.hidden) !== shownAt.hidden) setShownAt({ n: held.hidden ? shownAt.n : shownAt.n + 1, hidden: Boolean(held.hidden) })
+  const at = anchor ?? last
+  const front = anchor && pose?.kind === 'image' ? pose.front ?? [] : []
+  const artStyle = { '--rh': pose?.rh ?? 1, '--aspect': pose?.aspect, '--dx': `${pose?.dx ?? 0}%`, '--dy': `${pose?.dy ?? 0}%`, '--mirror': main.mirror ? -1 : 1 } as CSSProperties
+  return (
+    <span className={`sprite__held motion--${clip.motion ?? 'none'}`} aria-hidden="true">
+      <span
+        key={shownAt.n}
+        className={`sprite__held-item ${held.className ?? ''}${held.hidden || !at ? ' is-hidden' : ''}`}
+        style={at ? { left: `${at.x}%`, top: `${at.y}%`, width: `${at.w ?? 20}%`, rotate: `${at.rotate ?? 0}deg` } : undefined}
+      >
+        {held.children}
+      </span>
+      {!held.hidden && front.length > 0 && pose?.kind === 'image' && (
+        <span key={main.pose} className="sprite__art sprite__front" style={artStyle}>
+          {front.map((shape, i) => <img key={i} src={pose.src} alt="" draggable={false} style={{ clipPath: `polygon(${shape})` }} />)}
+        </span>
+      )}
+    </span>
+  )
+}
+
 type SpriteProps<S extends string> = {
   character: Character<S>
   state: S
@@ -119,13 +160,15 @@ type SpriteProps<S extends string> = {
   style?: CSSProperties
   /** Mira hacia la izquierda (el arte se dibuja mirando a la derecha o de frente). */
   flip?: boolean
+  /** Objeto en la mano, anclado a cada pose (ver Held). */
+  held?: Held
 }
 
 /**
  * Un personaje actuando un estado. Al cambiar de estado reproduce la transición "desde>hacia" si existe
  * y después el clip del estado. Si falta el clip, cae a "idle".
  */
-export function Sprite<S extends string>({ character, state, className = '', style, flip }: SpriteProps<S>) {
+export function Sprite<S extends string>({ character, state, className = '', style, flip, held }: SpriteProps<S>) {
   const reduced = useReducedMotion()
   const [shown, setShown] = useState<Shown<S>>({ state, via: null, n: 0, prev: null })
   if (shown.state !== state) {
@@ -156,6 +199,8 @@ export function Sprite<S extends string>({ character, state, className = '', sty
         entering={Boolean(shown.prev)}
         onEnd={shown.via ? () => setShown(s => ({ ...s, via: null })) : undefined}
       />
+      {/* El objeto sigue el ancla del clip del ESTADO (no el de la transición): llega directo a su lugar. */}
+      {held && <HeldLayer character={character} clip={character.clips[shown.state] ?? clip} held={held} />}
     </span>
   )
 }

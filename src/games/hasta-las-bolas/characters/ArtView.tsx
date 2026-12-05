@@ -44,6 +44,7 @@ export function ClipView({ id, clip, frozen = false, blinkDebug }: Props) {
           '--dx': `${pose.dx ?? 0}%`,
           '--dy': `${pose.dy ?? 0}%`,
           '--mirror': frame.mirror ? -1 : 1,
+          '--pivot': `${pose.pivot ?? 50}%`,
         } as CSSProperties
         return (
           <span key={`${frame.pose}-${index}`} className={`pose ${index === active ? 'is-on' : ''}`} style={style} data-pose={frame.pose}>

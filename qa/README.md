@@ -1,3 +1,25 @@
+# Evidencia de QA: 5 de diciembre de 2026 (v0.6.0, gameplay, continuidad y ritmo)
+
+- Comando: `npm run check` (lint, build, `test:smoke` en 6 viewports y `test:carta` en 4). Pasó completo.
+- Juego 1:
+  - El smoke test ahora recorre START → intro breve. A 390 verifica que una frase sigue en pantalla después de 1,5 s y que "Siguiente" muestra la siguiente; en la presentación, que el diálogo no cambia antes de 2,5 s.
+  - Después: "Saltear escena", las decisiones y el final.
+- Carta:
+  - El test recorre "Empezar" → intro → "¡Sí, vamos!".
+  - Verifica **un solo sobre** en el ensobrado y en cada paso de la casa, que el sobre vuela, que se abre (`.env--open`) y que el globo de lectura sigue a los 4 s.
+  - También verifica "Saltar al final".
+- Revisión visual con láminas por beat (`?beat=<decisión>:N` y `?final=`):
+  - Las 6 secuencias completas a 390.
+  - Los 6 finales a 320, 768 y 1440.
+  - En la chimenea (1440 y 390): panza bajo el labio, piernas por fuera del borde, forcejeo espejado sin salirse del caño.
+  - Carta a 320, 390 y 1440: START, intro, ensobrado, envío, llegada en arco a la palma de Papá Noel, agarre, sostén con los pulgares encima, apertura, lectura y final.
+- Ritmo comprobado jugando a 390: cada frase se leyó completa antes de cambiar; "Siguiente" no corta los vuelos.
+
+Pendiente:
+- No se probó en celulares físicos.
+- No hubo pasada con lector de pantalla.
+- Las mejoras que necesitan arte nuevo están listadas en `docs/HASTA-LAS-BOLAS.md` y `docs/CARTA.md`.
+
 # Evidencia de QA: 5 de diciembre de 2026 (v0.5.0, poses tiernas en Tu carta a Papá Noel)
 
 - Comando: `npm run check` (lint, build, `test:smoke` del juego 1 en 6 viewports y `test:carta`). Pasó completo.

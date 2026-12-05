@@ -1,4 +1,8 @@
+import { useMemo, useState } from 'react'
 import { NodoMark } from '../../../arcade/brand/NodoMark'
+import { PACE_KIDS, readingMs } from '../../../arcade/dialogue'
+import { useReducedMotion, useTimeline } from '../../../arcade/motion'
+import { play } from '../audio'
 import { Sprite } from '../../../arcade/anim/Sprite'
 import { duende, reno } from '../cast'
 import { Barrio, Garland, Moon, Sparkles, Stars } from '../parts/NightSky'
@@ -28,9 +32,27 @@ export function NightBackdrop({ sleigh = false }: { sleigh?: boolean }) {
   )
 }
 
+/*
+ * Pantalla de inicio: título y botón "Empezar". Al tocarlo, una introducción breve y mágica (dos frases que
+ * aparecen a ritmo de lectura en voz alta) y la pregunta "¿Mandamos la tuya?". Se puede saltear en todo
+ * momento. Aparece solo al empezar una partida (bienvenida); "Escribir otra carta" no la repite.
+ * Con movimiento reducido las frases aparecen juntas, sin animación.
+ */
+const STORY = [
+  'Muy lejos, en el Polo Norte, hay una casita llena de luces donde esperan cartas de todas partes.',
+  '¿Mandamos la tuya?',
+]
+
 export function Welcome({ onStart }: { onStart: () => void }) {
+  const reduced = useReducedMotion()
+  const [story, setStory] = useState(false)
+  const [shown, setShown] = useState(reduced ? STORY.length : 1)
+  // Cada frase espera a que la anterior se lea (ritmo infantil, en voz alta).
+  const delays = useMemo(() => STORY.slice(0, -1).map(line => readingMs([line], PACE_KIDS)), [])
+  useTimeline(delays, () => {}, () => setShown(STORY.length), story && !reduced)
+
   return (
-    <section className="scene welcome" aria-labelledby="welcome-title">
+    <section className={`scene welcome${story ? ' is-story' : ''}`} aria-labelledby="welcome-title">
       <NightBackdrop sleigh />
       <Garland className="welcome__garland" />
 
@@ -39,8 +61,23 @@ export function Welcome({ onStart }: { onStart: () => void }) {
           <span>Tu carta</span>
           <span>a Papá Noel</span>
         </h1>
-        <p className="lead">¿Tenés un deseo para esta Navidad? ¡Vamos a escribirle una carta a Papá Noel!</p>
-        <button className="btn btn--gold btn--big" onClick={onStart}>¡Quiero escribir mi carta!</button>
+        {!story ? (
+          <>
+            <p className="lead">Una carta mágica para escribirle a Papá Noel.</p>
+            <button className="btn btn--gold btn--big" onClick={() => { play('tap'); setStory(true) }}>Empezar</button>
+          </>
+        ) : (
+          <div className="welcome-story" aria-live="polite">
+            {STORY.slice(0, shown).map((line, i) => (
+              <p key={i} className={`welcome-story__line${i === STORY.length - 1 ? ' is-question' : ''}`}>{line}</p>
+            ))}
+            {shown >= STORY.length ? (
+              <button className="btn btn--gold btn--big welcome-story__go" onClick={onStart} autoFocus>¡Sí, vamos!</button>
+            ) : (
+              <button className="btn btn--ghost welcome-story__skip" onClick={onStart}>Saltear</button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="welcome__cast" aria-hidden="true">

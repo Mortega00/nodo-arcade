@@ -30,6 +30,8 @@ export type PoseMeta = {
   hand?: [number, number]
   /** Altura de la cintura (accesorio chimenea), en % de la caja idle desde arriba. */
   waist?: number
+  /** Eje del espejado, en % del ancho de la propia imagen (por defecto el centro). */
+  pivot?: number
 }
 
 export type Frame = { pose: string; ms: number; mirror?: boolean }
@@ -84,8 +86,10 @@ export const characters: Record<CharacterId, CharacterDef> = {
     face: { x: 46, y: 26, zoom: 2.3 }, tint: '#e8343a',
     poses: {
       idle: { eyes: [{ x: 43, y: 27.2, w: 8.6, h: 7.4 }, { x: 57.4, y: 27.6, w: 8.6, h: 7.4 }] },
-      // La chimenea propia de la pose queda justo bajo el recorte (clip 36): Papá Noel sentado con las piernas afuera.
-      stuck: { dx: 12, dy: 1, eyes: [{ x: 35.1, y: 29.4, w: 9.4, h: 10.6 }, { x: 43.5, y: 26.4, w: 6.9, h: 8.9 }] },
+      // Atascado con las piernas afuera. La pose trae su propio aro de chimenea: se alinea con la boca de la
+      // chimenea de la parrilla (mismo ancho, 12,5 % del mundo) y la máscara de la boca lo reemplaza por el real.
+      // El espejado (forcejeo) gira sobre el centro del aro, así la panza no se sale del caño.
+      stuck: { dx: 8.8, dy: -13.4, pivot: 43.2, eyes: [{ x: 35.1, y: 29.4, w: 9.4, h: 10.6 }, { x: 43.5, y: 26.4, w: 6.9, h: 8.9 }] },
       run: { hand: [80, 46], waist: 62 },
       fall: { waist: 58 },
       celebrate: { hand: [86, 22] },

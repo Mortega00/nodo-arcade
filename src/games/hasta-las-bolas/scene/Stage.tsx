@@ -65,6 +65,8 @@ export function Stage({ beat, phase }: Props) {
     if (beat.shake) buzz(beat.flash ? 60 : 30)
   }, [beat])
 
+  // Papá Noel forcejeando en la boca: el labio de la chimenea suelta polvillo de ladrillo al ritmo del pataleo.
+  const santaKicking = Boolean(beat.cast.santa?.chimney && beat.cast.santa.state === 'struggle')
   const cast = Object.entries(beat.cast) as [CharacterId, NonNullable<Beat['cast'][CharacterId]>][]
 
   return (
@@ -80,9 +82,20 @@ export function Stage({ beat, phase }: Props) {
             <div key={beat.shake ? beat.id : 'calm'} className={`shaker ${beat.shake ? 'is-shaking' : ''}`}>
               {mood === 'beach'
                 ? <Beach />
-                : <Rooftop cut={props.includes('chimney-cut')} shake={props.includes('chimney-shake')} />}
+                : <Rooftop cut={props.includes('chimney-cut')} shake={props.includes('chimney-shake')} kicking={santaKicking} />}
               <Props list={props} />
-              {cast.map(([id, cue]) => <Actor key={id} id={id} cue={cue} beatKey={beat.id} blinkDebug={blinkDebug} />)}
+              {cast.map(([id, cue]) => (
+                // Cada actor va en su capa del tamaño del mundo: la capa lleva el orden (z) y, si está
+                // dentro de la chimenea, la máscara de la boca. Al salir, la máscara se suelta con un
+                // retraso (40 % del viaje) para que no aparezcan de golpe las piernas que estaban adentro.
+                <div
+                  key={id}
+                  className={`actor-layer${cue.chimney ? ' is-chimney' : ''}`}
+                  style={{ zIndex: cue.z ?? 10, '--release': `${Math.round((cue.travel ?? 0) * 0.4)}ms` } as CSSProperties}
+                >
+                  <Actor id={id} cue={cue} beatKey={beat.id} blinkDebug={blinkDebug} />
+                </div>
+              ))}
               <SpeechBubble beat={beat} />
               {beat.bang && <div key={`bang-${beat.id}`} className="bang">{beat.bang}</div>}
             </div>

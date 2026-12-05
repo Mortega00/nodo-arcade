@@ -1,13 +1,13 @@
 import { useMemo, useState, type CSSProperties } from 'react'
-import { anchorOf } from '../../../arcade/anim/clips'
 import { Sprite } from '../../../arcade/anim/Sprite'
+import { PACE_KIDS, readingMs } from '../../../arcade/dialogue'
 import { useReducedMotion, useTimeline } from '../../../arcade/motion'
 import { play, type Sound } from '../audio'
 import { kids, type KidId, type KidState } from '../cast'
 import type { Letter } from '../letter'
 import { Burst } from '../parts/Burst'
 import { Desk } from '../parts/Desk'
-import { ClosedEnvelope, EnvelopeBody, EnvelopeFlap, EnvelopeSeal } from '../parts/EnvelopeArt'
+import { ClosedEnvelope, EnvelopeBody, EnvelopeFlap, EnvelopeSeal, OpenEnvelope } from '../parts/EnvelopeArt'
 import { LetterPaper } from '../parts/LetterPaper'
 import { StarTrail } from '../parts/StarTrail'
 
@@ -17,9 +17,9 @@ import { StarTrail } from '../parts/StarTrail'
  *   PLANO DETALLE — la cámara entra a la carta real (la del chico, con su texto y sus stickers) y se ve
  *                   el plegado; vuelve al chico que la mete en el sobre; detalle de la solapa y el sello;
  *   PLANO GENERAL — festeja y se queda saludando con el sobre en la mano.
- * Nunca hay dos cartas en pantalla: en el general la carta es la que dibujó el pack en sus manos, en el
- * detalle es la carta animada. Al mandarla, el sobre sale de su mano (ancla "sobre" de la pose) y el chico
- * lo sigue con la mirada ("mirando al cielo").
+ * Nunca hay dos cartas ni dos sobres en pantalla: en el general la carta es la que dibujó el pack en sus
+ * manos; el sobre es siempre el del juego (en la mano, por las anclas de cada pose). Al mandarla, ese mismo
+ * sobre sale de su mano y el chico lo sigue con la mirada ("mirando al cielo").
  *
  * Pasos del detalle (cada uno suma una clase y el CSS anima):
  *   lift → se levanta · fold-1 → se dobla el tercio de abajo · fold-2 → el de arriba
@@ -57,7 +57,8 @@ export function EnvelopeScene({ kid, letter, onSend, onEdit }: Props) {
   const reduced = useReducedMotion()
   const [beat, setBeat] = useState(reduced ? beats.length : -1)
   const [sending, setSending] = useState(false)
-  const timeline = useMemo(() => beats.map(b => b.ms), [])
+  // Los globos duran lo que tardan en leerse en voz alta (son exclamaciones cortas: piso más bajo).
+  const timeline = useMemo(() => beats.map(b => (b.say ? Math.max(b.ms, readingMs([b.say], { ...PACE_KIDS, min: 1300 })) : b.ms)), [])
   useTimeline(timeline, index => {
     setBeat(index)
     const b = beats[index]
@@ -75,15 +76,16 @@ export function EnvelopeScene({ kid, letter, onSend, onEdit }: Props) {
   const kidState: KidState = sending ? 'sky' : done ? 'proud' : beat < 0 ? 'write' : (beats.slice(0, beat + 1).reverse().find(b => b.kid)?.kid ?? 'write')
   const say = done ? (sending ? '¡Chau, cartita!' : '¡Lista para viajar!') : current.kid ? current.say : null
 
-  // El sobre en la mano de la pose "saludando" (ancla en % de la caja): de ahí sale volando.
-  const grip = anchorOf(kids[kid], 'saludando', 'sobre') ?? { x: 58, y: 51, w: 22 }
-  const gripStyle = {
-    '--aspect': kids[kid].aspect,
-    '--gx': `${grip.x}%`,
-    '--gy': `${grip.y}%`,
-    '--gw': `${grip.w ?? 22}%`,
-    '--grot': `${grip.rotate ?? 0}deg`,
-  } as CSSProperties
+  // UN solo sobre, el del juego (el mismo del detalle y del viaje), en la mano del chico: abierto mientras mete
+  // la carta, cerrado y sellado en el puño del festejo y en el saludo, y de ahí sale volando. Tapa el sobre
+  // que traen dibujado las poses; los dedos de cada pose van por delante (Sprite `held`, anclas en cast.ts).
+  const hasEnvelope = reachedSteps.includes('show-env') || done
+  const envelope = {
+    anchor: 'sobre',
+    className: `kid-env${sending ? ' is-flying' : ''}`,
+    hidden: !hasEnvelope,
+    children: kidState === 'envelope' ? <OpenEnvelope flap={false} /> : <ClosedEnvelope />,
+  }
 
   const send = () => {
     if (reduced) { onSend(); return }
@@ -98,10 +100,9 @@ export function EnvelopeScene({ kid, letter, onSend, onEdit }: Props) {
 
       {/* Plano general: el chico y su carta (dibujada en sus manos por el pack). */}
       <div className="env-wide" aria-hidden="true">
-        <div className="env-wide__kid" style={gripStyle}>
+        <div className="env-wide__kid" style={{ '--aspect': kids[kid].aspect } as CSSProperties}>
           {say && <p key={say} className="bubble env-wide__say">{say}</p>}
-          <Sprite character={kids[kid]} state={kidState} />
-          {sending && <ClosedEnvelope className="env-fly flyer" />}
+          <Sprite character={kids[kid]} state={kidState} held={envelope} />
           {beat >= 0 && current.kid === 'party' && !done && <Burst count={16} spread={160} className="env-wide__burst" />}
         </div>
       </div>
@@ -135,7 +136,7 @@ export function EnvelopeScene({ kid, letter, onSend, onEdit }: Props) {
         </div>
       </div>
 
-      {sending && <StarTrail selector=".envelope-scene .env-fly" />}
+      {sending && <StarTrail selector=".envelope-scene .kid-env" />}
 
       <div className={`env-actions${done && !sending ? ' is-on' : ''}`}>
         <button className="btn btn--gold btn--big" onClick={send} disabled={!done || sending}>¡Mandar al Polo Norte!</button>

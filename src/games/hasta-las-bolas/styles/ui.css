@@ -207,7 +207,24 @@ h1, h2, p { margin: 0; }
 .script__dots i { flex: 1; height: 6px; border-radius: 6px; background: #3a151922; overflow: hidden; position: relative; }
 .script__dots i.is-done { background: var(--ink); }
 .script__dots i.is-now::after { content: ''; position: absolute; inset: 0; background: var(--red); animation: fill-bar var(--dur, 1.6s) linear forwards; transform-origin: 0 50%; }
-.script__line { font-size: clamp(16px, 4.3vw, 19px); font-weight: 650; line-height: 1.3; min-height: 2.6em; animation: sheet-in .35s ease both; }
+.script__text { display: grid; gap: 4px; min-height: 3.4em; animation: sheet-in .35s ease both; }
+/* Narración (cartel de película) arriba, diálogo abajo: se leen juntos, ninguno pisa al otro. */
+.script__caption { font-size: clamp(13px, 3.5vw, 15px); font-weight: 700; font-style: italic; line-height: 1.3; color: var(--ink-soft); }
+.script__line { font-size: clamp(16px, 4.3vw, 19px); font-weight: 650; line-height: 1.3; }
+.script__line--bang { font-family: var(--display); font-weight: 400; letter-spacing: .02em; color: var(--red-deep); }
+/* Ritmo: "Saltear" discreto a la izquierda y "Siguiente" claro a la derecha (al alcance del pulgar). */
+.script__controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.btn--small { min-height: 40px; }
+.btn--next { min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 15px; box-shadow: 3px 3px 0 var(--red); }
+.btn--next span { font-size: 22px; line-height: 0; margin-left: 2px; }
+.btn--next:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--red); }
+/* Intro breve: frases que se suman, la última como remate. */
+.panel--story { gap: 10px; }
+.story__lines { display: grid; gap: 6px; min-height: 5.6em; align-content: end; }
+.story__line { font-size: clamp(15px, 4vw, 18px); font-weight: 650; line-height: 1.28; color: var(--ink-soft); transition: color .3s ease; }
+.story__line.is-now { color: var(--ink); animation: sheet-in .4s ease both; }
+.story__line.is-punch { font-family: var(--display); font-weight: 400; font-size: clamp(24px, 7vw, 34px); line-height: 1; color: var(--red); }
+@media (prefers-reduced-motion: reduce) { .story__line.is-now, .script__text { animation: none; } }
 .script__line b { color: var(--red-deep); }
 
 /* ---------- Mazo de decisiones ---------- */
