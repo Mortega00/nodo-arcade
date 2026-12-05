@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/styles/ui.css"
+        ],
+        "createdAt": "2026-12-05T01:48:09.800Z",
+        "reason": "Claude triage: .sheet bottom-sheet uses a top-only ink outline because it is docked to the screen bottom; matches the illustration outline language"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/stage.css"
+        ],
+        "createdAt": "2026-12-05T01:48:10.015Z",
+        "reason": "Claude triage: stage.css borders are illustration strokes (parapet coping lines, heat-wave and wind-gust curves), not UI accent tabs"
+      }
+    ]
+  }
+}

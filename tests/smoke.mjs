@@ -1,85 +1,128 @@
+// Smoke test de punta a punta. Levanta su propio servidor Vite, así que no hace falta `npm run dev`.
+// Cubre: intro, cold open, 6 decisiones con su secuencia animada, 6 finales distintos,
+// colección persistida, reinicio, varios viewports, teclado, tacto, movimiento reducido y clips de poses.
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { createServer } from 'vite'
 
-const baseURL = 'http://127.0.0.1:5173/'
-const viewportSizes = [
-  [320, 700], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900],
-]
+const PORT = 5199
+const server = await createServer({ server: { port: PORT, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
+await server.listen()
+const baseURL = `http://127.0.0.1:${PORT}/`
+
 const endings = [
-  ['Llamá a los bomberos', 'Rescate acuático involuntario'],
-  ['Mandale aceite', 'Navidad a la parrilla'],
-  ['Negociá con los renos', 'Convenio colectivo navideño'],
-  ['Prendé el turbo', 'Expreso a Mar del Plata'],
-  ['Traé la amoladora', 'Rescate con obra incluida'],
+  ['Que los pibes lo saquen a patadas', 'Golazo a la pelopincho'],
+  ['Dejá que El Amargo «ayude»', 'Navidad a la parrilla'],
+  ['Negociá con el reno', 'Paritaria histórica'],
+  ['Ventilador industrial al palo', 'Expreso a Mar del Plata'],
+  ['Poné un perreo', 'Perreo hasta el 25'],
+  ['Prestale la amoladora al Amargo', 'Rescate con obra incluida'],
 ]
-const effects = ['water', 'oil', 'union', 'fan', 'sparks']
+const viewports = [[320, 640], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900]]
 
 await mkdir('qa/screenshots', { recursive: true })
 const browser = await chromium.launch({ headless: true })
 const errors = []
+const watch = (page, label) => {
+  page.on('pageerror', error => errors.push(`${label}: ${error.message}`))
+  page.on('console', message => { if (message.type() === 'error') errors.push(`${label} console: ${message.text()}`) })
+}
+
+async function noOverflow(page, label) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  assert.ok(overflow <= 1, `${label}: desborde horizontal de ${overflow}px`)
+}
 
 try {
-  for (const [width, height] of viewportSizes) {
-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
-    page.on('pageerror', error => errors.push(`${width}px: ${error.message}`))
-    page.on('console', message => {
-      if (message.type() === 'error') errors.push(`${width}px console: ${message.text()}`)
-    })
+  for (const [width, height] of viewports) {
+    const label = `${width}×${height}`
+    const page = await browser.newPage({ viewport: { width, height } })
+    watch(page, label)
     const response = await page.goto(baseURL)
     assert.equal(response?.status(), 200)
-    await page.getByRole('heading', { name: /PAPÁ NOEL.*LAS BOLAS/s }).waitFor()
-    await page.screenshot({ path: `qa/screenshots/intro-${width}.png`, fullPage: true })
-    await page.getByRole('button', { name: /A VER QUÉ HACEMOS/ }).click()
-    assert.equal(await page.locator('.choice').count(), 5)
-    if (width === 390) await page.screenshot({ path: 'qa/screenshots/choices-390.png', fullPage: true })
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-    assert.ok(overflow <= 1, `Horizontal overflow at ${width}px: ${overflow}px`)
-    const firstChoiceHeight = await page.locator('.choice').first().evaluate(element => element.getBoundingClientRect().height)
-    assert.ok(firstChoiceHeight >= 44, `Choice too small at ${width}px`)
+    await page.getByRole('heading', { level: 1, name: /Papá Noel.*las bolas/ }).waitFor()
+    assert.equal(await page.locator('.actor[data-actor="santa"]').count(), 1, 'Papá Noel no está en escena')
+    await noOverflow(page, label)
+    await page.waitForTimeout(900) // dejar terminar la entrada del título
+    await page.screenshot({ path: `qa/screenshots/intro-${width}.png` })
 
-    const cases = width === 390 ? endings : [endings[0]]
+    // Primera vez: cold open que presenta al elenco
+    await page.getByRole('button', { name: /Arrancar el operativo/ }).click()
+    await page.locator('.panel--script').waitFor()
+    await page.locator('.actor[data-actor="reno"]').waitFor({ state: 'attached', timeout: 4000 })
+    await page.getByRole('button', { name: /Adelantar/ }).click()
+
+    await page.getByRole('heading', { name: 'Che, ¿cómo lo sacamos?' }).waitFor()
+    assert.equal(await page.locator('.card').count(), 6)
+    const cardHeight = await page.locator('.card').first().evaluate(el => el.getBoundingClientRect().height)
+    assert.ok(cardHeight >= 44, `${label}: tarjeta demasiado chica`)
+    await noOverflow(page, label)
+    if (width === 390) await page.screenshot({ path: 'qa/screenshots/decisiones-390.png' })
+
+    const cases = width === 390 ? endings : [endings[(viewports.findIndex(v => v[0] === width)) % endings.length]]
     for (const [button, finale] of cases) {
+      const index = endings.findIndex(item => item[0] === button) + 1
       await page.getByRole('button', { name: button }).click()
-      await page.getByRole('heading', { name: 'Uh, pará...' }).waitFor()
-      assert.ok(await page.locator('.scene--resolving').count(), 'Animated consequence not started')
-      const effect = effects[endings.findIndex(item => item[0] === button)]
-      const effectState = await page.locator(`.effect__${effect}`).evaluate(element => ({
-        display: getComputedStyle(element).display,
-        animations: element.getAnimations().length,
-      }))
-      assert.notEqual(effectState.display, 'none', `${button}: effect hidden`)
-      assert.ok(effectState.animations > 0, `${button}: effect not animated`)
-      if (width === 390 && button === endings[0][0]) {
-        await page.waitForTimeout(400)
-        await page.screenshot({ path: 'qa/screenshots/animacion-390.png', fullPage: true })
-      }
-      await page.getByRole('heading', { name: `${finale}.` }).waitFor({ timeout: 5000 })
-      if (width === 390) await page.screenshot({ path: `qa/screenshots/final-${endings.findIndex(item => item[0] === button) + 1}-390.png`, fullPage: true })
-      await page.getByRole('button', { name: /PROBÁ OTRA LOCURA/ }).click()
-      assert.equal(await page.locator('.choice').count(), 5)
+      await page.locator('.panel--script').waitFor()
+      // Debe haber actuación: actores animados y, en algún momento, una onomatopeya
+      const animated = await page.locator('.actor__motion').first().evaluate(el => el.getAnimations().length)
+      assert.ok(animated > 0, `${button}: sin animación de personajes`)
+      await page.locator('.bang').first().waitFor({ timeout: 6000 })
+      if (width === 390 && index === 1) await page.screenshot({ path: 'qa/screenshots/accion-390.png' })
+      await page.getByRole('heading', { level: 2, name: finale }).waitFor({ timeout: 12000 })
+      await noOverflow(page, `${label} final ${index}`)
+      if (width === 390) await page.screenshot({ path: `qa/screenshots/final-${index}-390.png` })
+      await page.getByRole('button', { name: /Probá otra locura/ }).click()
+      assert.equal(await page.locator('.card').count(), 6)
+    }
+
+    if (width === 390) {
+      assert.equal(await page.locator('.card.is-found').count(), 6, 'La colección no registró los 6 finales')
+      await page.reload()
+      await page.getByRole('button', { name: /Volver al quilombo/ }).click()
+      await page.getByRole('heading', { name: 'Che, ¿cómo lo sacamos?' }).waitFor()
+      assert.equal(await page.locator('.card.is-found').count(), 6, 'La colección no persistió')
     }
     await page.close()
-    process.stdout.write(`OK ${width}×${height}: intro, opciones, final y reinicio\n`)
+    process.stdout.write(`OK ${label}: intro, cold open, decisiones, final y reinicio\n`)
   }
 
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
-  await page.goto(baseURL)
-  await page.getByRole('button', { name: /A VER QUÉ HACEMOS/ }).focus()
-  await page.keyboard.press('Enter')
-  await page.getByRole('button', { name: 'Mandale aceite' }).click()
-  await page.getByRole('heading', { name: 'Navidad a la parrilla.' }).waitFor({ timeout: 2000 })
-  await page.close()
-  const touchPage = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
-  await touchPage.goto(baseURL)
-  await touchPage.getByRole('button', { name: /A VER QUÉ HACEMOS/ }).tap()
-  await touchPage.getByRole('button', { name: 'Traé la amoladora' }).tap()
-  await touchPage.getByRole('heading', { name: 'Rescate con obra incluida.' }).waitFor({ timeout: 5000 })
-  await touchPage.getByRole('button', { name: /PROBÁ OTRA LOCURA/ }).tap()
-  assert.equal(await touchPage.locator('.choice').count(), 5)
-  await touchPage.close()
+  const reduced = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  watch(reduced, 'reduced')
+  await reduced.goto(`${baseURL}?fase=elegir`)
+  await reduced.getByRole('button', { name: 'Negociá con el reno' }).focus()
+  await reduced.keyboard.press('Enter')
+  await reduced.getByRole('heading', { level: 2, name: 'Paritaria histórica' }).waitFor({ timeout: 12000 })
+  await reduced.close()
+
+  // Sistema de poses: todas las imágenes del clip cargan y un clip de dos poses alterna cuadros.
+  const clips = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  watch(clips, 'clips')
+  await clips.goto(`${baseURL}?beat=perreo:1`)
+  await clips.locator('.actor[data-actor="santa"] .pose.is-on img').waitFor({ state: 'attached' })
+  await clips.waitForTimeout(600)
+  const broken = await clips.locator('.pose img').evaluateAll(imgs => imgs.filter(img => !img.complete || !img.naturalWidth).length)
+  assert.equal(broken, 0, 'Hay poses sin cargar')
+  const activePose = () => clips.locator('.actor[data-actor="santa"] .pose.is-on').getAttribute('data-pose')
+  const seen = new Set()
+  for (let i = 0; i < 6; i++) { seen.add(await activePose()); await clips.waitForTimeout(110) }
+  assert.ok(seen.size >= 2, `El perreo de Papá Noel no alterna poses (vio: ${[...seen].join(', ')})`)
+  await clips.close()
+
+  const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  watch(touch, 'touch')
+  await touch.goto(baseURL)
+  await touch.getByRole('button', { name: /Arrancar el operativo/ }).tap()
+  await touch.getByRole('button', { name: /Adelantar/ }).tap()
+  await touch.getByRole('button', { name: 'Poné un perreo' }).tap()
+  await touch.getByRole('button', { name: /Adelantar/ }).tap()
+  await touch.getByRole('heading', { level: 2, name: 'Perreo hasta el 25' }).waitFor({ timeout: 5000 })
+  await touch.close()
+
   assert.deepEqual(errors, [])
-  process.stdout.write('OK animaciones, tacto, teclado, movimiento reducido y consola sin errores\n')
+  process.stdout.write('OK teclado, tacto, movimiento reducido, clips de poses, persistencia y consola sin errores\n')
 } finally {
   await browser.close()
+  await server.close()
 }

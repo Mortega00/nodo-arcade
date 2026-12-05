@@ -3,3 +3,6 @@ node_modules/
 dist/
 *.local
 *.tsbuildinfo
+
+# Caché local de herramientas de diseño
+.impeccable/hook.cache.json
