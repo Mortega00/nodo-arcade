@@ -1,0 +1,186 @@
+// Prueba funcional de "Tu carta a Papá Noel" (/carta/) y del lobby (/). Levanta su propio servidor Vite.
+// Cubre: bienvenida, elegir personaje, escribir (texto, ideas, stickers), ensobrado, viaje completo y salteado,
+// llegada y final, "escribir otra carta", "volver al inicio", varios viewports, teclado, movimiento reducido,
+// consola limpia y PRIVACIDAD: ninguna petición sale del propio sitio y la carta no queda guardada en el navegador.
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+
+const PORT = 5198
+const server = await createServer({ server: { port: PORT, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
+await server.listen()
+const origin = `http://127.0.0.1:${PORT}`
+const cartaURL = `${origin}/carta/`
+const SECRET = 'Quiero una bici violeta para Lupe'
+
+await mkdir('qa/screenshots/carta', { recursive: true })
+const browser = await chromium.launch({ headless: true })
+const errors = []
+const foreign = []
+function watch(page, label) {
+  page.on('pageerror', error => errors.push(`${label}: ${error.message}`))
+  page.on('console', message => { if (message.type() === 'error') errors.push(`${label} console: ${message.text()}`) })
+  page.on('request', request => {
+    const url = request.url()
+    if (!url.startsWith(origin) && !url.startsWith('data:') && !url.startsWith('blob:')) foreign.push(`${label}: ${url}`)
+  })
+}
+async function noOverflow(page, label) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  assert.ok(overflow <= 1, `${label}: desborde horizontal de ${overflow}px`)
+}
+const shot = (page, name) => page.screenshot({ path: `qa/screenshots/carta/${name}.png` })
+
+async function writeLetter(page, label) {
+  await page.getByRole('heading', { name: 'Escribí tu carta' }).waitFor({ state: 'attached' })
+  // Sin texto no avanza: el chico pide al menos un deseo.
+  await page.getByRole('button', { name: '¡Mi carta está lista!' }).click()
+  await page.getByText('¡Escribí aunque sea un deseo!').waitFor()
+  const text = page.getByRole('textbox', { name: 'Tu carta para Papá Noel' })
+  await text.fill(SECRET)
+  await page.getByRole('button', { name: '+ Una pelota' }).click()
+  assert.match(await text.inputValue(), /• Una pelota/, `${label}: la idea no se sumó a la carta`)
+  await page.getByRole('button', { name: 'Pegar estrella' }).click()
+  await page.getByRole('button', { name: 'Pegar corazón' }).click()
+  assert.equal(await page.locator('.letter .placed-sticker').count(), 2, `${label}: stickers`)
+  await page.getByRole('button', { name: 'Sacar corazón' }).click()
+  assert.equal(await page.locator('.letter .placed-sticker').count(), 1, `${label}: tocar un sticker lo saca`)
+  await noOverflow(page, `${label} escribir`)
+}
+
+try {
+  // ---------- Lobby ----------
+  const hub = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  watch(hub, 'lobby')
+  await hub.goto(`${origin}/`)
+  await hub.getByRole('heading', { level: 1, name: /NODO\s*Arcade/ }).waitFor()
+  assert.equal(await hub.getByRole('link').count(), 2, 'El lobby debería tener 2 juegos jugables')
+  await noOverflow(hub, 'lobby')
+  await shot(hub, 'lobby-390')
+  await hub.getByRole('link', { name: /Tu carta a Papá Noel/ }).click()
+  await hub.waitForURL('**/carta/')
+  await hub.close()
+
+  // ---------- Recorrido completo en varios tamaños ----------
+  for (const [width, height] of [[390, 844], [320, 640], [768, 1024], [1440, 900]]) {
+    const label = `${width}×${height}`
+    const full = width === 390
+    const page = await browser.newPage({ viewport: { width, height } })
+    watch(page, label)
+    await page.goto(cartaURL)
+    await page.getByRole('heading', { level: 1, name: /Tu carta\s*a Papá Noel/ }).waitFor()
+    await noOverflow(page, `${label} bienvenida`)
+    await page.waitForTimeout(600)
+    await shot(page, `1-bienvenida-${width}`)
+
+    await page.getByRole('button', { name: '¡Quiero escribir mi carta!' }).click()
+    await page.getByRole('heading', { name: '¿Quién te acompaña a escribir?' }).waitFor()
+    assert.equal(await page.getByRole('button', { name: '¡Vamos a escribir!' }).count(), 0, 'El botón aparece sin elegir')
+    await page.getByRole('radio', { name: 'La nena' }).click()
+    assert.equal(await page.getByRole('radio', { name: 'La nena' }).getAttribute('aria-checked'), 'true')
+    await page.locator('.kid-pick.is-on .sprite[data-state="happy"]').waitFor()
+    await noOverflow(page, `${label} elegir`)
+    await page.waitForTimeout(500)
+    await shot(page, `2-elegir-${width}`)
+    await page.getByRole('button', { name: '¡Vamos a escribir!' }).click()
+
+    await writeLetter(page, label)
+    await shot(page, `3-escribir-${width}`)
+    await page.getByRole('button', { name: '¡Mi carta está lista!' }).click()
+
+    const send = page.getByRole('button', { name: '¡Mandar al Polo Norte!' })
+    await page.locator('.fold').getByText(SECRET).first().waitFor({ state: 'attached' })
+    await page.waitForFunction(() => !document.querySelector('.env-actions button')?.hasAttribute('disabled'), null, { timeout: 10000 })
+    await noOverflow(page, `${label} sobre`)
+    await shot(page, `4-sobre-${width}`)
+    await send.click()
+
+    await page.getByText('¡Allá va tu carta!').waitFor()
+    if (full) {
+      // Una vez se mira el viaje entero: las tomas se encadenan solas hasta la casa.
+      await page.getByText('Cruzando el mundo entero…').waitFor({ timeout: 9000 })
+      await shot(page, '5-viaje-tierra-390')
+      await page.getByText('La Ciudad de las Luces, donde vive Papá Noel').waitFor({ timeout: 12000 })
+      await page.waitForTimeout(2200)
+      await shot(page, '6-viaje-aldea-390')
+    } else {
+      await page.getByRole('button', { name: 'Saltar el viaje' }).click()
+    }
+
+    await page.getByRole('heading', { name: '¡Tu carta llegó al Polo Norte!' }).waitFor({ state: 'attached', timeout: 15000 })
+    if (full) {
+      await page.waitForTimeout(3500)
+      await page.locator('.held__letter').getByText(SECRET).waitFor()
+      await shot(page, '7-casa-lee-390')
+    }
+    await page.locator('.final-sheet.is-on').waitFor({ timeout: 12000 })
+    await page.waitForTimeout(900)
+    await noOverflow(page, `${label} final`)
+    await shot(page, `8-final-${width}`)
+
+    // Privacidad: la carta no quedó guardada en el navegador.
+    const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }))
+    assert.ok(!stored.includes('bici violeta'), 'La carta quedó guardada en el navegador')
+
+    await page.getByRole('button', { name: 'Escribir otra carta' }).click()
+    assert.equal(await page.getByRole('textbox', { name: 'Tu carta para Papá Noel' }).inputValue(), '', 'La carta nueva no empieza vacía')
+    assert.equal(await page.locator('.write__kid .sprite--nena').count(), 1, 'Se perdió el personaje elegido')
+    if (full) {
+      await page.getByRole('textbox', { name: 'Tu carta para Papá Noel' }).fill('Hola')
+      await page.getByRole('button', { name: '¡Mi carta está lista!' }).click()
+      await page.waitForFunction(() => !document.querySelector('.env-actions button')?.hasAttribute('disabled'), null, { timeout: 10000 })
+      await page.getByRole('button', { name: '¡Mandar al Polo Norte!' }).click()
+      await page.getByRole('button', { name: 'Saltar el viaje' }).click()
+      await page.locator('.final-sheet.is-on').waitFor({ timeout: 12000 })
+      await page.getByRole('button', { name: 'Volver al inicio' }).click()
+      await page.getByRole('button', { name: '¡Quiero escribir mi carta!' }).waitFor()
+    }
+    await page.close()
+    process.stdout.write(`OK ${label}: bienvenida, elegir, escribir, sobre, viaje, casa y final\n`)
+  }
+
+  // ---------- Teclado + movimiento reducido ----------
+  const reduced = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  watch(reduced, 'reducido')
+  await reduced.goto(cartaURL)
+  await reduced.getByRole('button', { name: '¡Quiero escribir mi carta!' }).focus()
+  await reduced.keyboard.press('Enter')
+  await reduced.getByRole('radio', { name: 'El nene' }).focus()
+  await reduced.keyboard.press('Enter')
+  await reduced.getByRole('button', { name: '¡Vamos a escribir!' }).focus()
+  await reduced.keyboard.press('Enter')
+  await reduced.getByRole('textbox', { name: 'Tu carta para Papá Noel' }).fill('Gracias por todo')
+  await reduced.getByRole('button', { name: '¡Mi carta está lista!' }).focus()
+  await reduced.keyboard.press('Enter')
+  // Sin animación: el sobre está listo al instante.
+  const sendReduced = reduced.getByRole('button', { name: '¡Mandar al Polo Norte!' })
+  assert.equal(await sendReduced.isDisabled(), false, 'Con movimiento reducido el sobre debería estar listo enseguida')
+  await sendReduced.focus()
+  await reduced.keyboard.press('Enter')
+  await reduced.locator('.journey.is-reduced').waitFor()
+  await reduced.getByRole('heading', { name: '¡Tu carta llegó al Polo Norte!' }).waitFor({ state: 'attached', timeout: 18000 })
+  await reduced.locator('.final-sheet.is-on').waitFor()
+  await shot(reduced, '8-final-reducido-390')
+  await reduced.close()
+
+  // ---------- Tacto ----------
+  const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  watch(touch, 'tacto')
+  await touch.goto(cartaURL)
+  await touch.getByRole('button', { name: '¡Quiero escribir mi carta!' }).tap()
+  await touch.getByRole('radio', { name: 'El nene' }).tap()
+  await touch.getByRole('button', { name: '¡Vamos a escribir!' }).tap()
+  await touch.getByRole('button', { name: '+ Un peluche' }).tap()
+  await touch.getByRole('button', { name: 'Pegar regalo' }).tap()
+  await touch.getByRole('button', { name: '¡Mi carta está lista!' }).tap()
+  await touch.getByRole('button', { name: '¡Mandar al Polo Norte!' }).waitFor()
+  await touch.close()
+
+  assert.deepEqual(foreign, [], 'Hubo peticiones a otros sitios')
+  assert.deepEqual(errors, [])
+  process.stdout.write('OK lobby, teclado, tacto, movimiento reducido, privacidad (sin peticiones externas ni carta guardada) y consola sin errores\n')
+} finally {
+  await browser.close()
+  await server.close()
+}

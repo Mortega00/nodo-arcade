@@ -1,0 +1,301 @@
+/* Escena 5–6: el viaje. Cada toma anima su cámara con la duración que define Journey.tsx (--ms).
+   Todo es transform/opacity (compuesto por la GPU); nada de layout durante el vuelo. */
+.journey { background: #050b24; height: var(--screen-h); }
+
+.shot { position: absolute; inset: 0; opacity: 0; overflow: hidden; transition: opacity .6s ease; }
+.shot.is-on { opacity: 1; z-index: 2; }
+.shot.is-past { z-index: 1; }
+
+/* La carta voladora: el contenedor .flight ocupa la toma y se traslada en % de la toma;
+   la carta queda en su esquina, centrada. Así los recorridos se escriben en coordenadas de escena. */
+.flight { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.flyer { position: absolute; left: 0; top: 0; width: var(--fw, clamp(70px, 20vw, 130px)); translate: -50% -50%; }
+.flyer--tiny { --fw: clamp(30px, 8vw, 52px); }
+.env--closed { display: block; aspect-ratio: 1420 / 790; }
+.env--closed > svg, .env--closed > .env__flap, .env--closed > .env__flap > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.env--closed .env__flap { overflow: visible; }
+.flyer::after {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff2b077, transparent);
+  z-index: -1;
+}
+
+.shot.is-on .flight, .shot.is-past .flight,
+.shot.is-on .flyer, .shot.is-past .flyer { animation-duration: var(--ms); animation-fill-mode: both; animation-timing-function: ease-in-out; }
+
+/* ---------- 1 · Despegue ---------- */
+.a-world { position: absolute; inset: 0; }
+.a-sky {
+  position: absolute;
+  inset: -70% 0 0;
+  background: linear-gradient(#0b1638, #14275f 55%, #2a4fb0);
+}
+.a-sky .stars { top: 0; height: 75%; }
+.a-sky .moon { top: 42%; }
+.a-barrio { height: 34%; }
+.shot--despegue.is-on .a-world, .shot--despegue.is-past .a-world { animation: a-rise var(--ms) cubic-bezier(.5, 0, .5, 1) both; }
+@keyframes a-rise { 0%, 15% { transform: translateY(0); } 100% { transform: translateY(52%); } }
+.shot--despegue.is-on .flight, .shot--despegue.is-past .flight { animation-name: a-flight; }
+.shot--despegue.is-on .flyer, .shot--despegue.is-past .flyer { animation-name: flyer-grow; }
+@keyframes a-flight {
+  0% { transform: translate(50%, 90%); }
+  25% { transform: translate(45%, 72%); }
+  60% { transform: translate(56%, 48%); }
+  100% { transform: translate(50%, 34%); }
+}
+@keyframes flyer-grow {
+  0% { scale: .2; rotate: 0deg; }
+  30% { scale: .7; rotate: -10deg; }
+  65% { scale: .95; rotate: 8deg; }
+  100% { scale: 1; rotate: -4deg; }
+}
+
+/* ---------- 2 · La ciudad que se aleja ---------- */
+.shot--ciudad { background: radial-gradient(circle at 50% 50%, #0d1a3f, #050b24 70%); }
+.b-cam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(150vw, 150vh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform-origin: 47.5% 50%;
+  -webkit-mask: radial-gradient(closest-side, #000 62%, transparent);
+  mask: radial-gradient(closest-side, #000 62%, transparent);
+}
+.b-cam .world { width: 100%; height: 100%; display: block; }
+.shot--ciudad.is-on .b-cam, .shot--ciudad.is-past .b-cam { animation: b-pull var(--ms) cubic-bezier(.4, 0, .6, 1) both; }
+@keyframes b-pull { from { transform: scale(2) rotate(-8deg); } to { transform: scale(.1) rotate(8deg); } }
+.b-clouds i {
+  position: absolute;
+  width: 70vmax;
+  height: 30vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffffaa, transparent);
+  opacity: 0;
+}
+.b-clouds i:nth-child(1) { left: -30%; top: 10%; }
+.b-clouds i:nth-child(2) { right: -35%; top: 40%; }
+.b-clouds i:nth-child(3) { left: -20%; bottom: 0; }
+.b-clouds i:nth-child(4) { right: -25%; top: -10%; }
+.shot--ciudad.is-on .b-clouds i { animation: cloud-pass calc(var(--ms) * .7) ease-out both; }
+.shot--ciudad.is-on .b-clouds i:nth-child(2) { animation-delay: calc(var(--ms) * .12); }
+.shot--ciudad.is-on .b-clouds i:nth-child(3) { animation-delay: calc(var(--ms) * .25); }
+.shot--ciudad.is-on .b-clouds i:nth-child(4) { animation-delay: calc(var(--ms) * .35); }
+@keyframes cloud-pass { 0% { opacity: 0; transform: scale(.5); } 30% { opacity: .55; } 100% { opacity: 0; transform: scale(2.2) translateY(30%); } }
+.shot--ciudad.is-on .flight, .shot--ciudad.is-past .flight { animation-name: b-flight; }
+.shot--ciudad.is-on .flyer, .shot--ciudad.is-past .flyer { animation-name: b-flyer; }
+@keyframes b-flight { from { transform: translate(50%, 34%); } to { transform: translate(50%, 46%); } }
+@keyframes b-flyer { from { scale: 1; rotate: -4deg; } to { scale: .3; rotate: 6deg; } }
+.world__home { animation: home 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes home { 50% { opacity: .55; transform: scale(1.4); } }
+
+/* ---------- 3 · El planeta ---------- */
+.shot--tierra, .shot--polo { background: radial-gradient(circle at 50% 50%, #0f1d4d, #050b24 70%); }
+.space-stars .stars__dot { opacity: .7; }
+.globe-box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(90vw, 70vh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.globe-box .world { width: 100%; height: 100%; display: block; overflow: visible; }
+.c-cam, .d-cam { position: absolute; inset: 0; }
+.c-cam { transform-origin: 53% 79.5%; }
+.shot--tierra.is-on .c-cam, .shot--tierra.is-past .c-cam { animation: c-zoom var(--ms) cubic-bezier(.5, 0, .3, 1) both; }
+@keyframes c-zoom {
+  0% { transform: translate(-3%, -29.5%) scale(7); }
+  45%, 100% { transform: translate(0, 0) scale(1); }
+}
+.shot--tierra.is-on .globe__land { animation: land var(--ms) linear both; }
+@keyframes land { to { transform: translateX(-12px); } }
+.globe__route { opacity: 0; }
+.shot--tierra.is-on .globe__route, .shot--tierra.is-past .globe__route { animation: route var(--ms) linear both; }
+@keyframes route { 0%, 44% { opacity: 0; } 55%, 100% { opacity: .9; } }
+.globe__pole { transform-box: fill-box; transform-origin: center; animation: pole 1.6s ease-in-out infinite; }
+@keyframes pole { 50% { transform: scale(1.25) rotate(20deg); } }
+.shot--tierra.is-on .flight, .shot--tierra.is-past .flight { animation-name: c-flight; animation-timing-function: linear; }
+.shot--tierra.is-on .flyer, .shot--tierra.is-past .flyer { animation-name: c-flyer; }
+@keyframes c-flight {
+  0%, 46% { transform: translate(53%, 79.5%); }
+  62% { transform: translate(35%, 60%); }
+  77% { transform: translate(29.5%, 40%); }
+  90% { transform: translate(37.5%, 22%); }
+  100% { transform: translate(50%, 10%); }
+}
+@keyframes c-flyer { 0%, 44% { opacity: 0; scale: .4; } 52% { opacity: 1; scale: 1; } 100% { opacity: 1; scale: 1; rotate: 12deg; } }
+
+/* ---------- 4 · Polo Norte y la aldea desde arriba ---------- */
+.d-cam { transform-origin: 50% 10%; }
+.shot--polo.is-on .d-cam, .shot--polo.is-past .d-cam { animation: d-zoom var(--ms) cubic-bezier(.6, 0, .4, 1) both; }
+@keyframes d-zoom {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  32% { opacity: 1; }
+  42%, 100% { transform: translate(0, 40%) scale(10); opacity: 0; }
+}
+.d-aerial {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(115vw, 115vh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0;
+}
+.d-aerial .world { width: 100%; height: 100%; display: block; }
+.shot--polo.is-on .d-aerial, .shot--polo.is-past .d-aerial { animation: d-aerial var(--ms) cubic-bezier(.4, 0, .4, 1) both; }
+@keyframes d-aerial {
+  0%, 28% { opacity: 0; transform: scale(.5) rotate(-25deg); }
+  42% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1.12) rotate(0deg); }
+}
+.aurora { position: absolute; inset: 0 0 50%; pointer-events: none; opacity: 0; }
+.aurora i {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  height: 34%;
+  top: 12%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #4dffb488, #7f7bff66, #4dffb466, transparent);
+  filter: blur(14px);
+  transform: skewY(-8deg);
+}
+.aurora i + i { top: 34%; transform: skewY(6deg); background: linear-gradient(90deg, transparent, #7f7bff55, #4dffb477, transparent); }
+.shot--polo.is-on .aurora { animation: aurora var(--ms) ease-in-out both; }
+@keyframes aurora { 0% { opacity: 0; } 10%, 30% { opacity: 1; transform: translateX(-4%); } 45%, 100% { opacity: 0; transform: translateX(4%); } }
+.village__spill { animation: window-glow 2.4s ease-in-out infinite; }
+.village__lamp { animation: bulb-svg 1.8s ease-in-out infinite; }
+.shot--polo.is-on .flight, .shot--polo.is-past .flight { animation-name: d-flight; }
+.shot--polo.is-on .flyer, .shot--polo.is-past .flyer { animation-name: d-flyer; }
+@keyframes d-flight { 0% { transform: translate(50%, 16%); } 40% { transform: translate(52%, 30%); } 100% { transform: translate(50%, 47%); } }
+@keyframes d-flyer { 0% { scale: .45; rotate: 12deg; } 45% { scale: .85; rotate: -6deg; } 100% { scale: .5; rotate: 0deg; } }
+
+/* ---------- 5 · La aldea: del cielo a la puerta ---------- */
+.shot--aldea { background: #14307f; --pan: 6%; }
+@media (orientation: portrait) { .shot--aldea { --pan: 17%; } }
+.e-cam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: max(var(--screen-h), 56.28vw);
+  aspect-ratio: 1672 / 941;
+  translate: -50% -50%;
+  transform-origin: 50.4% 53%;
+}
+.shot--aldea.is-on .e-cam, .shot--aldea.is-past .e-cam { animation: e-cam var(--ms) cubic-bezier(.45, 0, .45, 1) both; }
+@keyframes e-cam {
+  0% { transform: translate(var(--pan), 44%) scale(1.1); }
+  30% { transform: translate(var(--pan), 3%) scale(1.06); }
+  58% { transform: translate(calc(var(--pan) * -1), 0) scale(1.08); }
+  82% { transform: translate(0, 0) scale(1.9); }
+  100% { transform: translate(0, 0) scale(4.4); }
+}
+.e-sky { position: absolute; left: 0; right: 0; bottom: 99.5%; height: 80%; background: linear-gradient(#0b1638, #14307f 70%, #1c43a3); }
+.e-town { position: absolute; inset: 0; width: 100%; height: 100%; }
+.e-glow {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffe9a077, transparent);
+  animation: window-glow 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.e-smoke { position: absolute; width: 5%; aspect-ratio: 1; }
+.e-smoke--1 { left: 33%; top: 9%; }
+.e-smoke--2 { left: 62.5%; top: 8%; }
+.e-smoke i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffffcc, #ffffff00);
+  animation: smoke 3s ease-out infinite;
+}
+.e-smoke i:nth-child(2) { animation-delay: -1s; }
+.e-smoke i:nth-child(3) { animation-delay: -2s; }
+@keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(-60%, -220%) scale(1.8); } }
+.e-door {
+  position: absolute;
+  left: 46%;
+  top: 44%;
+  width: 8.8%;
+  height: 18%;
+  border-radius: 50% 50% 6% 6% / 34% 34% 4% 4%;
+  background: radial-gradient(circle at 50% 70%, #fffbe6, #ffd66b 55%, #ffb34700 100%);
+  opacity: 0;
+}
+.shot--aldea.is-on .e-door { animation: e-door var(--ms) ease-in both; }
+@keyframes e-door { 0%, 74% { opacity: 0; transform: scale(.8); } 100% { opacity: 1; transform: scale(1.25); } }
+.e-flash { position: absolute; inset: 0; z-index: 8; background: radial-gradient(circle, #fffbe6, #ffd98a); opacity: 0; pointer-events: none; }
+.shot--aldea.is-on .e-flash { animation: e-flash var(--ms) ease-in both; }
+@keyframes e-flash { 0%, 88% { opacity: 0; } 100% { opacity: 1; } }
+.shot--aldea .flyer { --fw: 6.5%; }
+.shot--aldea.is-on .flyer, .shot--aldea.is-past .flyer { animation-name: e-flyer; }
+.shot--aldea.is-on .flight, .shot--aldea.is-past .flight { animation-name: e-flight; }
+@keyframes e-flight {
+  0% { transform: translate(40%, -32%); }
+  30% { transform: translate(31%, 30%); }
+  58% { transform: translate(69%, 31%); }
+  80% { transform: translate(50.4%, 44%); }
+  92%, 100% { transform: translate(50.4%, 53%); }
+}
+@keyframes e-flyer { 0% { scale: 1.3; rotate: 10deg; } 30% { rotate: -12deg; } 58% { rotate: 12deg; } 80% { scale: .9; rotate: 0deg; opacity: 1; } 92%, 100% { scale: .2; opacity: 0; } }
+
+.snow { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.snow i { position: absolute; top: -12px; aspect-ratio: 1; border-radius: 50%; background: #fff; animation: fall linear infinite; }
+@keyframes fall { to { transform: translate(30px, calc(var(--screen-h) + 30px)); } }
+
+.star-trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
+
+.journey__caption {
+  position: absolute;
+  left: 50%;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 30;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: .5em 1.1em;
+  translate: -50% 0;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fff5e3f2;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: clamp(1rem, 4.4vw, 1.3rem);
+  text-align: center;
+  box-shadow: 0 4px 0 var(--ink);
+  animation: bubble-in .45s cubic-bezier(.3, 1.5, .5, 1);
+}
+.journey__skip {
+  position: absolute;
+  left: 12px;
+  top: max(12px, env(safe-area-inset-top));
+  z-index: 30;
+  min-height: 44px;
+  font-size: .95rem;
+  padding: .3em 1em;
+  background: #0b163877;
+}
+
+/* Movimiento reducido: postales quietas que se funden (solo opacidad). */
+.journey.is-reduced .shot * { animation: none !important; }
+.journey.is-reduced .shot--despegue .flight { transform: translate(50%, 55%); }
+.journey.is-reduced .shot--ciudad .b-cam { transform: scale(.8); }
+.journey.is-reduced .shot--ciudad .flight { transform: translate(50%, 40%); }
+.journey.is-reduced .shot--ciudad .flyer { scale: .6; }
+.journey.is-reduced .shot--tierra .flight { transform: translate(37.5%, 22%); }
+.journey.is-reduced .shot--tierra .globe__route { opacity: .9; }
+.journey.is-reduced .shot--polo .d-cam { opacity: 0; }
+.journey.is-reduced .shot--polo .d-aerial { opacity: 1; transform: scale(1.2); }
+.journey.is-reduced .shot--polo .flight { transform: translate(50%, 40%); }
+.journey.is-reduced .shot--polo .flyer { scale: .6; }
+.journey.is-reduced .shot--aldea .e-cam { transform: scale(1.3); }
+.journey.is-reduced .shot--aldea .flight { transform: translate(50.4%, 40%); }
+.journey.is-reduced .shot--aldea .e-door { opacity: 1; }

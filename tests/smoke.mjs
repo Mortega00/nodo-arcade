@@ -1,4 +1,4 @@
-// Smoke test de punta a punta. Levanta su propio servidor Vite, así que no hace falta `npm run dev`.
+// Smoke test de punta a punta del juego 1 (/hasta-las-bolas/). Levanta su propio servidor Vite.
 // Cubre: intro, cold open, 6 decisiones con su secuencia animada, 6 finales distintos,
 // colección persistida, reinicio, varios viewports, teclado, tacto, movimiento reducido y clips de poses.
 import assert from 'node:assert/strict'
@@ -9,7 +9,7 @@ import { createServer } from 'vite'
 const PORT = 5199
 const server = await createServer({ server: { port: PORT, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
 await server.listen()
-const baseURL = `http://127.0.0.1:${PORT}/`
+const baseURL = `http://127.0.0.1:${PORT}/hasta-las-bolas/`
 
 const endings = [
   ['Que los pibes lo saquen a patadas', 'Golazo a la pelopincho'],

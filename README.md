@@ -1,79 +1,64 @@
-# Papá Noel está hasta las bolas
+# NODO Arcade
 
-Minijuego navideño, absurdo y muy argentino. 24 de diciembre, 38°, los renos de paro y Papá Noel atascado en la chimenea **de la parrilla**. Elegís cómo sacarlo (o cómo empeorar todo): 6 decisiones, 6 secuencias animadas, 6 finales con escenario propio. Firma: NODO.
+Colección de minijuegos web navideños y argentinos, pensados primero para celular. Cada juego tiene su propia ruta, su bundle y sus assets: abrir uno no descarga los otros. La firma NODO aparece de forma discreta, al pie.
+
+| Juego | Ruta | Para quién | Estado |
+| --- | --- | --- | --- |
+| Tu carta a Papá Noel | `/carta/` | Chicos y familias | Jugable (primera versión) · [docs/CARTA.md](docs/CARTA.md) |
+| Papá Noel está hasta las bolas | `/hasta-las-bolas/` | Adolescentes y adultos | Jugable · [docs/HASTA-LAS-BOLAS.md](docs/HASTA-LAS-BOLAS.md) |
+| ¿Cuánto falta para Navidad? | `/cuanto-falta/` | Familias | Próximamente (solo en el lobby) |
+| ¿Dónde anda Papá Noel? | `/donde-anda/` | Familias | Próximamente (solo en el lobby) |
+| Reyes Magos Express | `/reyes/` | Familias | Próximamente (solo en el lobby) |
+
+`/` es el lobby: lista los juegos desde `src/arcade/games.ts`.
 
 ## Ejecutar
 
 ```powershell
 npm install
-npm run dev        # http://127.0.0.1:5173/
+npm run dev        # http://127.0.0.1:5173/  ·  /carta/  ·  /hasta-las-bolas/
 ```
 
 ## Comprobar
 
 ```powershell
-npm run check      # lint + build + smoke test (el test levanta su propio servidor en :5199)
+npm run check      # lint + build + test:smoke (juego 1) + test:carta (juego 2 y lobby)
 ```
 
-Atajos de QA por URL:
+Cada prueba levanta su propio servidor Vite (5199 y 5198) y usa el Chromium de Playwright. Las capturas quedan en `qa/screenshots/`.
 
-| URL | Qué hace |
-| --- | --- |
-| `?fase=elegir` | Salta directo al mazo de decisiones |
-| `?beat=perreo:2` | Congela la escena en un beat (`intro:N` para el cold open) |
-| `?final=amoladora` | Abre un final directamente |
-| `?debug=ojos` | Muestra en rojo los párpados del parpadeo para calibrarlos |
+## Stack
 
-Para empezar de cero (borrar finales vistos): `localStorage.removeItem('papa-noel-hasta-las-bolas:v1')` en la consola.
+React 19 + TypeScript + Vite 7 + CSS. **Sin motor de juegos ni librerías de animación**: los juegos son puestas en escena (escenas, beats, cámaras), no simulaciones. Alcanzan transiciones y keyframes CSS (todo `transform`/`opacity`), un canvas chico para partículas y Web Audio para el sonido. Las únicas dependencias nuevas de esta etapa son dos tipografías autoalojadas: Fredoka y Patrick Hand.
 
-## Stack y decisión técnica
-
-React 19 + TypeScript + Vite + CSS. **Sin Phaser, sin GSAP, sin Framer Motion.** No hay física ni bucle de juego. Es una puesta en escena por beats, y para eso alcanzan las transiciones CSS, keyframes y un director chico en React. El bundle es de ~87 KB gzip de JS. Las 50 poses de personajes pesan ~2,3 MB en WebP y se precargan en dos tandas.
-
-## Arquitectura
+## Estructura
 
 ```
+index.html                  Lobby            → src/hub/
+carta/index.html            Juego 2          → src/games/carta/
+hasta-las-bolas/index.html  Juego 1          → src/games/hasta-las-bolas/
 src/
-  game/
-    types.ts         Contratos: estados de actuación, cues, beats, decisiones, finales
-    script.ts        EL GUION: cold open + 6 decisiones (beats) + 6 finales. Acá se escribe contenido.
-    useDirector.ts   Máquina de fases (intro → coldopen → choosing → action → ending) y avance de beats
-    progress.ts      Finales descubiertos, sonido y cold open visto (localStorage)
-    sfx.ts           Efectos sintetizados con Web Audio + vibración
-  characters/
-    registry.ts      Elenco: poses (descubiertas por carpeta + manifest) y clips por estado
-    Actor.tsx        Personaje en escena: posición, traslado, parábola, recorte, espejado, actuación
-    ArtView.tsx      Reproduce un clip (poses apiladas, una visible) + parpadeo + placeholder
-  scene/
-    Stage.tsx        Cielo, cámara, temblor, flash, globos de diálogo y onomatopeyas
-    Rooftop.tsx      Escenografía: terraza, parrilla, tanques, tendedero, pelopincho, playa de Mar del Plata
-    Props.tsx        Utilería por beat: aceite, ventilador, parlante, chispas, contrato, confeti…
-  ui/                HUD, mazo de decisiones, barra de guion, tarjeta de final, firma NODO
-  styles/            ui.css (tokens + layout) · stage.css (escenario) · actors.css (actuación)
-  assets/            Arte procesado (lo que se publica)
-art/source/          Originales en alta (no se publican)
-scripts/prepare-art.mjs   Recorta, normaliza la escala por personaje, exporta WebP y escribe el manifest
+  arcade/                   Compartido entre juegos
+    games.ts                Catálogo del lobby
+    brand/                  Firma NODO (logo + <NodoMark>)
+    anim/                   Motor de personajes: poses, clips, sprite sheets, partes, transiciones, capa procedural
+    motion.ts               useReducedMotion, useTimeline (partituras con tiempos)
+    random.ts               Aleatorio con semilla (escenarios estables)
+  hub/                      Lobby
+  games/
+    carta/                  "Tu carta a Papá Noel"
+    hasta-las-bolas/        "Papá Noel está hasta las bolas"
+art/source/                 Originales en alta (no se publican)
+scripts/prepare-art.mjs     Pipeline de arte (npm run art · npm run art -- --juego carta)
+tests/                      smoke.mjs (juego 1) · carta.mjs (juego 2 + lobby)
+docs/                       Un documento por juego + ASSETS.md (arte del juego 1)
 ```
 
-### Cómo se escribe una escena
+## Sumar un juego
 
-Un **beat** dice quién está, dónde, en qué estado, qué dice y qué pasa alrededor:
+1. Crear `src/games/{id}/` con su `main.tsx` y `{ruta}/index.html` apuntando a él.
+2. Agregar la entrada en `vite.config.ts` (`pages`) y en `src/arcade/games.ts` con `status: 'jugable'`.
+3. Si tiene personajes, definirlos con el motor de `src/arcade/anim` (ver docs/CARTA.md, "Arquitectura de personajes").
+4. Sumar su prueba en `tests/` y al script `test`.
 
-```ts
-{
-  id: 'patada', duration: 650, camera: 'action', bang: '¡PUM!', sound: 'kick', shake: true, flash: true,
-  cast: {
-    santa: { state: 'surprised', x: 52, y: 53, clip: 36, travel: 120 },
-    nino:  { state: 'kick', x: 27, y: 5, travel: 140, ease: 'out' },
-  },
-}
-```
-
-- `x` / `y` en % del mundo (proporción fija 4:5; los pies se miden desde el piso).
-- `travel` anima el cambio de marca. Si el personaje aparece por primera vez, entra desde fuera de cuadro.
-- `arc` y `spin` hacen saltos parabólicos con giro. `clip` oculta el cuerpo desde abajo (chimenea, pileta, parapeto).
-- `hold` le pone un accesorio (cartel de PARO, bidón, amoladora, chimenea de faja, churros…).
-
-Sumar una decisión nueva significa agregar un objeto a `choiceList` en `script.ts`. La UI, la colección y el smoke test la toman solas, salvo por la lista de títulos del test.
-
-Para integrar personajes nuevos, poses y animaciones, ver **[docs/ASSETS.md](docs/ASSETS.md)**.
+El sitio se publica como archivos estáticos (`dist/`): cada ruta tiene su `index.html`, así que no hace falta configurar redirecciones en el hosting.

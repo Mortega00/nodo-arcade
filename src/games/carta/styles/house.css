@@ -1,0 +1,188 @@
+/* Escena 7–8: la casa de Papá Noel y el final. Posiciones en % de la sala: sirven para celular y escritorio. */
+.house { height: var(--screen-h); background: #3a1a24; }
+.room { position: absolute; inset: 0; transition: transform 1.1s cubic-bezier(.4, 0, .2, 1); }
+.house.scene { animation: house-in .9s ease-out both; }
+@keyframes house-in { from { filter: brightness(2.2) saturate(.4); } to { filter: none; } }
+
+/* ---------- Fondo provisional ---------- */
+.room__bg { position: absolute; inset: 0; }
+.room__wall {
+  position: absolute;
+  inset: 0 0 30%;
+  background:
+    radial-gradient(60% 50% at 50% 55%, #ffb86b33, transparent 70%),
+    repeating-linear-gradient(90deg, #8e2a35 0 26px, #84252f 26px 52px);
+}
+.room__wall::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24%;
+  background: repeating-linear-gradient(90deg, #6e3a22 0 4px, #8a4b2a 4px 64px);
+  border-top: 8px solid #5a2e1a;
+}
+.room__floor {
+  position: absolute;
+  inset: 70% 0 0;
+  background:
+    linear-gradient(#0000, #00000055),
+    repeating-linear-gradient(90deg, #9a5a34 0 90px, #8c512e 90px 92px, #a3613a 92px 180px);
+  border-top: 5px solid #4a2414;
+}
+.room__rug {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: min(120vw, 900px);
+  height: 22%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #c81f2e, #c81f2e 72%, #ffc73c 73%, #ffc73c 78%, #9e1824 79%);
+  border: 4px solid var(--ink);
+}
+.room__window {
+  position: absolute;
+  left: 6%;
+  top: 11%;
+  width: clamp(110px, 26vw, 240px);
+  aspect-ratio: .85;
+  border: 6px solid var(--ink);
+  border-radius: 46% 46% 8px 8px / 30% 30% 8px 8px;
+  overflow: hidden;
+  background: #5a2e1a;
+}
+.room__night { position: absolute; inset: 0; background: linear-gradient(#0b1638, #23408f); }
+.room__frame { position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(50% - 4px), #5a2e1a calc(50% - 4px) calc(50% + 4px), transparent calc(50% + 4px)), linear-gradient(transparent calc(55% - 4px), #5a2e1a calc(55% - 4px) calc(55% + 4px), transparent calc(55% + 4px)); }
+.room__garland { top: 0; }
+.room__fireplace { position: absolute; right: 2%; bottom: 27%; width: clamp(150px, 34vw, 330px); filter: drop-shadow(0 8px 8px #0005); }
+.room__fire-glow {
+  position: absolute;
+  right: -10%;
+  bottom: 10%;
+  width: clamp(260px, 60vw, 600px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ff9a3d55, transparent);
+  animation: fire-glow 1.6s ease-in-out infinite;
+}
+@keyframes fire-glow { 50% { opacity: .6; transform: scale(.96); } }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flame .5s ease-in-out infinite alternate; }
+.flame--2 { animation-duration: .38s; animation-delay: -.2s; }
+@keyframes flame { from { transform: scale(1, 1) skewX(-3deg); } to { transform: scale(.92, 1.1) skewX(4deg); } }
+.room__tree { position: absolute; left: 0; bottom: 25%; height: clamp(210px, 38vh, 420px); filter: drop-shadow(0 8px 8px #0005); }
+.room__bulb { animation: bulb-svg 1.4s ease-in-out infinite; }
+.room__treestar { transform-box: fill-box; transform-origin: center; animation: pole 2.4s ease-in-out infinite; }
+.room__gifts { position: absolute; filter: drop-shadow(0 6px 4px #0005); }
+.room__gifts--a { left: 4%; bottom: 20%; width: clamp(90px, 22vw, 180px); }
+.room__gifts--b { right: 24%; bottom: 24%; width: clamp(70px, 15vw, 130px); }
+.room__warm { position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 60%, transparent 50%, #1a060c88); pointer-events: none; }
+
+/* ---------- Personajes ---------- */
+.room__santa { position: absolute; left: 50%; bottom: 10%; height: clamp(300px, 48vh, 560px); translate: -50% 0; z-index: 5; }
+.room__elf { position: absolute; bottom: 3%; height: clamp(130px, 22vh, 250px); z-index: 7; }
+.room__elf--a { left: 2%; }
+.room__elf--b { right: 2%; }
+.room__reno { position: absolute; right: -5%; bottom: 25%; height: clamp(110px, 18vh, 210px); z-index: 4; }
+.room__mailbox { display: none; position: absolute; right: 30%; bottom: 23%; height: clamp(80px, 13vh, 150px); width: auto; z-index: 3; filter: drop-shadow(0 6px 5px #0005); }
+@media (min-width: 900px) and (orientation: landscape) {
+  .room__reno { right: 22%; }
+  .room__elf--a { left: 14%; }
+  .room__elf--b { right: 14%; }
+  .room__mailbox { display: block; left: 27%; right: auto; }
+}
+
+/* La carta en las manos de Papá Noel */
+.held { position: absolute; left: 50%; top: 66%; width: 40%; translate: -50% -50%; z-index: 2; }
+.held__env { position: relative; display: block; width: 100%; translate: 0 0; }
+.house.step-enter .held__env { opacity: 0; }
+.house.step-fly .held__env { animation: held-fly 1.5s cubic-bezier(.4, 0, .3, 1) both; }
+@keyframes held-fly {
+  0% { opacity: 0; transform: translate(min(80vw, 600px), -38vh) scale(.4) rotate(-30deg); }
+  10% { opacity: 1; }
+  55% { transform: translate(min(26vw, 200px), -46vh) scale(.8) rotate(10deg); }
+  100% { transform: translate(0, 0) scale(1) rotate(-3deg); }
+}
+.house.step-catch .held__env { animation: held-catch .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes held-catch { 0% { transform: scale(1.15, .85); } 100% { transform: scale(1) rotate(-3deg); } }
+.held__letter { width: 104%; margin-left: -2%; translate: 0 -22%; rotate: -4deg; animation: letter-open .8s cubic-bezier(.3, 1.4, .5, 1) both; }
+.held__letter .letter { filter: drop-shadow(0 8px 10px #0007); }
+@keyframes letter-open { 0% { transform: scale(.3, .1); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+.hearts { position: absolute; left: 50%; top: 40%; width: 0; height: 0; z-index: 3; }
+.hearts i {
+  position: absolute;
+  width: 22px;
+  height: 20px;
+  background: #ff5f6d;
+  clip-path: path('M11 20C4 14 0 10 0 6 0 2 3 0 6 0c2 0 4 1 5 3 1-2 3-3 5-3 3 0 6 2 6 6 0 4-4 8-11 14z');
+  opacity: 0;
+  animation: heart 2.4s ease-out infinite;
+}
+.hearts i:nth-child(2) { left: -60px; animation-delay: .4s; }
+.hearts i:nth-child(3) { left: 50px; animation-delay: .8s; scale: .8; }
+.hearts i:nth-child(4) { left: -30px; animation-delay: 1.2s; scale: 1.2; }
+.hearts i:nth-child(5) { left: 30px; animation-delay: 1.6s; }
+@keyframes heart { 0% { opacity: 0; transform: translateY(0) scale(.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-140px) scale(1.1) rotate(12deg); } }
+.house__burst { position: absolute; left: 50%; top: 42%; z-index: 9; }
+
+/* ---------- Final ---------- */
+.room { transform-origin: 50% 0; }
+.house.is-final .room { transform: translateY(-20vh) scale(.88); }
+.final-sheet {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 20;
+  width: min(100%, 620px);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 20px max(16px, env(safe-area-inset-bottom));
+  border: 4px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 30px 30px 0 0;
+  background: linear-gradient(#1d3f8f, #14275f);
+  text-align: center;
+  box-shadow: 0 -10px 40px #0007;
+  transform: translateY(110%);
+  transition: transform .8s cubic-bezier(.3, 1.2, .4, 1);
+}
+.final-sheet.is-on { transform: none; }
+.final-sheet__kicker { margin: -40px 0 0; padding: .2em .9em; border: 3px solid var(--ink); border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 1.05rem; rotate: -4deg; box-shadow: 0 3px 0 var(--ink); }
+.final-sheet__title { margin: 0; font-size: clamp(1.6rem, 7vw, 2.4rem); line-height: 1.05; color: var(--gold); text-shadow: 0 3px 0 var(--ink); text-wrap: balance; }
+.final-sheet__quote { margin: 0; max-width: 34ch; }
+.final-sheet__quote p { margin: 0; font-size: clamp(1.02rem, 4.2vw, 1.2rem); line-height: 1.35; font-weight: 500; }
+.final-sheet__quote cite { display: block; margin-top: 4px; font-style: normal; font-weight: 650; color: #ffd0d4; }
+.final-sheet__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+.final-sheet__note { margin: 0; font-size: .76rem; color: #fff5e3aa; }
+@media (min-height: 760px) { .final-sheet { gap: 12px; padding-top: 26px; } }
+@media (max-height: 700px) and (orientation: portrait) {
+  .final-sheet { gap: 6px; padding-top: 18px; }
+  .final-sheet__quote p { font-size: .95rem; }
+  .final-sheet__note { display: none; }
+  .house.is-final .room { transform: translateY(-24vh) scale(.84); }
+}
+/* Pantallas acostadas: el final es una tarjeta al costado y la sala se corre para dejar a Papá Noel a la vista. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .house.is-final .room { transform: translateX(-12vw); }
+  .final-sheet {
+    left: auto;
+    right: 4vw;
+    top: 50%;
+    bottom: auto;
+    width: min(440px, 36vw);
+    translate: 0 -50%;
+    padding-bottom: 20px;
+    border-bottom: 4px solid var(--ink);
+    border-radius: 30px;
+    transform: translateX(130%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house.is-final .room { transition: none; }
+  .held__letter { animation: none; }
+}

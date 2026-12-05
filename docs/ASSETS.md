@@ -1,6 +1,6 @@
 # Integración de arte
 
-Escrito para quien prepara o integra ilustraciones del juego.
+Escrito para quien prepara o integra ilustraciones de **Papá Noel está hasta las bolas** (juego 1). Para "Tu carta a Papá Noel", ver [CARTA.md](CARTA.md).
 
 ## Cómo está armada la animación
 
@@ -8,9 +8,9 @@ Cada personaje se anima en tres capas:
 
 | Capa | Qué es | Dónde vive |
 | --- | --- | --- |
-| **Pose** | Un dibujo: `src/assets/characters/{id}/{pose}.webp` | Lo genera `npm run art` desde `art/source/characters/{id}/{pose}.png` |
-| **Clip** | Cómo se actúa un estado: secuencia de poses con duración por cuadro, en loop o de una sola vez | `clips` en `src/characters/registry.ts` |
-| **Motion** | Capa procedural CSS: respiración, rebote, squash & stretch, temblores | `.motion--{estado}` en `src/styles/actors.css` |
+| **Pose** | Un dibujo: `src/games/hasta-las-bolas/assets/characters/{id}/{pose}.webp` | Lo genera `npm run art` desde `art/source/characters/{id}/{pose}.png` |
+| **Clip** | Cómo se actúa un estado: secuencia de poses con duración por cuadro, en loop o de una sola vez | `clips` en `src/games/hasta-las-bolas/characters/registry.ts` |
+| **Motion** | Capa procedural CSS: respiración, rebote, squash & stretch, temblores | `.motion--{estado}` en `src/games/hasta-las-bolas/styles/actors.css` |
 
 Al cambiar de estado, la pose entra con un "snap" de 200 ms (aplastón y rebote). En cada clip, todas sus poses quedan montadas y solo una visible. Así el cambio de cuadro es instantáneo y el navegador solo compone. Con `prefers-reduced-motion`, los clips en loop quedan en el primer cuadro y los de una sola vez en el último.
 
@@ -47,7 +47,7 @@ Todo se ubica sobre la **caja del personaje**, que tiene la proporción de su po
 ## Cómo sumar o cambiar arte
 
 1. Dejá el PNG con fondo transparente en `art/source/characters/{id}/{pose}.png`. Para un personaje nuevo, empezá por `idle.png`: define su escala.
-2. Corré `npm run art`. Recorta, normaliza la escala, exporta WebP y actualiza `src/assets/characters/manifest.json`.
+2. Corré `npm run art`. Recorta, normaliza la escala, exporta WebP y actualiza `src/games/hasta-las-bolas/assets/characters/manifest.json`.
 3. Revisá la escala con `npm run art -- --lineup <carpeta>`. Dibuja una lámina por personaje con todas las poses paradas sobre la misma línea, para comparar tamaños de cabeza.
 4. Si una pose quedó grande o chica, si mira a la izquierda o si trae un halo, ajustala en `POSE_OPTIONS` (`scripts/prepare-art.mjs`). Las opciones son `scale`, `mirror`, `alpha` y `crop`.
 5. Usala en un clip (`registry.ts`). Si querés parpadeo, calibrá los ojos con `?debug=ojos`.
@@ -74,4 +74,4 @@ Los originales de la primera etapa (una pose por personaje) quedaron en `art/sou
 
 ## Firma NODO
 
-`src/assets/brand/nodo-n-navidad.webp`: la N con gorrito, recortada del fondo oscuro de la referencia por `npm run art`. El keying deja el borde semitransparente, así que se usa sobre la píldora oscura del pie. Si llega un PNG oficial con transparencia, reemplazá el archivo con el mismo nombre.
+`src/arcade/brand/nodo-n-navidad.webp`: la N con gorrito, recortada del fondo oscuro de la referencia por `npm run art`. El keying deja el borde semitransparente, así que se usa sobre la píldora oscura del pie. Si llega un PNG oficial con transparencia, reemplazá el archivo con el mismo nombre.

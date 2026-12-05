@@ -1,15 +1,19 @@
 // Pipeline de arte: toma los originales de art/source y genera assets livianos en src/assets.
 //
-// Personajes: art/source/characters/{id}/{pose}.png → src/assets/characters/{id}/{pose}.webp
+// Personajes: art/source/characters/{id}/{pose}.png → src/games/hasta-las-bolas/assets/characters/{id}/{pose}.webp
 //   - recorta el margen transparente,
 //   - normaliza la ESCALA (no la altura): todas las poses de un personaje usan el mismo factor
 //     de píxel que su pose `idle`, así un personaje agachado sale más bajo y uno saltando más alto,
 //   - espeja las poses dibujadas mirando a la izquierda (el juego asume que miran a la derecha),
 //   - limpia halos semitransparentes (algunas poses vienen con resplandor),
-//   - escribe src/assets/characters/manifest.json con el tamaño relativo de cada pose.
+//   - escribe src/games/hasta-las-bolas/assets/characters/manifest.json con el tamaño relativo de cada pose.
 // Firma NODO: recorta la N con gorrito y elimina el fondo oscuro (keying por luminancia).
 //
-// Uso: npm run art                       (usa el Chromium de Playwright, sin dependencias nuevas)
+// Tu carta a Papá Noel: art/source/carta/*.png → src/games/carta/assets/art/*.webp (+ manifest.json)
+//   - recorta el margen transparente y exporta a un tamaño pensado para pantalla de celular x2.
+//
+// Uso: npm run art                       (todo; usa el Chromium de Playwright, sin dependencias nuevas)
+//      npm run art -- --juego carta       (solo un juego: hasta-las-bolas | carta)
 //      npm run art -- --lineup <carpeta>  (además dibuja una lámina de control de escala por personaje)
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
@@ -17,7 +21,7 @@ import { chromium } from 'playwright'
 const IDLE_HEIGHT = 640 // px de salida de la pose idle: ~2x la altura máxima en pantalla
 const QUALITY = 0.82
 const SOURCE = 'art/source/characters'
-const OUT = 'src/assets/characters'
+const OUT = 'src/games/hasta-las-bolas/assets/characters'
 
 /**
  * Ajustes por pose. Todo lo que no figura usa los valores por defecto.
@@ -41,8 +45,28 @@ const POSE_OPTIONS = {
   },
 }
 
+/**
+ * Tu carta a Papá Noel: un archivo por asset base. `height`/`width` = tamaño de salida (px).
+ * `trim: false` para ilustraciones opacas (escenarios).
+ */
+const CARTA = {
+  source: 'art/source/carta',
+  out: 'src/games/carta/assets/art',
+  items: {
+    'papa-noel': { file: 'papa-noel-base.png', height: 900 },
+    duende: { file: 'duende-base.png', height: 640 },
+    reno: { file: 'reno-base.png', height: 640 },
+    buzon: { file: 'buzon-polo-norte.png', height: 520 },
+    carta: { file: 'carta-navidenia-base.png', height: 1100, quality: 0.86 },
+    trineo: { file: 'papanoel-trineo-tres-renos.png', width: 1100 },
+    pueblo: { file: 'pueblo-polo-norte.png', width: 1672, trim: false, quality: 0.8 },
+  },
+}
+
 const args = process.argv.slice(2)
 const lineupDir = args.includes('--lineup') ? args[args.indexOf('--lineup') + 1] : null
+const only = args.includes('--juego') ? args[args.indexOf('--juego') + 1] : null
+const wants = game => !only || only === game
 
 const browser = await chromium.launch({ headless: true })
 const page = await browser.newPage()
@@ -87,6 +111,11 @@ async function loadTrimmed(file, options = {}) {
       }
     }
 
+    if (options.noTrim) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.putImageData(pixels, 0, 0)
+      return { url: canvas.toDataURL('image/png'), width: cropW, height: cropH }
+    }
     let minX = cropW, minY = cropH, maxX = 0, maxY = 0
     for (let y = 0; y < cropH; y++) {
       for (let x = 0; x < cropW; x++) {
@@ -160,47 +189,70 @@ async function drawLineup(id, poses) {
   await writeFile(`${lineupDir}/lineup-${id}.png`, Buffer.from(png.split(',')[1], 'base64'))
 }
 
-await mkdir(OUT, { recursive: true })
-await mkdir('src/assets/brand', { recursive: true })
-if (lineupDir) await mkdir(lineupDir, { recursive: true })
+if (wants('hasta-las-bolas')) {
+  await mkdir(OUT, { recursive: true })
+  await mkdir('src/arcade/brand', { recursive: true })
+  if (lineupDir) await mkdir(lineupDir, { recursive: true })
 
-const manifest = {}
-let total = 0
-const ids = (await readdir(SOURCE, { withFileTypes: true }))
-  .filter(entry => entry.isDirectory() && !entry.name.startsWith('_'))
-  .map(entry => entry.name)
+  const manifest = {}
+  let total = 0
+  const ids = (await readdir(SOURCE, { withFileTypes: true }))
+    .filter(entry => entry.isDirectory() && !entry.name.startsWith('_'))
+    .map(entry => entry.name)
 
-for (const id of ids) {
-  const names = (await readdir(`${SOURCE}/${id}`)).filter(file => file.endsWith('.png')).map(file => file.replace(/\.png$/, ''))
-  if (!names.includes('idle')) throw new Error(`${id}: falta la pose idle (define la escala del personaje)`)
-  const options = POSE_OPTIONS[id] ?? {}
-  const idle = await loadTrimmed(`${SOURCE}/${id}/idle.png`, options.idle)
-  const factor = IDLE_HEIGHT / idle.height
+  for (const id of ids) {
+    const names = (await readdir(`${SOURCE}/${id}`)).filter(file => file.endsWith('.png')).map(file => file.replace(/\.png$/, ''))
+    if (!names.includes('idle')) throw new Error(`${id}: falta la pose idle (define la escala del personaje)`)
+    const options = POSE_OPTIONS[id] ?? {}
+    const idle = await loadTrimmed(`${SOURCE}/${id}/idle.png`, options.idle)
+    const factor = IDLE_HEIGHT / idle.height
 
-  await rm(`${OUT}/${id}`, { recursive: true, force: true })
-  await mkdir(`${OUT}/${id}`, { recursive: true })
-  manifest[id] = {}
-  const lineup = []
-  for (const name of names.sort((a, b) => (a === 'idle' ? -1 : b === 'idle' ? 1 : a.localeCompare(b)))) {
-    const poseOptions = options[name] ?? {}
-    const trimmed = name === 'idle' ? idle : await loadTrimmed(`${SOURCE}/${id}/${name}.png`, poseOptions)
-    const out = await exportScaled(trimmed, factor * (poseOptions.scale ?? 1), QUALITY)
-    await writeFile(`${OUT}/${id}/${name}.webp`, out.buffer)
-    const rh = Number((out.height / IDLE_HEIGHT).toFixed(3))
-    manifest[id][name] = { w: out.width, h: out.height, rh }
-    total += out.buffer.length
-    lineup.push({ name, url: out.url, width: out.width, height: out.height, rh })
+    await rm(`${OUT}/${id}`, { recursive: true, force: true })
+    await mkdir(`${OUT}/${id}`, { recursive: true })
+    manifest[id] = {}
+    const lineup = []
+    for (const name of names.sort((a, b) => (a === 'idle' ? -1 : b === 'idle' ? 1 : a.localeCompare(b)))) {
+      const poseOptions = options[name] ?? {}
+      const trimmed = name === 'idle' ? idle : await loadTrimmed(`${SOURCE}/${id}/${name}.png`, poseOptions)
+      const out = await exportScaled(trimmed, factor * (poseOptions.scale ?? 1), QUALITY)
+      await writeFile(`${OUT}/${id}/${name}.webp`, out.buffer)
+      const rh = Number((out.height / IDLE_HEIGHT).toFixed(3))
+      manifest[id][name] = { w: out.width, h: out.height, rh }
+      total += out.buffer.length
+      lineup.push({ name, url: out.url, width: out.width, height: out.height, rh })
+    }
+    process.stdout.write(`${id}: ${names.length} poses\n`)
+    if (lineupDir) await drawLineup(id, lineup)
   }
-  process.stdout.write(`${id}: ${names.length} poses\n`)
-  if (lineupDir) await drawLineup(id, lineup)
+
+  await writeFile(`${OUT}/manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`)
+  process.stdout.write(`personajes: ${(total / 1024).toFixed(0)} KB en total\n`)
+
+  const logo = await loadTrimmed('art/source/brand/nodo-n-navidad-fondo.png', { crop: { x: 800, y: 250, w: 470, h: 390 }, key: [34, 120] })
+  const logoOut = await exportScaled(logo, Math.min(1, 240 / logo.height), 0.92)
+  await writeFile('src/arcade/brand/nodo-n-navidad.webp', logoOut.buffer)
+  process.stdout.write(`nodo-n-navidad: ${logoOut.width}×${logoOut.height} · ${(logoOut.buffer.length / 1024).toFixed(0)} KB\n`)
 }
 
-await writeFile(`${OUT}/manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`)
-process.stdout.write(`personajes: ${(total / 1024).toFixed(0)} KB en total\n`)
-
-const logo = await loadTrimmed('art/source/brand/nodo-n-navidad-fondo.png', { crop: { x: 800, y: 250, w: 470, h: 390 }, key: [34, 120] })
-const logoOut = await exportScaled(logo, Math.min(1, 240 / logo.height), 0.92)
-await writeFile('src/assets/brand/nodo-n-navidad.webp', logoOut.buffer)
-process.stdout.write(`nodo-n-navidad: ${logoOut.width}×${logoOut.height} · ${(logoOut.buffer.length / 1024).toFixed(0)} KB\n`)
+if (wants('carta')) {
+  await rm(CARTA.out, { recursive: true, force: true })
+  await mkdir(CARTA.out, { recursive: true })
+  const manifest = {}
+  let total = 0
+  for (const [name, item] of Object.entries(CARTA.items)) {
+    const trimmed = await loadTrimmed(`${CARTA.source}/${item.file}`, item.trim === false ? { noTrim: true } : {})
+    const scale = item.height ? item.height / trimmed.height : Math.min(1, item.width / trimmed.width)
+    const out = await exportScaled(trimmed, scale, item.quality ?? QUALITY)
+    await writeFile(`${CARTA.out}/${name}.webp`, out.buffer)
+    manifest[name] = { w: out.width, h: out.height }
+    total += out.buffer.length
+    process.stdout.write(`carta/${name}: ${out.width}×${out.height} · ${(out.buffer.length / 1024).toFixed(0)} KB
+`)
+  }
+  await writeFile(`${CARTA.out}/manifest.json`, `${JSON.stringify(manifest, null, 2)}
+`)
+  process.stdout.write(`carta: ${(total / 1024).toFixed(0)} KB en total
+`)
+}
 
 await browser.close()

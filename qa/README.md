@@ -1,3 +1,16 @@
+# Evidencia de QA: 5 de diciembre de 2026 (v0.4.0, NODO Arcade + Tu carta a Papá Noel)
+
+- Comando: `npm run check`, que corre lint, build, `test:smoke` (juego 1, ahora en `/hasta-las-bolas/`) y `test:carta` (juego 2 y lobby). Pasó completo.
+- `test:carta` cubre los viewports 320×640, 390×844, 768×1024 y 1440×900. En todos recorre bienvenida, elegir personaje, escribir y ensobrado, y llega al final; verifica que no haya desborde horizontal.
+  - Al escribir comprueba texto, ideas que se suman, stickers que se pegan y se sacan, y que sin texto no se pueda avanzar.
+  - A 390 px mira el viaje entero (las cinco tomas se encadenan solas), la carta en manos de Papá Noel con el texto escrito, "Escribir otra carta" (vuelve vacía y con el mismo personaje) y "Volver al inicio". En los demás tamaños saltea el viaje.
+- También comprueba teclado, tacto, `prefers-reduced-motion: reduce` (sobre listo al instante, viaje como postales) y el lobby, que tiene 2 juegos jugables y lleva a `/carta/`.
+- Privacidad: el test falla si hay cualquier petición fuera del propio sitio o si la carta queda en `localStorage`/`sessionStorage`. Pasó sin peticiones externas.
+- Build de producción servida como estáticos (`vite preview`): `/`, `/carta/` y `/hasta-las-bolas/` responden con su propio `index.html`.
+- Capturas en [`screenshots/carta/`](screenshots/carta/). Se revisaron a mano todas las escenas a 320, 390, 768 y 1440, cada toma del viaje y la calibración de párpados de Papá Noel, duende y reno.
+
+Pendiente: dispositivos físicos (iOS Safari: `dvh`, audio, teclado virtual sobre la carta), lector de pantalla completo y rendimiento del viaje en un Android de gama baja.
+
 # Evidencia de QA: 5 de diciembre de 2026 (v0.3.0, poses de la segunda etapa)
 
 - Comando: `npm run check`, que corre lint, build y smoke test. Pasó completo. El smoke test levanta Vite propio en `127.0.0.1:5199` y usa el Chromium de Playwright.

@@ -1,0 +1,237 @@
+/* Tu carta a Papá Noel — base: tokens, tipografía, botones, cielo nocturno y piezas compartidas. */
+:root {
+  --ink: #4a151d;
+  --red: #f22a39;
+  --red-d: #c81f2e;
+  --green: #0b927d;
+  --green-l: #2ec4a6;
+  --cream: #fff5e3;
+  --cream-d: #f3e2c4;
+  --gold: #ffc73c;
+  --gold-d: #e3a520;
+  --night: #14275f;
+  --night-d: #0b1638;
+  --sky: #2a4fb0;
+  --font: 'Fredoka Variable', 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --hand: 'Patrick Hand', 'Comic Sans MS', cursive;
+  --screen-h: 100vh;
+  color-scheme: light;
+}
+@supports (height: 100dvh) { :root { --screen-h: 100dvh; } }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--night-d); }
+body {
+  font-family: var(--font);
+  color: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+img { display: block; max-width: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.carta-game { position: relative; min-height: var(--screen-h); overflow-x: clip; }
+.scene-shell { animation: scene-in .55s ease-out both; }
+@keyframes scene-in { from { opacity: 0; } to { opacity: 1; } }
+
+.scene {
+  position: relative;
+  min-height: var(--screen-h);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+  --bg: var(--cream);
+  --fg: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  min-height: 48px;
+  padding: .55em 1.3em;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font-weight: 650;
+  font-size: 1.05rem;
+  letter-spacing: .01em;
+  box-shadow: 0 5px 0 var(--ink);
+  transition: transform .12s ease, box-shadow .12s ease, filter .2s;
+}
+.btn:hover { filter: brightness(1.05); }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.btn:focus-visible, .chip:focus-visible, .sticker-btn:focus-visible, .kid-pick:focus-visible,
+.back-btn:focus-visible, .sound-toggle:focus-visible, .placed-sticker:focus-visible {
+  outline: 4px solid #9fe3ff;
+  outline-offset: 3px;
+}
+.btn:disabled { opacity: .5; cursor: default; }
+.btn--gold { --bg: var(--gold); }
+.btn--big { min-height: 58px; font-size: 1.22rem; padding: .6em 1.6em; }
+.btn--ghost { --bg: transparent; --fg: var(--cream); border-color: currentColor; box-shadow: none; }
+.btn--ghost:active { transform: translateY(2px); box-shadow: none; }
+.btn--light { --fg: var(--ink); }
+.btn--gold.btn--big:not(:disabled) { animation: btn-glow 2.4s ease-in-out infinite; }
+@keyframes btn-glow {
+  0%, 100% { box-shadow: 0 5px 0 var(--ink), 0 0 0 0 #ffc73c00; }
+  50% { box-shadow: 0 5px 0 var(--ink), 0 0 26px 4px #ffc73c88; }
+}
+
+.sound-toggle, .back-btn {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  z-index: 50;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+.sound-toggle { right: 12px; }
+.back-btn { left: 12px; }
+.sound-toggle svg, .back-btn svg { width: 24px; height: 24px; }
+
+/* ---------- Títulos ---------- */
+.big-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 700;
+  line-height: .95;
+  font-size: clamp(2.7rem, 11.5vw, 5.4rem);
+  color: var(--cream);
+  letter-spacing: -.01em;
+  text-shadow: 0 4px 0 var(--red-d), 0 7px 0 var(--ink), 0 10px 26px #0008;
+}
+.big-title span { display: block; animation: title-float 4s ease-in-out infinite; }
+.big-title span:last-child { color: var(--gold); animation-delay: -2s; }
+@keyframes title-float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
+
+.scene-title {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  padding: calc(max(12px, env(safe-area-inset-top)) + 64px) 60px 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: clamp(1.7rem, 7vw, 2.8rem);
+  line-height: 1.05;
+  text-shadow: 0 3px 0 var(--ink), 0 6px 18px #0007;
+}
+.lead { margin: 0; max-width: 30ch; font-size: clamp(1.1rem, 4.6vw, 1.4rem); line-height: 1.3; font-weight: 500; text-align: center; text-wrap: balance; }
+.hint { margin: 0; font-size: 1.15rem; font-weight: 500; opacity: .9; animation: hint 1.6s ease-in-out infinite; }
+@keyframes hint { 50% { transform: translateY(-4px); } }
+
+/* ---------- Cielo nocturno ---------- */
+.night {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 70% at 50% 110%, #3b5fc4 0%, #23408f 40%, transparent 75%),
+    linear-gradient(#0b1638 0%, #14275f 45%, #23408f 100%);
+}
+.stars { position: absolute; inset: 0; pointer-events: none; }
+.stars__dot { position: absolute; border-radius: 50%; background: #fff7d6; animation: twinkle 3s ease-in-out infinite; }
+.stars__dot--1 { animation-delay: -1s; animation-duration: 4s; }
+.stars__dot--2 { animation-delay: -2.2s; animation-duration: 2.6s; }
+@keyframes twinkle { 0%, 100% { opacity: .95; } 50% { opacity: .3; } }
+
+.sparkles { position: absolute; inset: 0; pointer-events: none; }
+.sparkles i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  scale: var(--s);
+  background: #fff2b0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  filter: drop-shadow(0 0 6px #fff2b0);
+  animation: sparkle 2.8s ease-in-out infinite;
+}
+@keyframes sparkle { 0%, 100% { opacity: .2; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+
+.moon { position: absolute; top: 52%; right: 6%; width: clamp(54px, 14vw, 100px); aspect-ratio: 1; }
+.moon i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffbe6, #ffe9a6 60%, #f5d27a);
+  box-shadow: 0 0 40px 10px #ffe9a655, 0 0 120px 30px #ffe9a622;
+}
+.moon i::after { content: ''; position: absolute; width: 22%; height: 22%; left: 52%; top: 50%; border-radius: 50%; background: #f1cd78; box-shadow: -26px -18px 0 -4px #f1cd78; }
+
+.garland { position: absolute; left: -4%; right: -4%; top: 0; height: clamp(46px, 9vh, 80px); z-index: 2; pointer-events: none; }
+.garland svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.garland i {
+  position: absolute;
+  width: 13px;
+  height: 19px;
+  margin: 0 0 0 -6px;
+  border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  background: var(--c);
+  border: 2px solid #2b1b22;
+  border-top-width: 5px;
+  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--c) 70%, transparent);
+  animation: bulb 1.8s ease-in-out infinite;
+}
+@keyframes bulb { 0%, 100% { filter: brightness(1.15); } 50% { filter: brightness(.6); box-shadow: none; } }
+
+.barrio { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 30%; }
+.barrio__glow { animation: window-glow 2.6s ease-in-out infinite; }
+.barrio__bulb { animation: bulb-svg 1.6s ease-in-out infinite; }
+@keyframes window-glow { 50% { opacity: .6; } }
+@keyframes bulb-svg { 50% { opacity: .35; } }
+
+/* Estallido de estrellitas */
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 5; }
+.burst i {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  background: var(--c);
+  clip-path: polygon(50% 0, 62% 36%, 100% 40%, 70% 62%, 80% 100%, 50% 78%, 20% 100%, 30% 62%, 0 40%, 38% 36%);
+  opacity: 0;
+  animation: burst .95s cubic-bezier(.2, .7, .3, 1) var(--d) forwards;
+}
+@keyframes burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(.3) rotate(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1) rotate(var(--r)); }
+}
+
+/* Firma NODO */
+.nodo-mark { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: .78rem; font-weight: 500; letter-spacing: .02em; }
+.nodo-mark img { width: 24px; height: auto; }
+.nodo-mark b { font-weight: 700; letter-spacing: .12em; }
+.nodo-mark--night { padding: 5px 12px 5px 10px; border-radius: 999px; background: #0b163899; color: #fff5e3cc; }
+.nodo-mark--sheet { color: #fff5e3aa; }
+
+.bubble {
+  position: relative;
+  margin: 0;
+  padding: .6em .9em;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 1rem;
+  line-height: 1.2;
+  box-shadow: 0 3px 0 var(--ink);
+  animation: bubble-in .35s cubic-bezier(.3, 1.5, .5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .stars__dot, .sparkles i { animation: none !important; opacity: .8; }
+}

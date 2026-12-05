@@ -1,7 +1,7 @@
-import nodoN from '../assets/brand/nodo-n-navidad.webp'
+import nodoN from '../../../arcade/brand/nodo-n-navidad.webp'
 
 // Firma de autoría: discreta, al pie. Para cambiar el logo, reemplazar el archivo
-// src/assets/brand/nodo-n-navidad.webp (PNG/WebP con fondo transparente).
+// src/arcade/brand/nodo-n-navidad.webp (PNG/WebP con fondo transparente).
 // Si NODO quiere link, envolver en <a href="…"> acá.
 export function Signature() {
   return (
