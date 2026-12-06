@@ -70,7 +70,7 @@ h1, h2, p { margin: 0; }
   border-radius: 9px;
   background: #3a151933;
 }
-.phase-coldopen .sheet, .phase-action .sheet { max-height: 30dvh; }
+.phase-story .sheet, .phase-action .sheet { max-height: 30dvh; }
 .phase-ending .sheet { max-height: 50dvh; }
 .sheet__inner { padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); animation: sheet-in .45s var(--pop) both; }
 
@@ -91,6 +91,11 @@ h1, h2, p { margin: 0; }
   }
   .sheet::before { display: none; }
   .sheet__inner { padding: 24px 26px 22px; }
+  /* Modo historia: el mazo se retira y queda una tarjeta de diálogo angosta abajo a la derecha.
+     El escenario se corre hacia el centro y gana protagonismo; nada tapa a los personajes. */
+  .phase-story, .phase-action { --sheet-w: 330px; }
+  .phase-story .sheet, .phase-action .sheet { align-self: end; margin-bottom: 28px; }
+  .stage__frame { transition: right .6s cubic-bezier(.65, 0, .35, 1); }
 }
 
 /* ---------- HUD ---------- */
@@ -217,14 +222,12 @@ h1, h2, p { margin: 0; }
 .btn--small { min-height: 40px; }
 .btn--next { min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 15px; box-shadow: 3px 3px 0 var(--red); }
 .btn--next span { font-size: 22px; line-height: 0; margin-left: 2px; }
+/* La acción terminó y el texto espera: "Siguiente" pide atención sin apurar (un latido suave). */
+.btn--next.is-ready { background: var(--red); box-shadow: 3px 3px 0 var(--ink); animation: next-ready 1.6s ease-in-out infinite; }
+@keyframes next-ready { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(3px); } 90% { transform: translateX(-1px); } }
+.is-reading .script__dots i.is-now::after { animation: none; transform: none; }
 .btn--next:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--red); }
-/* Intro breve: frases que se suman, la última como remate. */
-.panel--story { gap: 10px; }
-.story__lines { display: grid; gap: 6px; min-height: 5.6em; align-content: end; }
-.story__line { font-size: clamp(15px, 4vw, 18px); font-weight: 650; line-height: 1.28; color: var(--ink-soft); transition: color .3s ease; }
-.story__line.is-now { color: var(--ink); animation: sheet-in .4s ease both; }
-.story__line.is-punch { font-family: var(--display); font-weight: 400; font-size: clamp(24px, 7vw, 34px); line-height: 1; color: var(--red); }
-@media (prefers-reduced-motion: reduce) { .story__line.is-now, .script__text { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .script__text, .btn--next.is-ready { animation: none; } }
 .script__line b { color: var(--red-deep); }
 
 /* ---------- Mazo de decisiones ---------- */

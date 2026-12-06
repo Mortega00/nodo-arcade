@@ -11,9 +11,9 @@ export function IntroPanel({ onStart }: { onStart: () => void }) {
   return (
     <div className="panel panel--intro">
       <p className="lead">Una Navidad a 38 grados, una parrilla con chimenea y un gordo <em>encajado</em>.</p>
-      <button className="btn btn--primary" onClick={() => { play('tap'); onStart() }} autoFocus>
-        Comenzar
-        <span aria-hidden="true">→</span>
+      <button className="btn btn--primary btn--start" onClick={() => { play('tap'); onStart() }} autoFocus>
+        START
+        <span aria-hidden="true">▶</span>
       </button>
       <p className="meta">6 decisiones · 6 finales · 0 garantías</p>
       <Signature />
@@ -23,54 +23,54 @@ export function IntroPanel({ onStart }: { onStart: () => void }) {
 
 type Controls = { onNext: () => void; onSkip: () => void }
 
-/** Botones de ritmo: "Siguiente" adelanta el momento (sin cortar una animación) y "Saltear" la escena entera. */
-function Pace({ onNext, onSkip, skipLabel }: Controls & { skipLabel: string }) {
+/**
+ * Botones de ritmo. "Siguiente" pasa al próximo momento (si una animación sigue en curso, espera a que
+ * termine); cuando la acción ya terminó y el texto espera al jugador, se marca con más fuerza.
+ * "Saltar" va directo al final de la historia o de la escena.
+ */
+function Pace({ onNext, onSkip, skipLabel, ready }: Controls & { skipLabel: string; ready: boolean }) {
   return (
     <div className="script__controls">
       <button className="btn btn--ghost btn--small" onClick={onSkip}>{skipLabel} <span aria-hidden="true">⏭</span></button>
-      <button className="btn btn--next" onClick={() => { play('tap'); onNext() }}>Siguiente <span aria-hidden="true">›</span></button>
+      <button className={`btn btn--next ${ready ? 'is-ready' : ''}`} onClick={() => { play('tap'); onNext() }} autoFocus>
+        Siguiente <span aria-hidden="true">›</span>
+      </button>
     </div>
   )
 }
 
-function Dots({ index, count, total }: { index: number; count: number; total: number }) {
+function Dots({ index, count, ms }: { index: number; count: number; ms: number }) {
   return (
-    <div className="script__dots" aria-hidden="true" style={{ '--dur': `${total}ms` } as CSSProperties}>
+    <div className="script__dots" aria-hidden="true" style={{ '--dur': `${ms}ms` } as CSSProperties}>
       {Array.from({ length: count }).map((_, i) => <i key={i} className={i < index ? 'is-done' : i === index ? 'is-now' : ''} />)}
     </div>
   )
 }
 
-/** Introducción breve: la historia en pocas frases que se van sumando, como placas de una película. */
-export function StoryPanel({ lines, index, total, ...controls }: Controls & { lines: string[]; index: number; total: number }) {
-  return (
-    <div className="panel panel--story">
-      <Dots index={index} count={lines.length} total={total} />
-      <div className="story__lines" aria-live="polite">
-        {lines.slice(0, index + 1).map((line, i) => (
-          <p key={i} className={`story__line ${i === index ? 'is-now' : ''} ${i === lines.length - 1 ? 'is-punch' : ''}`}>{line}</p>
-        ))}
-      </div>
-      <Pace {...controls} skipLabel="Saltear intro" />
-    </div>
-  )
+type ScriptProps = Controls & {
+  beat: Beat; index: number; count: number; label: string; skipLabel: string
+  /** La acción terminó y el texto espera al jugador. */
+  ready: boolean
+  /** Duración de la acción del momento (barra de progreso). */
+  actionMs: number
 }
 
-export function ScriptBar({ beat, index, count, total, label, ...controls }: Controls & { beat: Beat; index: number; count: number; total: number; label: string }) {
+/** Barra de guion: un momento por vez (narración y diálogo juntos) hasta que el jugador sigue. */
+export function ScriptBar({ beat, index, count, label, skipLabel, ready, actionMs, ...controls }: ScriptProps) {
   const speaker = beat.say ? characters[beat.say.who].name : null
   return (
     <div className="panel panel--script">
       <div className="script__top">
         <span className="eyebrow"><i className="rec" />{label}</span>
       </div>
-      <Dots index={index} count={count} total={total} />
+      <Dots index={index} count={count} ms={actionMs} />
       <div key={beat.id} className="script__text" aria-live="polite">
         {/* La narración y el diálogo se muestran juntos: ninguno pisa al otro. */}
         {beat.caption && <p className="script__caption">{beat.caption}</p>}
         {beat.say && <p className="script__line"><b>{speaker}:</b> «{beat.say.text}»</p>}
         {!beat.caption && !beat.say && <p className="script__line script__line--bang">{beat.bang ?? '…'}</p>}
       </div>
-      <Pace {...controls} skipLabel="Saltear escena" />
+      <Pace {...controls} skipLabel={skipLabel} ready={ready} />
     </div>
   )
 }

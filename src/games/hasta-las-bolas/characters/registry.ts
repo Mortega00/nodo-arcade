@@ -96,9 +96,10 @@ export const characters: Record<CharacterId, CharacterDef> = {
     },
     clips: {
       idle: hold('idle'),
-      // Atascado: patalea solo (pose con piernas afuera). Forcejeando: el cuerpo gira de un lado al otro.
+      // Atascado: la misma pose siempre (piernas afuera por la derecha), anclada a la boca.
+      // Forcejear es la capa de esfuerzo (anticipación, tirón, traba): espejarla hacía saltar las botas de lado.
       stuck: hold('stuck'),
-      struggle: seq(['stuck', 'stuck~'], 240),
+      struggle: hold('stuck'),
       surprised: hold('surprised'),
       scared: seq(['ouch', 'surprised'], 420),
       tumble: seq(['fall', 'ouch', 'fall~'], 170),

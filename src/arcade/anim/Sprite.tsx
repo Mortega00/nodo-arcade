@@ -119,12 +119,16 @@ function ClipPlayer<S extends string>({ character, clip, label, onEnd, leaving, 
  * - `hidden` lo apaga (todavía no llegó, o ya se guardó).
  * - Las partes `front` de la pose (dedos) se dibujan encima, y el objeto acompaña la capa procedural del clip.
  */
-export type Held = { anchor: string; children: ReactNode; className?: string; hidden?: boolean }
+export type Held = {
+  anchor: string; children: ReactNode; className?: string; hidden?: boolean
+  /** Pose de la que tomar el ancla si la pose actual no la tiene (ej.: el sobre ya está en el aire, rumbo a esa mano). */
+  from?: string
+}
 
 function HeldLayer<S extends string>({ character, clip, held }: { character: Character<S>; clip: Clip; held: Held }) {
   const main = clip.frames[clip.frames.length - 1]
   const pose = character.poses[main.pose]
-  const found = pose?.anchors?.[held.anchor]
+  const found = pose?.anchors?.[held.anchor] ?? (held.from ? character.poses[held.from]?.anchors?.[held.anchor] : undefined)
   const anchor = found && main.mirror ? { ...found, x: 100 - found.x, rotate: -(found.rotate ?? 0) } : found
   // Último lugar conocido (derivado en el render): sin ancla, el objeto se queda ahí.
   const [last, setLast] = useState(anchor ?? null)

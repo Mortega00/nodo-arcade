@@ -6,3 +6,9 @@ dist/
 
 # Caché local de herramientas de diseño
 .impeccable/hook.cache.json
+
+# Packs originales de poses de la carta (~72 MB de PNG). No se versionan:
+# los assets livianos salen de acá con `node scripts/prepare-art.mjs`.
+# Copia verificada fuera del repo: C:\NODO\_originales-arte\arcade\carta\ (ver art/source/carta/ORIGINALES.md).
+art/source/carta/poses/**/*.png
+art/source/carta/poses-tiernas/**/*.png

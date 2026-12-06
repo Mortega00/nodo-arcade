@@ -13,6 +13,24 @@
   transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * -1cqh));
   transition: transform var(--travel) var(--ease);
 }
+/* Sombra de contacto: elipse en el piso, debajo de los pies, del ancho aproximado del cuerpo. */
+.actor__shadow {
+  position: absolute; left: 0; bottom: 0;
+  width: calc(var(--h) * .5cqh); height: calc(var(--h) * .07cqh);
+  translate: -50% 45%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #3a151955, #3a151900);
+  transition: opacity .2s;
+}
+/* Tiznado (final de la parrilla): la ropa y la cara se oscurecen y le sale humito. */
+.actor.is-sooty .pose img { filter: drop-shadow(0 .6cqh 0 #3a151926) brightness(.8) sepia(.3) saturate(.85); }
+.fx--soot { position: absolute; inset: 0; pointer-events: none; }
+.fx--soot i { position: absolute; width: 14%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #2b1d1ccc, #2b1d1c00); }
+.fx--soot i:nth-child(1) { left: 34%; top: 24%; }
+.fx--soot i:nth-child(2) { left: 52%; top: 30%; width: 10%; }
+.fx--soot i:nth-child(3) { left: 42%; top: 52%; width: 18%; opacity: .7; }
+.fx--soot i:nth-child(4) { left: 46%; top: -6%; width: 22%; background: radial-gradient(closest-side, #8a7f7aaa, #8a7f7a00); animation: soot-fume 2.4s ease-out infinite; }
+@keyframes soot-fume { from { transform: translateY(0) scale(.6); opacity: .9; } to { transform: translateY(-120%) scale(1.6); opacity: 0; } }
 .actor__arc { position: absolute; left: 0; bottom: 0; transform-origin: 0 calc(var(--h) * -.45cqh); }
 .actor__arc.is-arcing { animation: arc var(--travel) linear both; }
 .actor__body {
@@ -74,8 +92,9 @@
    respiración, rebote, squash & stretch y temblores. Los loops van en fase con los clips
    (ej. perreo: dos poses de 316 ms = un ciclo de .632 s). */
 .motion--idle      { animation: m-breathe 2.8s ease-in-out infinite; }
-.motion--stuck     { animation: m-stuck 1.6s ease-in-out infinite; }
-.motion--struggle  { animation: m-struggle .48s ease-in-out infinite; }
+.motion--stuck     { animation: m-stuck 2.2s ease-in-out infinite; }
+/* Esfuerzo anclado a la boca: anticipación hacia abajo (.18 s), tirón (.35 s), traba (.15 s) y asentamiento (.35 s). */
+.motion--struggle  { animation: m-struggle 1.03s cubic-bezier(.45, 0, .55, 1) infinite; }
 .motion--walk      { animation: m-walk .5s ease-in-out infinite; }
 .motion--run       { animation: m-run .28s ease-in-out infinite; }
 .motion--sneak     { animation: m-sneak .76s ease-in-out infinite; }
@@ -100,8 +119,8 @@
 .motion--kick      { animation: m-kick .26s cubic-bezier(.2, 1.4, .4, 1) .07s both; }
 
 @keyframes m-breathe { 50% { transform: scale(1.012, 1.03); } }
-@keyframes m-stuck { 0%, 100% { transform: rotate(-2deg); } 30% { transform: rotate(1.5deg) translateY(-1.5%); } 55% { transform: rotate(2.5deg); } 80% { transform: rotate(-1deg) translateY(-2.5%); } }
-@keyframes m-struggle { 0%, 100% { transform: translateY(0) scale(1.03, .96); } 25% { transform: translateY(-5%) rotate(-3deg) scale(.98, 1.03); } 50% { transform: translateY(0) scale(1.03, .96); } 75% { transform: translateY(-5%) rotate(3deg) scale(.98, 1.03); } }
+@keyframes m-stuck { 0%, 100% { transform: none; } 45% { transform: translateY(-1.2%) scale(1.01, 1.02); } 70% { transform: translateY(-.4%) rotate(.8deg); } }
+@keyframes m-struggle { 0%, 100% { transform: none; } 17% { transform: translateY(1.4%) scale(1.03, .97); } 51% { transform: translateY(-4.5%) rotate(-1deg) scale(.97, 1.04); } 66% { transform: translateY(-3.8%) rotate(.6deg) scale(1.01, .99); } }
 @keyframes m-walk { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4%) rotate(1.5deg); } }
 @keyframes m-run { 0%, 100% { transform: translateY(0) rotate(1deg) scale(1.03, .96); } 50% { transform: translateY(-8%) rotate(3deg) scale(.98, 1.03); } }
 @keyframes m-sneak { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4%) rotate(2deg) scale(.99, 1.02); } }
@@ -197,6 +216,11 @@
 .hold--chimney::before { content: ''; position: absolute; left: -5%; right: -5%; top: -14%; height: 22%; background: #d8735a; border: inherit; border-radius: 4px; }
 .hold--sack { left: -24%; top: 28%; width: 50%; aspect-ratio: 1; background: #e8b76f; border: max(2px, .45cqh) solid #3a1519; border-radius: 50% 50% 42% 42%; z-index: -1; box-shadow: inset -1cqh -.6cqh 0 #c99162; }
 .hold--sack::before { content: ''; position: absolute; left: 30%; top: -10%; width: 40%; height: 18%; background: #e05a3f; border: inherit; border-radius: 40%; }
+/* Botín del Amargo: la bolsa de regalos con los chorizos de la parrilla asomando. */
+.hold--loot { left: -30%; top: 26%; width: 56%; aspect-ratio: 1; background: #e8b76f; border: max(2px, .45cqh) solid #3a1519; border-radius: 50% 50% 42% 42%; z-index: -1; box-shadow: inset -1cqh -.6cqh 0 #c99162; }
+.hold--loot::before { content: ''; position: absolute; left: 14%; top: -34%; width: 26%; height: 52%; background: #a8412f; border: inherit; border-radius: 999px; rotate: -24deg; box-shadow: 1.6cqh .4cqh 0 -.2cqh #b84a33; }
+.hold--loot::after { content: ''; position: absolute; left: 32%; top: -8%; width: 40%; height: 20%; background: #e05a3f; border: inherit; border-radius: 40%; }
+.hold--phone { left: calc(var(--hand-x, 70%) - 6%); top: calc(var(--hand-y, 40%) - 10%); width: 12%; height: 20%; background: #2c2a33; border: max(2px, .4cqh) solid #3a1519; border-radius: 18%; box-shadow: inset 0 0 0 .5cqh #6fd3f2; }
 .hold--churros { left: calc(var(--hand-x, 92%) - 12%); top: calc(var(--hand-y, 57%) - 11%); width: 24%; height: 22%; background: #f6f0e4; border: max(2px, .4cqh) solid #3a1519; clip-path: polygon(0 20%, 100% 20%, 60% 100%, 40% 100%); }
 .hold--churros::before { content: ''; position: absolute; left: 12%; top: -60%; width: 76%; height: 90%; background: repeating-linear-gradient(90deg, #c98436 0 18%, #e7a75a 18% 30%); border-radius: 30%; }
 .hold--contract { left: calc(var(--hand-x, 95%) - 13%); top: calc(var(--hand-y, 52%) - 10%); width: 26%; height: 20%; background: #fffdf6; border: max(2px, .4cqh) solid #3a1519; border-radius: 3px; rotate: 12deg; background-image: repeating-linear-gradient(transparent 0 22%, #3a151955 22% 28%); }

@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from 'react'
+import { Fragment, useEffect, type CSSProperties } from 'react'
 import { Actor } from '../characters/Actor'
 import { characters } from '../characters/registry'
 import { buzz, play } from '../game/sfx'
@@ -88,13 +88,20 @@ export function Stage({ beat, phase }: Props) {
                 // Cada actor va en su capa del tamaño del mundo: la capa lleva el orden (z) y, si está
                 // dentro de la chimenea, la máscara de la boca. Al salir, la máscara se suelta con un
                 // retraso (40 % del viaje) para que no aparezcan de golpe las piernas que estaban adentro.
-                <div
-                  key={id}
-                  className={`actor-layer${cue.chimney ? ' is-chimney' : ''}`}
-                  style={{ zIndex: cue.z ?? 10, '--release': `${Math.round((cue.travel ?? 0) * 0.4)}ms` } as CSSProperties}
-                >
-                  <Actor id={id} cue={cue} beatKey={beat.id} blinkDebug={blinkDebug} />
-                </div>
+                <Fragment key={id}>
+                  <div
+                    className={`actor-layer${cue.chimney ? ' is-chimney' : ''}`}
+                    style={{ zIndex: cue.z ?? 10, '--release': `${Math.round((cue.travel ?? 0) * 0.4)}ms` } as CSSProperties}
+                  >
+                    <Actor id={id} cue={cue} beatKey={beat.id} blinkDebug={blinkDebug} />
+                  </div>
+                  {cue.chimney && (
+                    // Piernas y brazos que cuelgan por fuera del borde: van por delante del aro (z 9).
+                    <div className="actor-layer is-chimney-front" data-copy="front" style={{ zIndex: 9 }}>
+                      <Actor id={id} cue={cue} beatKey={beat.id} />
+                    </div>
+                  )}
+                </Fragment>
               ))}
               <SpeechBubble beat={beat} />
               {beat.bang && <div key={`bang-${beat.id}`} className="bang">{beat.bang}</div>}

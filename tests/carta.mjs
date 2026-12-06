@@ -91,14 +91,24 @@ try {
     await page.waitForTimeout(600)
     await shot(page, `1-bienvenida-${width}`)
 
-    // Inicio: título y "Empezar" → intro breve (dos frases a ritmo de lectura) → "¡Sí, vamos!" (o "Saltear").
+    // Inicio: título y "Empezar" → cuento en dos viñetas (cada una espera "Siguiente") → "¡Escribir mi carta!".
+    // "Saltar cuento" va directo a elegir personaje.
     await page.getByRole('button', { name: 'Empezar' }).click()
     if (full) {
-      await page.getByText('Muy lejos, en el Polo Norte').waitFor()
-      assert.equal(await page.getByRole('button', { name: '¡Sí, vamos!' }).count(), 0, 'La pregunta apareció antes de leer la primera frase')
-      await page.getByRole('button', { name: '¡Sí, vamos!' }).click({ timeout: 12000 })
+      await page.getByText('Muy lejos de acá, donde la nieve brilla de noche').waitFor()
+      await page.locator('.vignette--casita img').waitFor()
+      await shot(page, '1b-cuento-casita-390')
+      // Nada avanza solo: la viñeta sigue ahí aunque pase el tiempo de lectura.
+      await page.waitForTimeout(5000)
+      assert.equal(await page.getByText('Muy lejos de acá').count(), 1, 'El cuento avanzó solo')
+      await page.getByRole('button', { name: /Siguiente/ }).click()
+      await page.getByText('Adentro, Papá Noel espera cartas').waitFor()
+      await page.locator('.vignette--espera .sprite[data-state="wait"]').waitFor()
+      await page.waitForTimeout(500)
+      await shot(page, '1c-cuento-espera-390')
+      await page.getByRole('button', { name: '¡Escribir mi carta!' }).click()
     } else {
-      await page.getByRole('button', { name: 'Saltear' }).click()
+      await page.getByRole('button', { name: 'Saltar cuento' }).click()
     }
     await page.getByRole('heading', { name: '¿Quién te acompaña a escribir?' }).waitFor()
     assert.equal(await page.getByRole('button', { name: '¡Vamos a escribir!' }).count(), 0, 'El botón aparece sin elegir')
@@ -152,11 +162,18 @@ try {
     if (full) {
       // Papá Noel: estira la mano, agarra, sostiene, abre y lee en voz alta lo que escribió el chico.
       // Continuidad: el sobre que llega es el mismo que agarra, sostiene y abre (uno solo, siempre visible).
+      // Lo ve venir ANTES de estirar la mano: el sobre ya está en la ventana y Papá Noel sigue en "espera".
+      await page.locator('.house.step-notice').waitFor({ timeout: 8000 })
+      await acting(page, '.room__santa', 'wait', 500)
+      assert.equal(await page.locator('.room .env').count(), 1, 'El sobre no aparece cuando Papá Noel lo ve venir')
       for (const state of ['reach', 'catch', 'hold', 'open']) {
         await acting(page, '.room__santa', state, 8000)
         assert.equal(await page.locator('.room .env').count(), 1, `Hay más de un sobre en la casa (${state})`)
       }
       await page.locator('.room__santa .env--open').waitFor({ state: 'attached' })
+      // La hoja sale del sobre abierto antes de la pose de lectura.
+      await page.locator('.room__santa .env--open .env__sheet').waitFor({ state: 'attached', timeout: 8000 })
+      await acting(page, '.room__santa', 'open', 500)
       await page.locator('.held__letter').getByText(SECRET).waitFor({ timeout: 8000 })
       await acting(page, '.room__santa', 'read', 1000)
       await shot(page, '7-casa-lee-390')
@@ -206,8 +223,10 @@ try {
   await reduced.goto(cartaURL)
   await reduced.getByRole('button', { name: 'Empezar' }).focus()
   await reduced.keyboard.press('Enter')
-  // Con movimiento reducido la intro aparece entera, sin esperas.
-  await reduced.getByRole('button', { name: '¡Sí, vamos!' }).focus()
+  // El cuento se recorre con teclado: "Siguiente" y después "¡Escribir mi carta!" (ambos reciben el foco).
+  await reduced.getByRole('button', { name: /Siguiente/ }).focus()
+  await reduced.keyboard.press('Enter')
+  await reduced.getByRole('button', { name: '¡Escribir mi carta!' }).focus()
   await reduced.keyboard.press('Enter')
   await reduced.getByRole('radio', { name: 'El nene' }).focus()
   await reduced.keyboard.press('Enter')
@@ -232,7 +251,7 @@ try {
   watch(touch, 'tacto')
   await touch.goto(cartaURL)
   await touch.getByRole('button', { name: 'Empezar' }).tap()
-  await touch.getByRole('button', { name: 'Saltear' }).tap()
+  await touch.getByRole('button', { name: 'Saltar cuento' }).tap()
   await touch.getByRole('radio', { name: 'El nene' }).tap()
   await touch.getByRole('button', { name: '¡Vamos a escribir!' }).tap()
   await touch.getByRole('button', { name: '+ Un peluche' }).tap()

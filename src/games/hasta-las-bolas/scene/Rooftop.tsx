@@ -103,9 +103,12 @@ export function Parrilla({ cut, shake }: { cut: boolean; shake: boolean }) {
       <g className="parrilla__stack">
         <g className="parrilla__stack-top">
           <rect x="120" y="44" width="112" height="166" fill="url(#bricks)" stroke={INK} strokeWidth="5" />
-          <rect x="104" y="12" width="144" height="38" rx="4" fill="#d8735a" stroke={INK} strokeWidth="5" />
-          <path d="M112 40 H240" stroke="#a8432f" strokeWidth="6" />
-          <ellipse cx="176" cy="14" rx="62" ry="6" fill="#2a1216" />
+          {/* Remate visto un poco desde arriba: corona de ladrillo con la boca abierta. Esta es la mitad de
+              atrás (el aro trasero y el hueco); la de adelante la dibuja <ParrillaFront> encima de Papá Noel. */}
+          <rect x="102" y="16" width="148" height="36" fill="#d8735a" stroke={INK} strokeWidth="5" />
+          <ellipse cx="176" cy="16" rx="74" ry="14" fill="#f2c9a4" stroke={INK} strokeWidth="5" />
+          <ellipse cx="176" cy="16" rx="62" ry="9" fill="#2a1216" stroke={INK} strokeWidth="3" />
+          <path d="M115 15 A62 9 0 0 1 237 15 A61 6 0 0 0 115 15 Z" fill="#5a2a24" />
         </g>
         <g className="parrilla__stump">
           <path d="M120 210 V150 L134 140 L146 156 L162 138 L178 152 L192 136 L208 154 L220 140 L232 150 V210 Z" fill="url(#bricks)" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
@@ -128,13 +131,17 @@ export function ParrillaFront({ cut, shake, kicking }: { cut: boolean; shake: bo
         <filter id="lip-soot" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="3" /></filter>
       </defs>
       <g className="parrilla__stack">
-        {/* Sombra de contacto: el borde de la boca oscurece el cuerpo justo donde entra al caño. */}
-        <path d="M116 11 A60 5.5 0 0 0 236 11" fill="none" stroke="#2a1216" strokeOpacity=".45" strokeWidth="12" filter="url(#lip-soot)" />
-        <path d="M104 12 L114 14 A62 6 0 0 0 238 14 L248 12 V50 H104 Z" fill="#d8735a" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-        <path d="M112 40 H240" stroke="#a8432f" strokeWidth="6" />
-        <path d="M122 19 Q176 28 230 19" fill="none" stroke="#f2a58a" strokeWidth="3" opacity=".8" />
+        {/* Sombra de contacto: la panza se oscurece justo donde entra al caño (el aro la tapa a medias). */}
+        <path d="M118 15 A58 8 0 0 0 234 15" fill="none" stroke="#2a1216" strokeOpacity=".5" strokeWidth="11" filter="url(#lip-soot)" />
+        {/* Frente del remate: la banda de ladrillo y la mitad delantera del aro, que corta la panza en curva. */}
+        <path d="M102 16 A74 14 0 0 0 250 16 V52 H102 Z" fill="#d8735a" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+        <path d="M102 16 L114 16 A62 9 0 0 0 238 16 L250 16 A74 14 0 0 1 102 16 Z" fill="#f2c9a4" />
+        <path d="M114 16 A62 9 0 0 0 238 16" fill="none" stroke={INK} strokeWidth="3" />
+        <path d="M102 16 A74 14 0 0 0 250 16" fill="none" stroke={INK} strokeWidth="5" />
+        <path d="M136 28.5 Q176 33.5 216 28.5" fill="none" stroke="#fff3e2" strokeWidth="2.5" opacity=".8" />
+        <path d="M104 43 H248" stroke="#a8432f" strokeWidth="6" />
         <g className="lip__dust">
-          {[132, 150, 204, 222].map((x, i) => <circle key={x} cx={x} cy={16} r={i % 2 ? 3 : 4} fill="#c9573f" stroke={INK} strokeWidth="1.5" />)}
+          {[132, 150, 204, 222].map((x, i) => <circle key={x} cx={x} cy={24} r={i % 2 ? 3 : 4} fill="#c9573f" stroke={INK} strokeWidth="1.5" />)}
         </g>
       </g>
     </svg>

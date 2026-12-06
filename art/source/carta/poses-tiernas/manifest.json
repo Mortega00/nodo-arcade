@@ -1,0 +1,271 @@
+{
+  "titulo": "Tu carta a Papá Noel — poses tiernas, etapa 2",
+  "canvas": {
+    "ancho": 1024,
+    "alto": 1024,
+    "formato": "RGBA PNG",
+    "pivote_recomendado": [
+      512,
+      976
+    ]
+  },
+  "tipo": "poses clave individuales; sin fotogramas intermedios ni animaciones finales",
+  "notas": [
+    "Los diseños base aprobados se incluyen sin cambios en referencias-aprobadas.",
+    "Las poses sentadas tienen los pies alineados al pivote del lienzo; posicionar el escritorio y silla como capas independientes.",
+    "Carta, sobre y lápiz visibles en ciertas poses están integrados en esos PNG. También se adjuntan carta y sobre independientes para otras transiciones.",
+    "Antes de crear ciclos fluidos, validar expresiones y continuidad fina de rasgos/ropa en estas poses clave generadas."
+  ],
+  "personajes": {
+    "nene": [
+      {
+        "nombre": "nene_idle",
+        "archivo": "nene/nene_idle.png",
+        "escena": "bienvenida / elección",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nene_elegido",
+        "archivo": "nene/nene_elegido.png",
+        "escena": "elección",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nene_escribiendo",
+        "archivo": "nene/nene_escribiendo.png",
+        "escena": "escribir",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nene_pensando",
+        "archivo": "nene/nene_pensando.png",
+        "escena": "escribir",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nene_mostrando_carta",
+        "archivo": "nene/nene_mostrando_carta.png",
+        "escena": "carta terminada",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nene_doblando_carta",
+        "archivo": "nene/nene_doblando_carta.png",
+        "escena": "ensobrar",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nene_sobre",
+        "archivo": "nene/nene_sobre.png",
+        "escena": "ensobrar",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nene_saludando",
+        "archivo": "nene/nene_saludando.png",
+        "escena": "enviar",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nene_mirando_cielo",
+        "archivo": "nene/nene_mirando_cielo.png",
+        "escena": "viaje mágico",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nene_feliz_final",
+        "archivo": "nene/nene_feliz_final.png",
+        "escena": "cierre",
+        "tipo": "pose_clave"
+      }
+    ],
+    "nena": [
+      {
+        "nombre": "nena_idle",
+        "archivo": "nena/nena_idle.png",
+        "escena": "bienvenida / elección",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nena_elegida",
+        "archivo": "nena/nena_elegida.png",
+        "escena": "elección",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nena_escribiendo",
+        "archivo": "nena/nena_escribiendo.png",
+        "escena": "escribir",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nena_pensando",
+        "archivo": "nena/nena_pensando.png",
+        "escena": "escribir",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nena_mostrando_carta",
+        "archivo": "nena/nena_mostrando_carta.png",
+        "escena": "carta terminada",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nena_doblando_carta",
+        "archivo": "nena/nena_doblando_carta.png",
+        "escena": "ensobrar",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nena_sobre",
+        "archivo": "nena/nena_sobre.png",
+        "escena": "ensobrar",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nena_saludando",
+        "archivo": "nena/nena_saludando.png",
+        "escena": "enviar",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nena_mirando_cielo",
+        "archivo": "nena/nena_mirando_cielo.png",
+        "escena": "viaje mágico",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "nena_feliz_final",
+        "archivo": "nena/nena_feliz_final.png",
+        "escena": "cierre",
+        "tipo": "pose_clave"
+      }
+    ],
+    "papa": [
+      {
+        "nombre": "papa_idle",
+        "archivo": "papa/papa_idle.png",
+        "escena": "esperando cartas",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "papa_recibiendo_carta",
+        "archivo": "papa/papa_recibiendo_carta.png",
+        "escena": "llegada",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "papa_agarrando_carta",
+        "archivo": "papa/papa_agarrando_carta.png",
+        "escena": "llegada",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "papa_sosteniendo_carta",
+        "archivo": "papa/papa_sosteniendo_carta.png",
+        "escena": "recibe",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "papa_abriendo_sobre",
+        "archivo": "papa/papa_abriendo_sobre.png",
+        "escena": "recibe",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "papa_leyendo",
+        "archivo": "papa/papa_leyendo.png",
+        "escena": "lectura",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "papa_emocionado",
+        "archivo": "papa/papa_emocionado.png",
+        "escena": "lectura",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "papa_feliz",
+        "archivo": "papa/papa_feliz.png",
+        "escena": "respuesta",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "papa_saludando",
+        "archivo": "papa/papa_saludando.png",
+        "escena": "cierre",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "papa_final",
+        "archivo": "papa/papa_final.png",
+        "escena": "cierre",
+        "tipo": "pose_clave"
+      }
+    ],
+    "duende": [
+      {
+        "nombre": "duende_idle",
+        "archivo": "duende/duende_idle.png",
+        "escena": "apoyo",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "duende_asomandose",
+        "archivo": "duende/duende_asomandose.png",
+        "escena": "apoyo",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "duende_festejando",
+        "archivo": "duende/duende_festejando.png",
+        "escena": "apoyo",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "duende_ayudando",
+        "archivo": "duende/duende_ayudando.png",
+        "escena": "apoyo",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "duende_saludando",
+        "archivo": "duende/duende_saludando.png",
+        "escena": "apoyo",
+        "tipo": "pose_clave"
+      }
+    ],
+    "reno": [
+      {
+        "nombre": "reno_idle",
+        "archivo": "reno/reno_idle.png",
+        "escena": "apoyo",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "reno_feliz",
+        "archivo": "reno/reno_feliz.png",
+        "escena": "apoyo",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "reno_tirando_trineo",
+        "archivo": "reno/reno_tirando_trineo.png",
+        "escena": "viaje",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "reno_mirando_camara",
+        "archivo": "reno/reno_mirando_camara.png",
+        "escena": "apoyo",
+        "tipo": "pose_clave"
+      },
+      {
+        "nombre": "reno_celebrando",
+        "archivo": "reno/reno_celebrando.png",
+        "escena": "cierre",
+        "tipo": "pose_clave"
+      }
+    ]
+  }
+}

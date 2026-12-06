@@ -16,7 +16,7 @@ export type ActorState =
   | 'windup' | 'kick'
 
 /** Objetos que un actor lleva encima (se dibujan pegados a su cuerpo). */
-export type Accessory = 'placard' | 'oil' | 'grinder' | 'speaker' | 'chimney' | 'sack' | 'churros' | 'contract' | 'rope'
+export type Accessory = 'placard' | 'oil' | 'grinder' | 'speaker' | 'chimney' | 'sack' | 'loot' | 'churros' | 'contract' | 'rope' | 'phone'
 
 export type ActorCue = {
   state: ActorState
@@ -47,10 +47,17 @@ export type ActorCue = {
   hold?: Accessory
   /** Punto de entrada si el personaje aparece por primera vez (por defecto, el borde más cercano). */
   from?: [number, number]
+  /** Tiznado: hollín en la cara y la ropa, y un humito que sale de la ropa (final de la parrilla). */
+  soot?: boolean
+  /**
+   * Sombra de contacto en el piso. Por defecto la tiene quien está parado en la terraza (y ≤ 12, sin recorte
+   * ni chimenea). `false` la saca (por ejemplo, adentro de la pileta).
+   */
+  shadow?: boolean
 }
 
 export type PropId =
-  | 'pool-splash' | 'pool-float'
+  | 'pool-splash' | 'pool-float' | 'pool-geyser' | 'pool-water'
   | 'oil' | 'smoke-burst' | 'grill-fire'
   | 'rope' | 'contract' | 'banner'
   | 'fan' | 'fan-turbo' | 'wind'
@@ -111,5 +118,5 @@ export type Choice = {
   ending: Ending
 }
 
-/** intro = pantalla de START · story = introducción breve · coldopen = presentación del elenco (solo la 1.ª vez). */
-export type Phase = 'intro' | 'story' | 'coldopen' | 'choosing' | 'action' | 'ending'
+/** intro = pantalla de START · story = historia breve (cada partida nueva) · choosing · action · ending. */
+export type Phase = 'intro' | 'story' | 'choosing' | 'action' | 'ending'

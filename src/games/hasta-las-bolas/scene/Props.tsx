@@ -36,6 +36,18 @@ export function Props({ list }: { list: PropId[] }) {
   return (
     <>
       {has('pool-splash') && <div className="prop prop--splash" aria-hidden="true">{Array.from({ length: 10 }).map((_, i) => <i key={i} />)}</div>}
+      {/* Columna de agua del chapuzón: tapa el cuerpo en el impacto (Papá Noel queda abajo del agua). */}
+      {has('pool-geyser') && <div className="prop prop--geyser" aria-hidden="true"><i /><i /><i /></div>}
+      {/* Agua por delante de Papá Noel: la línea de flotación y las ondas alrededor del cuerpo. */}
+      {has('pool-water') && (
+        <svg className="prop prop--pool-water" viewBox="0 0 300 120" aria-hidden="true">
+          <path d="M6 50 H294 L289 42 H11 Z" fill="#6fd3f2" opacity=".55" />
+          <g className="pool-water__rings" fill="none" strokeLinecap="round">
+            <ellipse cx="140" cy="46" rx="46" ry="6" stroke="#f2fdff" strokeWidth="4" />
+            <ellipse cx="140" cy="47" rx="66" ry="8" stroke="#d4f6ff" strokeWidth="3" opacity=".7" />
+          </g>
+        </svg>
+      )}
       {has('pool-float') && (
         <div className="prop prop--float" aria-hidden="true">
           <svg viewBox="0 0 100 50"><ellipse cx="50" cy="25" rx="44" ry="18" fill="#ff6fa0" stroke={INK} strokeWidth="5" /><ellipse cx="50" cy="22" rx="20" ry="7" fill="#6fd3f2" stroke={INK} strokeWidth="4" /><path d="M14 20 L24 30 M76 30 L86 20" stroke="#fff" strokeWidth="6" /></svg>

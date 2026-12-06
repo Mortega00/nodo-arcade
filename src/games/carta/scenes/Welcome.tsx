@@ -1,13 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { NodoMark } from '../../../arcade/brand/NodoMark'
-import { PACE_KIDS, readingMs } from '../../../arcade/dialogue'
-import { useReducedMotion, useTimeline } from '../../../arcade/motion'
 import { play } from '../audio'
 import { Sprite } from '../../../arcade/anim/Sprite'
-import { duende, reno } from '../cast'
+import { duende, reno, santa } from '../cast'
+import { Interior } from '../parts/Interior'
 import { Barrio, Garland, Moon, Sparkles, Stars } from '../parts/NightSky'
 import buzon from '../assets/art/buzon.webp'
 import trineoSolo from '../assets/art/trineo-solo.webp'
+import pueblo from '../assets/art/pueblo.webp'
 
 export function NightBackdrop({ sleigh = false }: { sleigh?: boolean }) {
   return (
@@ -16,14 +16,21 @@ export function NightBackdrop({ sleigh = false }: { sleigh?: boolean }) {
       <Sparkles count={7} />
       <Moon />
       {sleigh && (
-        // El trineo cruza el cielo cada tanto. El trineo con Papá Noel es un recorte del arte aprobado;
-        // los tres renos son los del pack, galopando con sus cuadros de "tirando del trineo" a contratiempo.
+        // El trineo cruza el cielo en un ciclo de tres pasadas, siempre de izquierda a derecha y saliendo
+        // entero de cuadro antes de la siguiente (con una pausa de cielo vacío entre pasadas):
+        //   A · vuelo tranquilo   B · vuelo ondulado (todo el equipo se inclina junto: trineo y renos
+        //   nunca se separan)   C · cae un regalo del trineo y se deshace en chispas antes de tocar el barrio.
+        // El trineo con Papá Noel es un recorte del arte aprobado; los renos, los del pack (cuadros "tirando").
+        // Con movimiento reducido queda quieto en el cielo, sin recorrido.
         <div className="sleigh-pass">
-          <div className="sleigh-team">
-            <img className="sleigh-team__sleigh" src={trineoSolo} alt="" width={560} height={628} />
-            <span className="sleigh-team__reno sleigh-team__reno--1"><Sprite character={reno} state="pull" /></span>
-            <span className="sleigh-team__reno sleigh-team__reno--2"><Sprite character={reno} state="pull-b" /></span>
-            <span className="sleigh-team__reno sleigh-team__reno--3"><Sprite character={reno} state="pull" /></span>
+          <div className="sleigh-wave">
+            <div className="sleigh-team">
+              <img className="sleigh-team__sleigh" src={trineoSolo} alt="" width={560} height={628} />
+              <span className="sleigh-team__reno sleigh-team__reno--1"><Sprite character={reno} state="pull" /></span>
+              <span className="sleigh-team__reno sleigh-team__reno--2"><Sprite character={reno} state="pull-b" /></span>
+              <span className="sleigh-team__reno sleigh-team__reno--3"><Sprite character={reno} state="pull" /></span>
+            </div>
+            <span className="sleigh-gift"><i /></span>
           </div>
         </div>
       )}
@@ -33,23 +40,40 @@ export function NightBackdrop({ sleigh = false }: { sleigh?: boolean }) {
 }
 
 /*
- * Pantalla de inicio: título y botón "Empezar". Al tocarlo, una introducción breve y mágica (dos frases que
- * aparecen a ritmo de lectura en voz alta) y la pregunta "¿Mandamos la tuya?". Se puede saltear en todo
- * momento. Aparece solo al empezar una partida (bienvenida); "Escribir otra carta" no la repite.
- * Con movimiento reducido las frases aparecen juntas, sin animación.
+ * Pantalla de inicio: título y botón "Empezar". Al tocarlo, un cuento corto en dos viñetas (la casita
+ * encendida en el Polo Norte; Papá Noel esperando cartas). Cada viñeta queda quieta hasta que el chico
+ * toca "Siguiente": nada avanza solo, para que se pueda leer en voz alta. "Saltar cuento" va directo a
+ * elegir personaje. Aparece solo al empezar una partida; "Escribir otra carta" no la repite.
  */
 const STORY = [
-  'Muy lejos, en el Polo Norte, hay una casita llena de luces donde esperan cartas de todas partes.',
-  '¿Mandamos la tuya?',
-]
+  { id: 'casita', text: 'Muy lejos de acá, donde la nieve brilla de noche, hay una casita con una luz siempre encendida.' },
+  { id: 'espera', text: 'Adentro, Papá Noel espera cartas. Cada una le cuenta un deseo, una alegría o algo que alguien quiere compartir.' },
+] as const
+
+/** Viñeta 1: la casa de Papá Noel (arte aprobado del pueblo, encuadrada en la puerta y las ventanas). */
+function VignetteHouse() {
+  return (
+    <div className="vignette vignette--casita">
+      <img src={pueblo} alt="" width={1672} height={941} />
+      <i className="vignette__glow" />
+    </div>
+  )
+}
+
+/** Viñeta 2: Papá Noel en su sala, esperando (pose "espera" del pack tierno). */
+function VignetteWaiting() {
+  return (
+    <div className="vignette vignette--espera">
+      <div className="vignette__room"><Interior /></div>
+      <div className="vignette__santa"><Sprite character={santa} state="wait" /></div>
+    </div>
+  )
+}
 
 export function Welcome({ onStart }: { onStart: () => void }) {
-  const reduced = useReducedMotion()
   const [story, setStory] = useState(false)
-  const [shown, setShown] = useState(reduced ? STORY.length : 1)
-  // Cada frase espera a que la anterior se lea (ritmo infantil, en voz alta).
-  const delays = useMemo(() => STORY.slice(0, -1).map(line => readingMs([line], PACE_KIDS)), [])
-  useTimeline(delays, () => {}, () => setShown(STORY.length), story && !reduced)
+  const [page, setPage] = useState(0)
+  const last = page === STORY.length - 1
 
   return (
     <section className={`scene welcome${story ? ' is-story' : ''}`} aria-labelledby="welcome-title">
@@ -67,15 +91,24 @@ export function Welcome({ onStart }: { onStart: () => void }) {
             <button className="btn btn--gold btn--big" onClick={() => { play('tap'); setStory(true) }}>Empezar</button>
           </>
         ) : (
-          <div className="welcome-story" aria-live="polite">
-            {STORY.slice(0, shown).map((line, i) => (
-              <p key={i} className={`welcome-story__line${i === STORY.length - 1 ? ' is-question' : ''}`}>{line}</p>
-            ))}
-            {shown >= STORY.length ? (
-              <button className="btn btn--gold btn--big welcome-story__go" onClick={onStart} autoFocus>¡Sí, vamos!</button>
-            ) : (
-              <button className="btn btn--ghost welcome-story__skip" onClick={onStart}>Saltear</button>
-            )}
+          <div className="welcome-story">
+            <figure key={STORY[page].id} className="welcome-story__page">
+              {page === 0 ? <VignetteHouse /> : <VignetteWaiting />}
+              <figcaption className="welcome-story__line" aria-live="polite">{STORY[page].text}</figcaption>
+            </figure>
+            <div className="welcome-story__dots" aria-hidden="true">
+              {STORY.map((item, i) => <i key={item.id} className={i === page ? 'is-now' : ''} />)}
+            </div>
+            <div className="welcome-story__controls">
+              {last ? (
+                <button className="btn btn--gold btn--big" onClick={onStart} autoFocus>¡Escribir mi carta!</button>
+              ) : (
+                <>
+                  <button className="btn btn--ghost welcome-story__skip" onClick={onStart}>Saltar cuento</button>
+                  <button className="btn btn--gold" onClick={() => { play('tap'); setPage(p => p + 1) }} autoFocus>Siguiente ›</button>
+                </>
+              )}
+            </div>
           </div>
         )}
       </div>

@@ -1,3 +1,27 @@
+# Evidencia de QA: 5 de diciembre de 2026 (v0.7.0, auditoría de Work)
+
+Capturas en `qa/auditoria-work/` (antes y después a 1600 × 883, láminas por beat a 1440, recepción del sobre cuadro por cuadro, trineo A/B/C y cuento).
+
+- Comando: `npm run check` (lint, build, `test:smoke` en 6 viewports y `test:carta` en 4).
+- Juego 1 (`tests/smoke.mjs`):
+  - START → historia. A 390 verifica que el primer momento **no avanza solo** después de 4,5 s, que "Siguiente" se marca cuando el texto espera y que al tocarlo cambia.
+  - "Saltar historia" lleva a las decisiones. Cada una de las 6 decisiones se recorre con "Siguiente" hasta su final (con los títulos nuevos).
+  - Cuenta un Papá Noel principal y su copia delantera en la chimenea. Teclado con movimiento reducido (Enter sobre "Siguiente"), tacto con "Saltar escena", persistencia y clips de poses.
+- Carta (`tests/carta.mjs`):
+  - Cuento en dos viñetas que no avanza solo (5 s de espera), "Siguiente", "¡Escribir mi carta!" y "Saltar cuento".
+  - En la casa: el sobre aparece en `notice` mientras Papá Noel sigue en "espera"; hay un solo sobre en cada paso; la hoja sale del sobre abierto antes de la pose de lectura.
+- Revisión visual:
+  - 6 secuencias completas en láminas a 1440 (`secuencia-*.jpg`).
+  - Historia a 390 y 1440.
+  - Finales pelopincho y amoladora a 390 y 1440: apoyo, sombra de contacto y oclusión.
+  - Chimenea en primer plano (`despues-chimenea-zoom.jpg`) y los momentos de susto sin piernas flotando (`chimenea-susto-sin-piernas-1440.jpg`).
+  - Carta: recepción cada 250 ms a 390 y cada 300 ms a 1440, la hoja saliendo del sobre, trineo en las pasadas A, B y C, cuento a 390 y 1440.
+
+Pendiente:
+- No se probó en celulares físicos (solo emulación de viewport y tacto en Chromium).
+- No hubo pasada con lector de pantalla.
+- La animación del trineo y el forcejeo en la chimenea se revisaron en cuadros congelados y en el navegador de escritorio; no se midió el rendimiento en un celular de gama baja.
+
 # Evidencia de QA: 5 de diciembre de 2026 (v0.6.0, gameplay, continuidad y ritmo)
 
 - Comando: `npm run check` (lint, build, `test:smoke` en 6 viewports y `test:carta` en 4). Pasó completo.

@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import { preloadArt } from './characters/registry'
-import { choices, story } from './game/script'
+import { choices } from './game/script'
 import { setMuted } from './game/sfx'
 import { useDirector } from './game/useDirector'
 import { Stage } from './scene/Stage'
-import { ChoiceDeck, EndingCard, IntroPanel, ScriptBar, StoryPanel } from './ui/Panels'
+import { ChoiceDeck, EndingCard, IntroPanel, ScriptBar } from './ui/Panels'
 
 function Thermometer() {
   return (
@@ -25,7 +25,7 @@ export default function App() {
   }, [])
 
   return (
-    <main className={`game phase-${phase}`}>
+    <main className={`game phase-${phase}${game.waits && game.settled ? ' is-reading' : ''}`}>
       <Stage beat={beat} phase={phase} />
 
       <header className="hud">
@@ -54,14 +54,17 @@ export default function App() {
         <div key={`${phase}-${choice?.id ?? ''}`} className="sheet__inner">
           {phase === 'intro' && <IntroPanel onStart={game.start} />}
           {phase === 'story' && (
-            <StoryPanel lines={story.map(item => item.caption ?? '')} index={game.beatIndex} total={game.beatTotal} onNext={game.next} onSkip={game.skip} />
-          )}
-          {phase === 'coldopen' && (
-            <ScriptBar beat={beat} index={game.beatIndex} count={game.beatCount} total={game.beatTotal} label="Mientras tanto, en una terraza de Lanús" onNext={game.next} onSkip={game.skip} />
+            <ScriptBar
+              beat={beat} index={game.beatIndex} count={game.beatCount} label="24 de diciembre · una terraza de Lanús"
+              skipLabel="Saltar historia" ready={game.waits && game.settled} actionMs={game.actionMs} onNext={game.next} onSkip={game.skip}
+            />
           )}
           {phase === 'choosing' && <ChoiceDeck found={progress.endings} onChoose={game.choose} />}
           {phase === 'action' && choice && (
-            <ScriptBar beat={beat} index={game.beatIndex} count={game.beatCount} total={game.beatTotal} label={choice.title} onNext={game.next} onSkip={game.skip} />
+            <ScriptBar
+              beat={beat} index={game.beatIndex} count={game.beatCount} label={choice.title}
+              skipLabel="Saltar escena" ready={game.waits && game.settled} actionMs={game.actionMs} onNext={game.next} onSkip={game.skip}
+            />
           )}
           {phase === 'ending' && choice && <EndingCard choice={choice} found={progress.endings} onAgain={game.again} />}
         </div>

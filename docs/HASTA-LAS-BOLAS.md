@@ -4,14 +4,16 @@ Escrito para quien mantiene o amplía este juego. Ruta: `/hasta-las-bolas/` · c
 
 Minijuego navideño, absurdo y muy argentino, para adolescentes y adultos. 24 de diciembre, 38°, los renos de paro (menos Ramón, que vino igual) y Papá Noel atascado en la chimenea **de la parrilla**. 6 decisiones, 6 secuencias animadas, 6 finales.
 
-Flujo de una partida: **START** (título + "Comenzar") → **intro breve** (4 placas de narrador, se puede saltear) → **presentación del elenco** (solo la primera vez) → **decisiones** → secuencia → **final** → "Probá otra locura" vuelve a las decisiones, nunca a la intro.
+Flujo de una partida: **portada** (título + "START") → **historia corta** (4 momentos: el calor y el paro, el salto, ¡CLONC! en la parrilla, "¿Y ahora cómo carajo sacamos al gordo?"; con "Siguiente" y "Saltar historia") → **decisiones** → secuencia (preparación → ejecución → consecuencia → remate) → **final** → "Probá otra locura" vuelve a las decisiones, nunca a la historia.
+
+En escritorio hay tres estados de pantalla: **A · elegir** (el mazo al costado), **B · historia/escena** (el mazo se retira y queda una tarjeta de diálogo angosta abajo a la derecha; el escenario se agranda) y **C · resultado** (la tarjeta del final, que se queda hasta que el jugador sigue). En celular la tarjeta de diálogo ocupa como máximo el 30 % de la altura, así los personajes no se achican.
 
 Atajos de QA (sobre `/hasta-las-bolas/`):
 
 | URL | Qué hace |
 | --- | --- |
 | `?fase=elegir` | Salta directo al mazo de decisiones |
-| `?beat=perreo:2` | Congela la escena en un beat (`historia:N` para la intro breve, `intro:N` para la presentación) |
+| `?beat=perreo:2` | Congela la escena en un beat (`historia:N` para la historia corta) |
 | `?final=amoladora` | Abre un final directamente |
 | `?debug=ojos` | Muestra en rojo los párpados del parpadeo para calibrarlos |
 
@@ -28,9 +30,9 @@ src/games/hasta-las-bolas/
   main.tsx / App.tsx   Entrada del juego (hasta-las-bolas/index.html)
   game/
     types.ts         Contratos: estados de actuación, cues, beats, decisiones, finales
-    script.ts        EL GUION: cold open + 6 decisiones (beats) + 6 finales. Acá se escribe contenido.
-    useDirector.ts   Máquina de fases (intro → story → coldopen → choosing → action → ending) y ritmo de cada beat
-    progress.ts      Finales descubiertos, sonido y cold open visto (localStorage)
+    script.ts        EL GUION: historia corta + 6 decisiones (beats) + 6 finales. Acá se escribe contenido.
+    useDirector.ts   Máquina de fases (intro → story → choosing → action → ending) y estados acción/lectura
+    progress.ts      Finales descubiertos y sonido (localStorage)
     sfx.ts           Efectos sintetizados con Web Audio + vibración
   characters/
     registry.ts      Elenco: poses (descubiertas por carpeta + manifest) y clips por estado
@@ -66,7 +68,8 @@ Un **beat** dice quién está, dónde, en qué estado, qué dice y qué pasa alr
 - `chimney: true` mete al personaje **dentro** de la chimenea (ver abajo). Reemplaza al viejo `clip: 36`.
 - `hold` le pone un accesorio (cartel de PARO, bidón, amoladora, chimenea de faja, churros…).
 - `caption` (narrador) y `say` (diálogo) se muestran juntos en la barra; `pause` agrega el silencio del remate.
-- `duration` es la duración de la **acción**: el director la estira si hace falta leer (ver "Ritmo").
+- `duration` es la duración de la **acción**. Si el beat tiene texto, después de la acción se queda quieto esperando "Siguiente" (ver "Ritmo").
+- `soot: true` tizna al personaje (después de la parrilla); `shadow` fuerza o apaga la sombra de contacto (por defecto la tiene quien pisa el piso).
 
 Sumar una decisión nueva significa agregar un objeto a `choiceList` en `script.ts`. La UI, la colección y el smoke test la toman solas, salvo por la lista de títulos del test.
 
@@ -74,44 +77,58 @@ Para integrar personajes nuevos, poses y animaciones, ver **[ASSETS.md](ASSETS.m
 
 ## Chimenea: Papá Noel adentro, no detrás
 
-Antes, la parrilla entera se dibujaba encima de Papá Noel y el cuerpo se cortaba con una línea recta: parecía una figura pegada detrás de un rectángulo. Ahora hay tres capas:
+La auditoría de Work marcó que Papá Noel parecía pegado **delante** de una chimenea plana. Ahora la boca es un agujero redondo con profundidad, y Papá Noel se arma con cuatro capas:
 
-1. **Parrilla** (z 6): caño, remate y boca oscura.
-2. **Papá Noel** (z 7), en una capa del tamaño del mundo (`.actor-layer.is-chimney`) con una **máscara fija al mundo**: oculta solo lo que queda por debajo de la boca (y ≈ 62) y **entre las paredes del caño** (x 43–61). Las piernas que cuelgan por fuera del borde siguen visibles.
-3. **Labio delantero** (z 8, `ParrillaFront` en `Rooftop.tsx`): la mitad de adelante del remate, con sombra de contacto sobre la panza y polvillo de ladrillo cuando patalea.
+1. **Parrilla** (z 6): caño, la mitad de atrás del remate y la **boca** (elipse oscura con sombra interior). El agujero mide 124 × 18 unidades del dibujo (x 44,25–59,75 % del mundo, y ≈ 62,4): es más ancho que el aro que trae dibujado la pose, así ese aro nunca asoma por los costados.
+2. **Papá Noel** (z 7), en una capa del tamaño del mundo (`.actor-layer.is-chimney`) con una **máscara fija al mundo** de 19 puntos: sigue el arco delantero de la boca y, más abajo, las paredes del caño. La panza se hunde en el agujero y nada del cuerpo se ve "a través" del ladrillo.
+3. **Aro delantero** (z 8, `ParrillaFront` en `Rooftop.tsx`): la mitad de adelante del remate (banda de ladrillo + labio claro + borde), con **sombra de contacto** difusa sobre la panza y polvillo cuando patalea.
+4. **Copia delantera** (z 9, `.actor-layer.is-chimney-front`, `data-copy="front"`): el mismo actor, recortado para mostrar solo lo que queda **fuera** de la columna del agujero y por debajo del 36 % del mundo. Brazos y piernas que se apoyan en el borde quedan por delante del aro, como si de verdad colgaran afuera.
 
-La pose "atascado" trae su propio aro de chimenea, del mismo ancho que la boca (12,5 % del mundo). Se alinea con la boca real (`dx`/`dy` en `registry.ts`) y el espejado del forcejeo gira sobre el centro del aro (`pivot`), así la panza nunca se sale del caño. Como la máscara está fija al mundo y no al personaje, Papá Noel puede patalear, sacudirse o salir volando sin que el corte lo acompañe. Al salir, la máscara se suelta con un retraso del 40 % del viaje, así las piernas no aparecen de golpe.
+**Una sola pose dentro de la chimenea.** Mientras `chimney` está activo, `Actor.tsx` usa siempre la pose "atascado" (hundida, piernas afuera), aunque el guion pida susto o sorpresa. La emoción la actúa la capa procedural (temblor, signos ¡!). Antes se usaban poses de cuerpo entero y las piernas quedaban flotando arriba del borde.
+
+**Forcejeo sin perder el ancla.** `motion--struggle` (1,03 s) hace un ciclo de esfuerzo (agacharse, empujar hacia arriba, ceder) que se mueve como mucho un 4,5 % y nunca se espeja. Antes el espejado hacía saltar la panza de un lado al otro de la boca. Al salir, la máscara se suelta con un retraso del 40 % del viaje.
+
+## Consecuencias visuales
+
+- **Tizne:** después de la parrilla, Papá Noel queda tiznado (`soot`): un filtro más oscuro y sepia sobre la pose, manchas y una bocanada de humo.
+- **El botín:** El Amargo se escapa por el parapeto con una bolsa de la que asoman los chorizos (`hold: 'loot'`), bien visible en el final 02.
+- **Ramón como aliado:** se preocupa ("¿Jefe? ¿Respira?"), ayuda ("Quieto, jefe. Primero te saco eso y después festejamos") y termina agotado. No festeja los desastres.
+- **Sombras de contacto:** cada personaje que pisa el piso proyecta una sombra elíptica, así nadie flota. La pileta, la chimenea y los vuelos la apagan.
 
 ## Ritmo de diálogos
 
-`src/arcade/dialogue.ts` (compartido con la carta) calcula cuánto tarda en leerse un texto: `900 ms + 55 ms × carácter`, con un mínimo de 1,9 s y un máximo de 7 s. El director (`timingOf` en `useDirector.ts`) hace durar cada beat **lo más largo** entre:
-- la acción escrita (`duration`);
-- la lectura de narración y diálogo juntos;
-- el viaje más largo de los personajes (la "animación importante");
+La auditoría pidió que **ninguna frase se vaya antes de que el jugador decida**. El director (`useDirector.ts`) separa dos estados por beat. No duplica temporizadores: hay uno para la acción y, solo en beats sin texto, uno para avanzar.
 
-y le suma la `pause` cómica.
+- **Acción:** dura lo que la animación escrita (`duration`) o el viaje más largo de los personajes. Mientras dura, nada la corta: "Siguiente" espera a que termine (`lock`).
+- **Lectura:** si el beat tiene narración o diálogo, al terminar la acción la escena queda **quieta en una pose legible** hasta que el jugador toca **Siguiente**, que se marca con más fuerza (rojo, con un latido suave). Así acción y diálogo retoman juntos.
+- Los beats **sin texto** (un ¡PUM!, un ¡PLOP!) avanzan solos después de su `pause` cómica. Son las pausas del chiste.
+- **Saltar historia** / **Saltar escena** van directo a las decisiones o al final.
+- Con movimiento reducido la acción se acorta (máximo 0,9 s) y la lectura sigue esperando al jugador.
 
-- **Siguiente** adelanta el beat, pero si una animación importante sigue en curso espera a que termine. Nunca corta un vuelo a la mitad.
-- **Saltear escena** (o **Saltear intro**) va directo al final de esa escena.
-- Con movimiento reducido, la lectura nunca se acorta: solo se acorta la acción.
-
-Se ajustó jugando en 390 px, leyendo cada frase completa. Ejemplos: "¡Firmo lo que sea!" dura 1,9 s; "¿¡Quién le pone chimenea a una parrilla, por favor!?" dura 3,8 s; la presentación de los pibes (narración más diálogo) dura 5,4 s más 0,3 s de pausa.
+`src/arcade/dialogue.ts` (tiempos de lectura) lo sigue usando la carta.
 
 ## Voces
 
+Base editorial: la tabla de reescritura de la auditoría de Work. Humor por situación y personalidad; ningún insulto puesto porque sí.
+
 | Personaje | Cómo habla | Ejemplo |
 | --- | --- | --- |
-| Papá Noel | Exagerado, quejoso, de barrio viejo | "¿¡Un cartel!? ¡Yo necesito una grúa!" |
-| Ramón, el reno | Aliado: cansado, preocupado, medio frustrado, pero ayuda | "Jefe, los muchachos te mandan esto." · "Bueno. Al menos se refrescó." |
-| El Amargo | El que hace las maldades: canchero, frases cortas, cero culpa | "Mezcla. Rinde más." · "Ponelo en turbo, campeón." |
-| Juli | Mandona y futbolera | "¡Le pegamos de cachetada, como en el potrero!" |
-| Tomi | Entusiasta, inventor, ingenuo | "Lo pongo en el 3 y sale solito." |
+| Papá Noel | Desesperado y agotado | "¡Ramón! ¡Hacé algo, que me estoy cocinando!" · "Traigan hielo. Y no es para el golpe." |
+| Ramón, el reno | Aliado: cansado, preocupado, intenta ayudar | "¿Jefe? ¿Respira?" · "En el 3, sí. Más no, Tomi." |
+| El Amargo | Malicioso, sobrador, quilombero | "Mezcla. Rinde más." · "Uh. Se me fue la mano." |
+| Juli | Pícara, con iniciativa | "¿Y ahora cómo carajo sacamos al gordo?" · "Corréte, Ramón. Esto es tiro libre." |
+| Tomi | Entusiasta, no mide consecuencias | "Le pego con la de afuera, como en el potrero." · "En el 3 lo levanta solito." |
 
-Ramón ya no es el que está de paro: es el único reno que vino y trae el cartel que le mandaron los demás. La decisión de la paritaria ahora es "Que Ramón negocie con los renos".
+Las seis mecánicas y los seis resultados no cambiaron. Cambiaron los títulos: "La metieron en la pelopincho", "Salió por abajo", "Paritaria en la terraza", "Próxima parada: la Bristol", "No era un rescate, era un baile" y "Te saco con chimenea y todo". La decisión de la paritaria ahora es "Arreglar con Ramón".
 
 ## Qué sigue necesitando arte
 
-- **Papá Noel atascado mirando a cámara o hablando:** cuando dice algo desde la chimenea usa poses de cuerpo entero (sorprendido, asustado, festejo) recortadas por la máscara. Una pose "atascado hablando" y otra "atascado festejando", con el mismo aro, harían todo el tramo de la chimenea con dibujo propio.
-- **Papá Noel adentro de la pileta:** usa la pose de pie, hundida hasta la cintura. Una pose "flotando relajado" haría mejor el final 01.
-- **Ramón hablando por teléfono** (paritaria) y **Ramón con lumbago** (agarrándose la cintura): hoy son "quieto" y "agotado".
-- **El Amargo bailando de verdad:** hoy alterna "bailar" y "festejar".
+Pedidos a Work, en orden de impacto (todo lo de hoy funciona con lo que hay; esto lo haría mejor):
+
+- **Papá Noel atascado con variantes de cara y brazos** (mismo aro y misma escala que "atascado"): asustado, hablando, festejando y empujando con los brazos sobre el borde. Hoy toda la emoción dentro de la chimenea la hace la capa procedural sobre un solo dibujo.
+- **Papá Noel emergiendo del agua** (cabeza y hombros, con agua escurriendo) y **flotando relajado**: hoy es la pose "sorprendido/relajado" recortada a la altura del agua.
+- **Papá Noel con la sección de chimenea en la cintura** (de pie, con la chimenea dibujada como parte del cuerpo): hoy la chimenea es un accesorio superpuesto.
+- **Papá Noel tiznado**: hoy es un filtro sobre la pose normal.
+- **Ramón hablando por teléfono** (paritaria) y **Ramón preocupado** (con las patas delanteras levantadas): hoy usa "quieto", "asustado" y "agotado".
+- **El Amargo con la bolsa al hombro, escapándose** y **El Amargo bailando** (hoy alterna "bailar" y "festejar").
+- **Temperatura interactiva** (termómetro, transpirar, abanicarse, tiritar): no se implementó. Quedó como experimento futuro, después de las prioridades de la auditoría.

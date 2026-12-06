@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { NodoMark } from '../../../arcade/brand/NodoMark'
 import { anchorOf } from '../../../arcade/anim/clips'
 import { Sprite } from '../../../arcade/anim/Sprite'
@@ -22,29 +22,30 @@ import buzon from '../assets/art/buzon.webp'
  * El sobre pasa de mano en mano por las anclas de cada pose (Sprite `held`), con los dedos dibujados por
  * delante; nunca se duplica ni salta. El texto de cada globo dura lo que tarda en leerse en voz alta.
  */
-const steps = ['enter', 'look', 'catch', 'grab', 'hold', 'open', 'read', 'smile', 'cheer', 'wave', 'final'] as const
+const steps = ['enter', 'notice', 'look', 'catch', 'grab', 'hold', 'open', 'extract', 'read', 'smile', 'cheer', 'wave', 'final'] as const
 type Step = (typeof steps)[number]
 /** Duración de la acción de cada paso (sin contar la lectura de los globos). */
 const action: Record<Exclude<Step, 'final'>, number> = {
-  enter: 800, look: 1300, catch: 550, grab: 900, hold: 900, open: 1100, read: 2800, smile: 1700, cheer: 1400, wave: 1300,
+  enter: 800, notice: 1000, look: 1600, catch: 650, grab: 900, hold: 900, open: 1100, extract: 1200, read: 2800, smile: 1700, cheer: 1400, wave: 1300,
 }
 const santaBy: Record<Step, SantaState> = {
-  enter: 'wait', look: 'reach', catch: 'reach', grab: 'catch', hold: 'hold', open: 'open', read: 'read', smile: 'moved', cheer: 'happy', wave: 'wave', final: 'love',
+  enter: 'wait', notice: 'wait', look: 'reach', catch: 'reach', grab: 'catch', hold: 'hold', open: 'open', extract: 'open', read: 'read', smile: 'moved', cheer: 'happy', wave: 'wave', final: 'love',
 }
 const elfABy: Record<Step, ElfState> = {
-  enter: 'wait', look: 'surprised', catch: 'point', grab: 'point', hold: 'point', open: 'wait', read: 'wait', smile: 'wait', cheer: 'cheer', wave: 'wave', final: 'cheer',
+  enter: 'wait', notice: 'surprised', look: 'point', catch: 'point', grab: 'point', hold: 'point', open: 'wait', extract: 'wait', read: 'wait', smile: 'wait', cheer: 'cheer', wave: 'wave', final: 'cheer',
 }
 const elfBBy: Record<Step, ElfState> = {
-  enter: 'walk', look: 'walk', catch: 'surprised', grab: 'surprised', hold: 'wait', open: 'wait', read: 'wait', smile: 'wait', cheer: 'cheer', wave: 'cheer', final: 'wave',
+  enter: 'walk', notice: 'walk', look: 'walk', catch: 'surprised', grab: 'surprised', hold: 'wait', open: 'wait', extract: 'wait', read: 'wait', smile: 'wait', cheer: 'cheer', wave: 'cheer', final: 'wave',
 }
 const renoBy: Record<Step, RenoState> = {
-  enter: 'idle', look: 'brake', catch: 'brake', grab: 'idle', hold: 'idle', open: 'idle', read: 'idle', smile: 'idle', cheer: 'cheer', wave: 'cheer', final: 'idle',
+  enter: 'idle', notice: 'brake', look: 'brake', catch: 'brake', grab: 'idle', hold: 'idle', open: 'idle', extract: 'idle', read: 'idle', smile: 'idle', cheer: 'cheer', wave: 'cheer', final: 'idle',
 }
-const sounds: Partial<Record<Step, Sound>> = { look: 'magic', catch: 'seal', open: 'fold', smile: 'sparkle', cheer: 'bells' }
+const sounds: Partial<Record<Step, Sound>> = { notice: 'magic', catch: 'seal', open: 'fold', extract: 'fold', smile: 'sparkle', cheer: 'bells' }
 
 /** Lo que dice Papá Noel en cada paso (null: no habla). */
 function sayFor(step: Step, words: string): string | null {
   switch (step) {
+    case 'notice': return '¿Y eso? ¿Viene para acá?'
     case 'hold': return '¡Una carta para mí!'
     case 'read': return `«Querido Papá Noel: ${words}»`
     case 'smile': return '¡Mirá vos qué hermoso deseo!'
@@ -79,17 +80,40 @@ export function House({ kid, letter, onAgain, onHome }: Props) {
   )
   useTimeline(timeline, i => { setStep(steps[i]); const s = sounds[steps[i]]; if (s) play(s) }, () => setStep('final'), !reduced && !skipped)
 
+  // Por dónde entra: la puerta de la casa (la misma de la toma exterior) queda fuera de cuadro a la derecha;
+  // la luz cálida que entra por ella se ve en la sala y el sobre aparece en ese borde, a media altura.
+  // El punto de partida se mide (no se adivina): diferencia entre ese borde y la mano levantada.
+  const santaBox = useRef<HTMLDivElement>(null)
+  const [from, setFrom] = useState({ x: 300, y: -260 })
+  useLayoutEffect(() => {
+    const measure = () => {
+      const box = santaBox.current?.getBoundingClientRect()
+      if (!box) return
+      const hand = { x: box.left + (catchAt.x / 100) * box.width, y: box.top + (catchAt.y / 100) * box.height }
+      setFrom({ x: Math.round(window.innerWidth - 44 - hand.x), y: Math.round(window.innerHeight * 0.55 - hand.y) })
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+
   const at = steps.indexOf(step)
   const reached = (s: Step) => at >= steps.indexOf(s)
   const between = (from: Step, to: Step) => reached(from) && !reached(to)
   const say = sayFor(step, words)
 
-  // El sobre: aparece al verlo venir, se queda en las manos hasta que se abre, y se guarda al leer.
+  // El sobre, uno solo y siempre a la vista:
+  //   notice  → entra por la puerta (borde derecho, con su luz); Papá Noel lo ve, todavía quieto.
+  //   look    → baja en arco y frena en el último tramo, justo donde está su mano levantada.
+  //   catch   → contacto: el sobre se aplasta en la mano (todavía en la pose "recibiendo").
+  //   grab…open → pasa de mano en mano por las anclas de cada pose.
+  //   extract → abierto, la hoja sale de adentro; recién después la pose de lectura (la hoja en la mano).
   const envelope = {
     anchor: 'sobre',
-    className: `house-env${step === 'look' ? ' is-arriving' : ''}${step === 'catch' ? ' is-caught' : ''}`,
-    hidden: !reached('look') || reached('read'),
-    children: step === 'open' ? <OpenEnvelope /> : <ClosedEnvelope />,
+    from: 'recibiendo-carta',
+    className: `house-env${step === 'notice' ? ' is-coming' : ''}${step === 'look' ? ' is-arriving' : ''}${step === 'catch' ? ' is-caught' : ''}`,
+    hidden: !reached('notice') || reached('read'),
+    children: step === 'open' || step === 'extract' ? <OpenEnvelope sheet={step === 'extract'} /> : <ClosedEnvelope />,
   }
 
   return (
@@ -102,7 +126,8 @@ export function House({ kid, letter, onAgain, onHome }: Props) {
         <div className="room__elf room__elf--a"><Sprite character={duende} state={elfABy[step]} /></div>
         <div className={`room__elf room__elf--b${reduced ? '' : ' is-walking-in'}`}><Sprite character={duende} state={elfBBy[step]} flip /></div>
 
-        <div className="room__santa" style={{ '--aspect': santa.aspect, ...burstAt } as CSSProperties}>
+        <i className={`room__spill${between('notice', 'grab') ? ' is-on' : ''}`} aria-hidden="true" />
+        <div ref={santaBox} className="room__santa" style={{ '--aspect': santa.aspect, '--from-x': `${from.x}px`, '--from-y': `${from.y}px`, ...burstAt } as CSSProperties}>
           <Sprite character={santa} state={santaBy[step]} held={envelope} />
           {step === 'catch' && <Burst count={12} spread={90} className="held__burst" />}
           {between('smile', 'wave') && <div className="hearts" aria-hidden="true"><i /><i /><i /><i /><i /></div>}

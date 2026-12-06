@@ -105,17 +105,53 @@
  * la cabeza de Papá Noel, que lo mira venir, y termina en su mano levantada. Desde ahí lo lleva el motor
  * (Sprite `held`), de ancla en ancla. La animación es solo `transform`: el lugar final es el ancla.
  */
-.house-env.is-arriving { animation: house-env-fly 1.3s cubic-bezier(.33, 0, .3, 1) both; }
+.house-env.is-coming { animation: house-env-coming 1s ease-out both; }
+/* Lo ve venir: el sobre entra por la puerta (borde derecho) y se queda flotando ahí un instante.
+   --from-x / --from-y: distancia medida desde la mano levantada hasta ese borde (House.tsx). */
+@keyframes house-env-coming {
+  0% { opacity: 0; transform: translate(calc(var(--from-x) + 60px), var(--from-y)) scale(.4) rotate(-20deg); }
+  45%, 100% { opacity: 1; transform: translate(var(--from-x), var(--from-y)) scale(.55) rotate(-20deg); }
+}
+.house-env.is-arriving { animation: house-env-fly 1.5s linear both; }
+/* Arco hacia la mano: más rápido al principio y FRENANDO en el último 20 %, sin pasarse de la mano. */
 @keyframes house-env-fly {
-  0% { opacity: 0; transform: translate(min(62vw, 520px), -40vh) scale(.45) rotate(-28deg); }
-  10% { opacity: 1; }
-  55% { transform: translate(10vh, -21vh) scale(.8) rotate(8deg); }
-  85% { transform: translate(1vh, -2vh) scale(1.02) rotate(-4deg); }
+  0% { transform: translate(var(--from-x), var(--from-y)) scale(.55) rotate(-20deg); animation-timing-function: cubic-bezier(.4, 0, .7, .6); }
+  50% { transform: translate(calc(var(--from-x) * .42), calc(var(--from-y) * 1.25 - 40px)) scale(.8) rotate(6deg); animation-timing-function: cubic-bezier(.3, .4, .6, 1); }
+  80% { transform: translate(calc(var(--from-x) * .06), calc(var(--from-y) * .2 - 14px)) scale(.97) rotate(-3deg); animation-timing-function: cubic-bezier(.2, .6, .35, 1); }
   100% { transform: none; }
 }
+/* La puerta abierta fuera de cuadro: una franja de luz cálida que entra desde la derecha y se apaga al cerrarse. */
+.room__spill {
+  position: absolute;
+  right: 0;
+  top: 18%;
+  bottom: 0;
+  width: min(46vw, 420px);
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(258deg, #ffe7a8cc, #ffd98a55 38%, transparent 72%);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%, 62% 40%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.room__spill.is-on { opacity: 1; }
 /* La atrapa: aplastón del sobre en la mano. */
 .house-env.is-caught { animation: held-catch .45s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes held-catch { 0% { transform: translateY(-18%) scale(1.18, .84); } 100% { transform: none; } }
+@keyframes held-catch { 0% { transform: none; } 35% { transform: translateY(6%) scale(1.12, .88); } 100% { transform: none; } }
+/* La hoja sale de adentro del sobre abierto (asoma por la boca y sube). */
+.env__sheet {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 8%;
+  height: 84%;
+  border-radius: 4px;
+  border: 2px solid #4a151d;
+  background: repeating-linear-gradient(#f8ecd2 0 16%, #e3d2b0 16% 17.5%), #f8ecd2;
+  animation: sheet-out 1.1s cubic-bezier(.3, 0, .3, 1) .15s both;
+}
+@keyframes sheet-out { from { transform: translateY(0); } to { transform: translateY(-82%) rotate(-3deg); } }
 .held__burst { position: absolute; left: var(--cx); top: var(--cy); z-index: 7; }
 
 /* Globo de Papá Noel: arriba de la cabeza. Al leer, muestra lo que escribió el chico. */

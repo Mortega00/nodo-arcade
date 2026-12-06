@@ -40,7 +40,10 @@ function useEntrance(cue: ActorCue) {
 
 export function Actor({ id, cue, beatKey, frozen, blinkDebug }: Props) {
   const def = characters[id]
-  const clip = resolveClip(id, cue.state)
+  // Dentro de la chimenea solo existe un dibujo coherente (cuerpo hundido, piernas sobre el borde).
+  // Las emociones (susto, sorpresa) se actúan con la capa procedural y los signos, sin cambiar de pose:
+  // una pose de cuerpo entero dejaría las piernas flotando arriba del agujero.
+  const clip = resolveClip(id, cue.chimney ? 'stuck' : cue.state)
   const flip = cue.flip ? -1 : 1
   const travel = cue.travel ?? 0
   const at = useEntrance(cue)
@@ -69,9 +72,13 @@ export function Actor({ id, cue, beatKey, frozen, blinkDebug }: Props) {
     ...(main?.waist !== undefined && { '--waist': `${main.waist}%` }),
   } as CSSProperties
 
+  // Sombra de contacto: va en la capa de posición (no en la parábola), así queda pegada al piso.
+  const grounded = cue.shadow ?? (cue.y <= 12 && !cue.clip && !cue.chimney)
+
   // Capas: posición → parábola → recorte → espejado → actuación procedural → clip de poses + detalles.
   return (
-    <div className="actor" data-actor={id} data-state={cue.state} style={root}>
+    <div className={`actor${cue.soot ? ' is-sooty' : ''}`} data-actor={id} data-state={cue.state} style={root}>
+      {grounded && <span className="actor__shadow" aria-hidden="true" />}
       <div key={arc ? `${beatKey}-arc` : 'still'} className={arc ? 'actor__arc is-arcing' : 'actor__arc'} style={arc}>
         <div className="actor__body" style={body}>
           <div className="actor__flip">
@@ -82,6 +89,7 @@ export function Actor({ id, cue, beatKey, frozen, blinkDebug }: Props) {
               </div>
               {cue.hold && <span className={`hold hold--${cue.hold}`} aria-hidden="true" />}
               {OVERLAYS[cue.state]?.map(fx => <span key={fx} className={`fx fx--${fx}`} aria-hidden="true" />)}
+              {cue.soot && <span className="fx fx--soot" aria-hidden="true"><i /><i /><i /><i /></span>}
             </div>
           </div>
         </div>

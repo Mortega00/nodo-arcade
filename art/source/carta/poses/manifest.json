@@ -1,0 +1,423 @@
+{
+  "titulo": "Tu carta a Papá Noel — diseños base de animación",
+  "version": "revision-1",
+  "lienzo_png": [
+    1024,
+    1024
+  ],
+  "pivote_recomendado": [
+    512,
+    976
+  ],
+  "tipo_pivote": "centro horizontal; línea inferior del personaje. Ajustar en motor para sentados/volando.",
+  "personajes": {
+    "papa-noel": [
+      {
+        "accion": "01-esperando-cartas",
+        "tipo": "pose",
+        "fotogramas": [
+          "papa-noel/01-esperando-cartas/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/papa-noel-base.png"
+      },
+      {
+        "accion": "02-mirando-arriba",
+        "tipo": "pose",
+        "fotogramas": [
+          "papa-noel/02-mirando-arriba/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/papa-noel-base.png"
+      },
+      {
+        "accion": "03-atrapando-carta",
+        "tipo": "pose",
+        "fotogramas": [
+          "papa-noel/03-atrapando-carta/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/papa-noel-base.png"
+      },
+      {
+        "accion": "04-sosteniendo-sobre",
+        "tipo": "pose",
+        "fotogramas": [
+          "papa-noel/04-sosteniendo-sobre/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/papa-noel-base.png"
+      },
+      {
+        "accion": "05-abriendo-sobre",
+        "tipo": "pose",
+        "fotogramas": [
+          "papa-noel/05-abriendo-sobre/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/papa-noel-base.png"
+      },
+      {
+        "accion": "06-sacando-carta",
+        "tipo": "pose",
+        "fotogramas": [
+          "papa-noel/06-sacando-carta/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/papa-noel-base.png"
+      },
+      {
+        "accion": "07-leyendo-carta",
+        "tipo": "pose",
+        "fotogramas": [
+          "papa-noel/07-leyendo-carta/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/papa-noel-base.png"
+      },
+      {
+        "accion": "08-sonriendo-mientras-lee",
+        "tipo": "pose",
+        "fotogramas": [
+          "papa-noel/08-sonriendo-mientras-lee/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/papa-noel-base.png"
+      },
+      {
+        "accion": "09-festejando",
+        "tipo": "pose",
+        "fotogramas": [
+          "papa-noel/09-festejando/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/papa-noel-base.png"
+      },
+      {
+        "accion": "10-saludando",
+        "tipo": "animacion",
+        "fotogramas": [
+          "papa-noel/10-saludando/0001.png",
+          "papa-noel/10-saludando/0002.png",
+          "papa-noel/10-saludando/0003.png",
+          "papa-noel/10-saludando/0004.png"
+        ],
+        "referencia_base": "referencias-aprobadas/papa-noel-base.png"
+      }
+    ],
+    "nene": [
+      {
+        "accion": "01-sentado",
+        "tipo": "pose",
+        "fotogramas": [
+          "nene/01-sentado/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nene-base.png"
+      },
+      {
+        "accion": "02-agarrando-lapiz",
+        "tipo": "pose",
+        "fotogramas": [
+          "nene/02-agarrando-lapiz/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nene-base.png"
+      },
+      {
+        "accion": "03-escribiendo",
+        "tipo": "animacion",
+        "fotogramas": [
+          "nene/03-escribiendo/0001.png",
+          "nene/03-escribiendo/0002.png",
+          "nene/03-escribiendo/0003.png",
+          "nene/03-escribiendo/0004.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nene-base.png"
+      },
+      {
+        "accion": "04-pensando",
+        "tipo": "pose",
+        "fotogramas": [
+          "nene/04-pensando/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nene-base.png"
+      },
+      {
+        "accion": "05-sonriendo-mientras-escribe",
+        "tipo": "pose",
+        "fotogramas": [
+          "nene/05-sonriendo-mientras-escribe/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nene-base.png"
+      },
+      {
+        "accion": "06-terminando-de-escribir",
+        "tipo": "pose",
+        "fotogramas": [
+          "nene/06-terminando-de-escribir/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nene-base.png"
+      },
+      {
+        "accion": "07-doblando-carta",
+        "tipo": "pose",
+        "fotogramas": [
+          "nene/07-doblando-carta/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nene-base.png"
+      },
+      {
+        "accion": "08-poniendo-en-sobre",
+        "tipo": "pose",
+        "fotogramas": [
+          "nene/08-poniendo-en-sobre/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nene-base.png"
+      },
+      {
+        "accion": "09-despidiendo-carta",
+        "tipo": "animacion",
+        "fotogramas": [
+          "nene/09-despidiendo-carta/0001.png",
+          "nene/09-despidiendo-carta/0002.png",
+          "nene/09-despidiendo-carta/0003.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nene-base.png"
+      },
+      {
+        "accion": "10-festejando",
+        "tipo": "pose",
+        "fotogramas": [
+          "nene/10-festejando/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nene-base.png"
+      }
+    ],
+    "nena": [
+      {
+        "accion": "01-sentada",
+        "tipo": "pose",
+        "fotogramas": [
+          "nena/01-sentada/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nena-base.png"
+      },
+      {
+        "accion": "02-agarrando-lapiz",
+        "tipo": "pose",
+        "fotogramas": [
+          "nena/02-agarrando-lapiz/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nena-base.png"
+      },
+      {
+        "accion": "03-escribiendo",
+        "tipo": "animacion",
+        "fotogramas": [
+          "nena/03-escribiendo/0001.png",
+          "nena/03-escribiendo/0002.png",
+          "nena/03-escribiendo/0003.png",
+          "nena/03-escribiendo/0004.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nena-base.png"
+      },
+      {
+        "accion": "04-pensando",
+        "tipo": "pose",
+        "fotogramas": [
+          "nena/04-pensando/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nena-base.png"
+      },
+      {
+        "accion": "05-sonriendo-mientras-escribe",
+        "tipo": "pose",
+        "fotogramas": [
+          "nena/05-sonriendo-mientras-escribe/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nena-base.png"
+      },
+      {
+        "accion": "06-terminando-de-escribir",
+        "tipo": "pose",
+        "fotogramas": [
+          "nena/06-terminando-de-escribir/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nena-base.png"
+      },
+      {
+        "accion": "07-doblando-carta",
+        "tipo": "pose",
+        "fotogramas": [
+          "nena/07-doblando-carta/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nena-base.png"
+      },
+      {
+        "accion": "08-poniendo-en-sobre",
+        "tipo": "pose",
+        "fotogramas": [
+          "nena/08-poniendo-en-sobre/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nena-base.png"
+      },
+      {
+        "accion": "09-despidiendo-carta",
+        "tipo": "animacion",
+        "fotogramas": [
+          "nena/09-despidiendo-carta/0001.png",
+          "nena/09-despidiendo-carta/0002.png",
+          "nena/09-despidiendo-carta/0003.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nena-base.png"
+      },
+      {
+        "accion": "10-festejando",
+        "tipo": "pose",
+        "fotogramas": [
+          "nena/10-festejando/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/nena-base.png"
+      }
+    ],
+    "duende": [
+      {
+        "accion": "01-esperando-cartas",
+        "tipo": "pose",
+        "fotogramas": [
+          "duende/01-esperando-cartas/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/duende-base.png"
+      },
+      {
+        "accion": "02-caminando",
+        "tipo": "animacion",
+        "fotogramas": [
+          "duende/02-caminando/0001.png",
+          "duende/02-caminando/0002.png",
+          "duende/02-caminando/0003.png"
+        ],
+        "referencia_base": "referencias-aprobadas/duende-base.png"
+      },
+      {
+        "accion": "03-recibiendo-carta",
+        "tipo": "pose",
+        "fotogramas": [
+          "duende/03-recibiendo-carta/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/duende-base.png"
+      },
+      {
+        "accion": "04-corriendo-con-carta",
+        "tipo": "animacion",
+        "fotogramas": [
+          "duende/04-corriendo-con-carta/0001.png",
+          "duende/04-corriendo-con-carta/0002.png"
+        ],
+        "referencia_base": "referencias-aprobadas/duende-base.png"
+      },
+      {
+        "accion": "05-llevando-a-papa-noel",
+        "tipo": "animacion",
+        "fotogramas": [
+          "duende/05-llevando-a-papa-noel/0001.png",
+          "duende/05-llevando-a-papa-noel/0002.png"
+        ],
+        "referencia_base": "referencias-aprobadas/duende-base.png"
+      },
+      {
+        "accion": "06-senalando-buzon",
+        "tipo": "pose",
+        "fotogramas": [
+          "duende/06-senalando-buzon/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/duende-base.png"
+      },
+      {
+        "accion": "07-sorprendido",
+        "tipo": "pose",
+        "fotogramas": [
+          "duende/07-sorprendido/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/duende-base.png"
+      },
+      {
+        "accion": "08-festejando",
+        "tipo": "pose",
+        "fotogramas": [
+          "duende/08-festejando/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/duende-base.png"
+      }
+    ],
+    "reno": [
+      {
+        "accion": "01-quieto-sonriente",
+        "tipo": "pose",
+        "fotogramas": [
+          "reno/01-quieto-sonriente/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/reno-base.png"
+      },
+      {
+        "accion": "02-parpadeando",
+        "tipo": "animacion",
+        "fotogramas": [
+          "reno/02-parpadeando/0001.png",
+          "reno/02-parpadeando/0002.png",
+          "reno/02-parpadeando/0003.png",
+          "reno/02-parpadeando/0004.png"
+        ],
+        "referencia_base": "referencias-aprobadas/reno-base.png"
+      },
+      {
+        "accion": "03-trotando",
+        "tipo": "animacion",
+        "fotogramas": [
+          "reno/03-trotando/0001.png",
+          "reno/03-trotando/0002.png"
+        ],
+        "referencia_base": "referencias-aprobadas/reno-base.png"
+      },
+      {
+        "accion": "04-corriendo",
+        "tipo": "animacion",
+        "fotogramas": [
+          "reno/04-corriendo/0001.png",
+          "reno/04-corriendo/0002.png"
+        ],
+        "referencia_base": "referencias-aprobadas/reno-base.png"
+      },
+      {
+        "accion": "05-volando",
+        "tipo": "animacion",
+        "fotogramas": [
+          "reno/05-volando/0001.png",
+          "reno/05-volando/0002.png"
+        ],
+        "referencia_base": "referencias-aprobadas/reno-base.png"
+      },
+      {
+        "accion": "06-tirando-trineo",
+        "tipo": "animacion",
+        "fotogramas": [
+          "reno/06-tirando-trineo/0001.png",
+          "reno/06-tirando-trineo/0002.png"
+        ],
+        "referencia_base": "referencias-aprobadas/reno-base.png"
+      },
+      {
+        "accion": "07-frenando-suave",
+        "tipo": "pose",
+        "fotogramas": [
+          "reno/07-frenando-suave/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/reno-base.png"
+      },
+      {
+        "accion": "08-festejando",
+        "tipo": "pose",
+        "fotogramas": [
+          "reno/08-festejando/0001.png"
+        ],
+        "referencia_base": "referencias-aprobadas/reno-base.png"
+      }
+    ]
+  },
+  "notas": [
+    "Los PNG son borradores de poses para revisión visual. No constituyen rigs ni garantizan interpolación perfecta entre cuadros.",
+    "Las acciones con varios fotogramas están numeradas 0001... y se reproducen en ese orden; las de una imagen son poses clave.",
+    "Las manos, cartas y lápices dibujados dentro de los cuadros forman parte de esas poses. Se incluyen carta y sobre independientes en props.",
+    "Para apoyar a los niños sentados, componer un escritorio y una silla como capas del juego; los fondos no están integrados."
+  ]
+}

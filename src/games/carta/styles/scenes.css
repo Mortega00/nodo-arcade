@@ -15,13 +15,12 @@
 }
 .welcome__copy .btn { margin-top: 6px; }
 /* Intro breve: frases que aparecen como polvo de estrellas, la pregunta final más grande. */
-.welcome-story { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2vh, 18px); max-width: 34ch; text-align: center; }
-.welcome-story__line { margin: 0; font-size: clamp(1.1rem, 4.6vw, 1.4rem); line-height: 1.35; font-weight: 500; text-wrap: balance; text-shadow: 0 2px 10px #0b1638; animation: story-in .9s ease both; }
-.welcome-story__line.is-question { font-family: var(--display, inherit); font-size: clamp(1.5rem, 6.4vw, 2rem); font-weight: 700; color: var(--gold); }
-.welcome-story__skip { min-height: 44px; font-size: .95rem; padding: .3em 1.2em; animation: story-in .6s ease .4s both; }
+.welcome-story { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2vh, 16px); text-align: center; }
+.welcome.is-story .welcome__cast { opacity: 0; transition: opacity .4s ease; }
+.welcome-story__line { margin: 0; max-width: 34ch; font-size: clamp(1.05rem, 4.4vw, 1.3rem); line-height: 1.38; font-weight: 500; text-wrap: balance; text-shadow: 0 2px 10px #0b1638; }
+.welcome-story__skip { min-height: 44px; font-size: .95rem; padding: .3em 1.2em; }
 @keyframes story-in { from { opacity: 0; filter: blur(6px); transform: translateY(8px); } }
 .welcome.is-story .big-title { font-size: clamp(1.8rem, 8vw, 2.6rem); transition: font-size .4s ease; }
-@media (prefers-reduced-motion: reduce) { .welcome-story__line, .welcome-story__skip { animation: none; } }
 .welcome__cast {
   position: absolute;
   left: 0;
@@ -52,14 +51,49 @@
 .privacy-note { margin: 0; max-width: 44ch; text-align: center; font-size: .76rem; line-height: 1.3; color: #fff5e3bb; text-wrap: balance; }
 
 .night__barrio { height: 26%; }
+/* La luna de la bienvenida, en el tercio superior derecho (despejada del título y del trineo). */
+.welcome .moon { top: 13%; right: 7%; width: clamp(46px, 11vw, 88px); }
+
+/*
+ * Trineo · ciclo de 42 s con tres pasadas (A, B, C). Dos capas sincronizadas:
+ *   .sleigh-pass  → solo el avance horizontal (de afuera a la izquierda a afuera a la derecha, sin saltos).
+ *   .sleigh-wave  → altura e inclinación de cada pasada (A recta, B ondulada, C recta con el regalo).
+ * Entre pasadas el trineo espera FUERA de cuadro (a la izquierda): nunca aparece ni desaparece a la vista.
+ */
 .sleigh-pass {
   position: absolute;
-  top: 15%;
+  /* Franja de cielo libre entre el botón y el elenco: nunca cruza por detrás del título. */
+  top: 46%;
   left: 0;
-  width: clamp(210px, 58vw, 440px);
-  animation: sleigh 13s linear infinite;
-  animation-delay: 1.2s;
-  transform: translateX(-110%);
+  width: clamp(170px, 46vw, 300px);
+  transform: translateX(-105%);
+  animation: sleigh-x 42s linear 1.2s infinite;
+  will-change: transform;
+}
+.sleigh-wave { position: relative; animation: sleigh-y 42s ease-in-out 1.2s infinite; }
+@keyframes sleigh-x {
+  0% { transform: translateX(-105%); }
+  24% { transform: translateX(100vw); }
+  24.01%, 33% { transform: translateX(-105%); }
+  59% { transform: translateX(100vw); }
+  59.01%, 66% { transform: translateX(-105%); }
+  92% { transform: translateX(100vw); }
+  92.01%, 100% { transform: translateX(-105%); }
+}
+@keyframes sleigh-y {
+  /* A · tranquilo: sube apenas en diagonal. */
+  0% { transform: translateY(26px) rotate(3deg); }
+  24% { transform: translateY(-22px) rotate(-3deg); }
+  /* B · ondulado: tres olas suaves; el equipo entero se inclina con la ola. */
+  24.01%, 33% { transform: translateY(10px) rotate(0deg); }
+  37.5% { transform: translateY(-26px) rotate(-7deg); }
+  42% { transform: translateY(18px) rotate(6deg); }
+  46.5% { transform: translateY(-26px) rotate(-7deg); }
+  51% { transform: translateY(18px) rotate(6deg); }
+  55% { transform: translateY(-20px) rotate(-5deg); }
+  59% { transform: translateY(0) rotate(0deg); }
+  /* C · recto y un poco más alto, para que el regalo tenga lugar para caer. */
+  59.01%, 100% { transform: translateY(-12px) rotate(-2deg); }
 }
 /* Equipo armado sobre las proporciones del arte aprobado (1774 × 887): trineo atrás, tres renos en diagonal. */
 .sleigh-team { position: relative; aspect-ratio: 2; filter: drop-shadow(0 0 10px #fff2b055); }
@@ -70,7 +104,7 @@
 .sleigh-team__reno--3 { left: 71%; top: -9%; z-index: 1; }
 @keyframes gallop { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5%; } }
 @keyframes sleigh-bob { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -2%; rotate: -1.5deg; } }
-.sleigh-pass::after {
+.sleigh-wave::after {
   content: '';
   position: absolute;
   right: 92%;
@@ -81,11 +115,79 @@
   background: linear-gradient(90deg, transparent, #fff2b0aa);
   filter: blur(1px);
 }
-@keyframes sleigh {
-  0% { transform: translate(-110%, 30px) rotate(4deg); }
-  42% { transform: translate(calc(100vw + 10%), -40px) rotate(-6deg); }
-  100% { transform: translate(calc(100vw + 10%), -40px) rotate(-6deg); }
+/*
+ * C · el regalo. PROVISIONAL: no hay pose de Papá Noel soltando un regalo, así que el regalo sale de la
+ * bolsa del trineo (detrás de Papá Noel), cae con el impulso del trineo y se deshace en chispas en el aire.
+ * Solo se ve durante la pasada C.
+ */
+.sleigh-gift {
+  position: absolute;
+  left: 9%;
+  top: 30%;
+  width: 9%;
+  aspect-ratio: 1;
+  opacity: 0;
+  animation: gift-drop 42s 1.2s infinite;
 }
+.sleigh-gift i {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  border: 2px solid #4a151d;
+  background: linear-gradient(90deg, transparent 42%, #ffc73c 42% 58%, transparent 58%), linear-gradient(transparent 42%, #ffc73c 42% 58%, transparent 58%), #f22a39;
+}
+.sleigh-gift::after {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  background: radial-gradient(circle, #fff2b0 0 8%, transparent 9%) 20% 30% / 30% 30%, radial-gradient(circle, #fff2b0 0 8%, transparent 9%) 70% 60% / 34% 34%, radial-gradient(circle, #ffe9a6 0 10%, transparent 11%) 40% 80% / 28% 28%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  animation: gift-sparkle 42s 1.2s infinite;
+}
+/* El regalo cae (y su chispa se deshace) en el tercio final de la pasada C. */
+@keyframes gift-drop {
+  0%, 72% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(1); }
+  73% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  79% { opacity: 1; transform: translate(-40%, 280%) rotate(-28deg) scale(1); }
+  81% { opacity: 0; transform: translate(-50%, 340%) rotate(-36deg) scale(.4); }
+  100% { opacity: 0; transform: translate(-50%, 340%) scale(.4); }
+}
+@keyframes gift-sparkle {
+  0%, 78% { opacity: 0; transform: scale(.4); }
+  80% { opacity: 1; transform: scale(1); }
+  84%, 100% { opacity: 0; transform: scale(1.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Quieto: el trineo descansa en el cielo, a la izquierda de la luna. */
+  .sleigh-pass, .sleigh-wave, .sleigh-gift, .sleigh-gift::after, .sleigh-team__sleigh, .sleigh-team__reno { animation: none !important; }
+  .sleigh-pass { transform: translateX(8vw); }
+  .sleigh-gift { display: none; }
+}
+
+/* Cuento de la bienvenida: una viñeta por vez, con su frase debajo. */
+.welcome-story__page { margin: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 1.8vh, 16px); animation: story-in .6s ease both; }
+.vignette {
+  position: relative;
+  width: min(86vw, 420px);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 3px solid #fff5e3;
+  box-shadow: 0 10px 30px #0008, 0 0 0 6px #ffffff14;
+  background: #13235a;
+}
+.vignette--casita img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transform: scale(1.18); transform-origin: 50% 40%; }
+/* La luz de la casa (puerta y ventanas) respira apenas: es "la luz siempre encendida". */
+.vignette__glow { position: absolute; left: 34%; top: 22%; width: 32%; height: 50%; border-radius: 50%; background: radial-gradient(#ffd66b66, transparent 70%); mix-blend-mode: screen; animation: glow-breathe 3.2s ease-in-out infinite; }
+@keyframes glow-breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+.vignette__room { position: absolute; inset: 0; }
+.vignette__santa { position: absolute; left: 50%; bottom: 2%; height: 88%; transform: translateX(-50%); }
+.welcome-story__dots { display: flex; gap: 8px; }
+.welcome-story__dots i { width: 8px; height: 8px; border-radius: 50%; background: #fff5e355; }
+.welcome-story__dots i.is-now { background: var(--gold); }
+.welcome-story__controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+@media (prefers-reduced-motion: reduce) { .vignette__glow, .welcome-story__page { animation: none; } }
 
 /* ---------- 2 · Elegir personaje ---------- */
 .choose__row {
