@@ -75,3 +75,20 @@ Los originales de la primera etapa (una pose por personaje) quedaron en `art/sou
 ## Firma NODO
 
 `src/arcade/brand/nodo-n-navidad.webp`: la N con gorrito, recortada del fondo oscuro de la referencia por `npm run art`. El keying deja el borde semitransparente, así que se usa sobre la píldora oscura del pie. Si llega un PNG oficial con transparencia, reemplazá el archivo con el mismo nombre.
+
+## Polo Norte compartido y "¿Dónde anda Papá Noel?" (v0.9)
+
+| Recurso | Fuente | Licencia | Dónde |
+| --- | --- | --- | --- |
+| Oficina (interior y exterior), taller, planisferio y 7 poses nuevas | Pack de Work "¿Dónde anda Papá Noel?" | Arte propio del proyecto | Originales en `art/source/donde-anda/` (PNG fuera de git; ver `ORIGINALES.md`). Versiones web en `src/polo/assets/` y `src/games/donde-anda/assets/` |
+| Países del mundo | Natural Earth, Admin 0 – Countries 1:50m (naturalearthdata.com) | **Dominio público** | Original en `art/source/geo/` (fuera de git). Versión del juego: `src/games/donde-anda/assets/paises.json` |
+
+- Exportar el arte: `node scripts/prepare-art.mjs --juego donde-anda`. Las escenas salen con un fondo WebP y una capa recortada por objeto, en el orden de `INVENTARIO.json`. Las poses salen con la misma escala que las de la carta.
+- Exportar la geografía: `node scripts/prepare-geo.mjs`. Usa proyección de Miller y contornos simplificados, y marca los países elegibles (los soberanos).
+- **Peso**:
+  - el arte exportado pesa unos 1,35 MB en WebP y la geografía unos 55 KB comprimida;
+  - la carta precarga la oficina cuando el navegador está libre;
+  - el mapa carga los países recién al llegar a esa pantalla, y cada visita su escenario;
+  - ninguna página baja los 75 PNG originales.
+- El planisferio pintado **no es una proyección real**: se usa solo como decoración. El mapa jugable sale de Natural Earth.
+- Las poses nuevas de Work se usan tal cual. Según su `LEEME.md`, pueden necesitar una pasada de arte en manos y líneas antes de animaciones más largas.

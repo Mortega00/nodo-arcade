@@ -235,3 +235,60 @@ img { display: block; max-width: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .stars__dot, .sparkles i { animation: none !important; opacity: .8; }
 }
+
+/* Barra de sonido: general (el de siempre) + música + voz. Arriba a la derecha, en fila. */
+.sound-bar {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  z-index: 50;
+  display: flex;
+  gap: 8px;
+}
+.sound-bar .sound-toggle { position: static; }
+.sound-toggle:disabled { opacity: .45; cursor: default; }
+.sound-toggle--music, .sound-toggle--voice { width: 40px; height: 40px; margin-top: 3px; }
+.sound-toggle--music svg, .sound-toggle--voice svg { width: 21px; height: 21px; }
+
+/* ---------- Subtítulos de la narración (compartidos por la carta y el mapa) ---------- */
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 30;
+  width: max-content;
+  max-width: min(calc(100% - 28px), 34ch);
+  margin: 0;
+  padding: .55em 1.1em .6em;
+  translate: -50% 0;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: #fff5e3f7;
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink), 0 10px 30px #0008;
+  font-size: clamp(1.12rem, 4.6vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  animation: caption-in .45s cubic-bezier(.3, 1.3, .5, 1) both;
+}
+@keyframes caption-in { from { opacity: 0; transform: translateY(10px); } }
+/* Quién habla: una etiqueta arriba del globo (la narradora no lleva). */
+.caption__who {
+  position: absolute;
+  left: 18px;
+  top: 0;
+  translate: 0 -62%;
+  padding: .1em .7em;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: #f22a39;
+  color: #fff5e3;
+  font-size: .72em;
+  font-weight: 700;
+  font-family: var(--font, inherit);
+  white-space: nowrap;
+}
+.caption--duende .caption__who { background: #0b927d; }
+.caption--duende { background: #effaf3f7; }

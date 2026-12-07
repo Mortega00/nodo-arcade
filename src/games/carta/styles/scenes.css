@@ -268,6 +268,7 @@
 .desk__prop { position: absolute; filter: drop-shadow(0 6px 4px #0005); }
 .desk__pencils { width: clamp(90px, 18vw, 170px); right: 1%; bottom: 4%; rotate: -10deg; }
 .desk__mug { width: clamp(80px, 15vw, 150px); right: 3%; top: 6%; }
+@media (max-width: 600px) { .envelope-scene .desk__mug { display: none; } } /* en el celu quedaba debajo del título */
 .desk__cookies { width: clamp(100px, 18vw, 180px); left: 1%; bottom: 12%; }
 .desk__holly { width: clamp(80px, 13vw, 140px); left: 3%; top: 9%; rotate: -16deg; }
 .desk__steam path { animation: steam 2.6s ease-in-out infinite; }
@@ -341,6 +342,8 @@
 }
 .chip:hover { background: #fff0c2; }
 .chip:active { transform: scale(.94); }
+/* Frases para empezar: escritas "a mano", como en la carta. */
+.chip--start { font-family: var(--hand); font-size: 1.05rem; background: #fff8e8; border-style: dashed; }
 .sticker-tray { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
 .sticker-btn {
   aspect-ratio: 1;
@@ -357,6 +360,20 @@
 .sticker-btn:disabled { opacity: .35; cursor: default; transform: none; }
 .write__done { align-self: center; }
 .write__done.is-waiting { animation: none; filter: saturate(.75); }
+/* Alternativa para familias: discreta, debajo del botón principal. */
+.write__family {
+  align-self: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px dashed #fff5e388;
+  border-radius: 999px;
+  background: #0b163855;
+  color: var(--cream);
+  font: inherit;
+  font-size: .92rem;
+}
+.write__family strong { color: var(--gold); font-weight: 650; }
+.write__family:hover { background: #0b163888; }
 
 @media (max-width: 420px) {
   .sticker-tray { grid-template-columns: repeat(4, 1fr); }
@@ -381,6 +398,7 @@
   .write__buddy .bubble::before { left: auto; right: -12px; bottom: 12px; transform: rotate(-135deg); }
   .tools { grid-column: 3; grid-row: 1; align-self: center; margin-bottom: 90px; }
   .write__done { grid-column: 3; grid-row: 1; align-self: end; margin-bottom: 8vh; }
+  .write__family { grid-column: 3; grid-row: 1; align-self: end; margin-bottom: 2vh; }
   .sticker-tray { grid-template-columns: repeat(4, 1fr); }
 }
 
@@ -429,12 +447,24 @@
   animation: bubble-in .35s cubic-bezier(.3, 1.5, .5, 1);
 }
 .env-wide__burst { position: absolute; left: 50%; top: 40%; }
-/* El sobre sale de la mano: arranca en el ancla "sobre" de la pose (donde ya está) y se va al cielo. */
-.kid-env.is-flying { z-index: 3; animation: env-fly .95s cubic-bezier(.45, 0, .55, 1) forwards; }
-@keyframes env-fly {
-  0% { transform: none; }
-  25% { transform: translate(-10%, 10%) scale(1.15) rotate(-6deg); }
-  100% { transform: translate(140%, -260%) scale(.35) rotate(25deg); opacity: .9; }
+/* Se va al buzón: sale caminando por la derecha con el sobre en la mano (el buzón lo recibe por la izquierda). */
+.env-wide__kid.is-leaving { animation: kid-exit var(--exit-ms, 1.1s) cubic-bezier(.45, 0, .8, .6) forwards; }
+.env-wide__kid.is-leaving .env-wide__say { animation: none; }
+@keyframes kid-exit { 0% { translate: -50% 0; } 15% { translate: -48% 0; } 100% { translate: calc(-50% + 60vw + 50%) 0; } }
+
+/* Subtítulo de la narración bajo el título de escena (se ve aunque no haya sonido). */
+.scene-sub {
+  position: relative;
+  z-index: 5;
+  max-width: 30ch;
+  margin: 8px auto 0;
+  padding: 0 20px;
+  text-align: center;
+  font-size: clamp(1rem, 3.8vw, 1.2rem);
+  font-weight: 550;
+  line-height: 1.25;
+  color: var(--cream);
+  text-shadow: 0 2px 0 var(--ink), 0 0 12px #0009;
 }
 
 /* Plano detalle: la carta real. Cámara: el general se acerca a las manos y el detalle aparece. */

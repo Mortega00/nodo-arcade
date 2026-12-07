@@ -4,18 +4,20 @@ import { Sprite } from '../../../arcade/anim/Sprite'
 import type { CSSProperties } from 'react'
 import { play } from '../audio'
 import { kids, type KidId, type KidState } from '../cast'
-import { addWish, MAX_STICKERS, placeSticker, stickerKinds, stickerNames, wishIdeas, type Letter } from '../letter'
+import { addStarter, addWish, MAX_STICKERS, placeSticker, starters, stickerKinds, stickerNames, symbolicLetter, wishIdeas, type Letter } from '../letter'
 import { Desk } from '../parts/Desk'
 import { LetterPaper } from '../parts/LetterPaper'
 import { Sticker } from '../parts/Sticker'
 
 type Props = { kid: KidId; letter: Letter; onChange: (letter: Letter) => void; onBack: () => void; onDone: () => void }
 
+// Lo que dice el chico que acompaña: invitaciones abiertas (nadie tiene que contar si "se portó bien").
 const tips = [
-  '¡Contale cómo te portaste este año!',
+  'Contale a Papá Noel lo que quieras.',
+  '¿Cuál es tu deseo más grande?',
   'Podés pedir algo para tu familia también.',
   '¿Le ponemos stickers? ¡Quedan re lindos!',
-  'Si no sabés qué pedir, tocá una idea.',
+  'Al final, si querés, firmá con tu nombre o tu apodo.',
 ]
 
 export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
@@ -50,6 +52,15 @@ export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
     return () => window.clearInterval(t)
   }, [])
 
+  /** Después de sumar una frase para empezar: el cursor al final, para seguir escribiendo ahí mismo. */
+  const focusText = () => window.requestAnimationFrame(() => {
+    const area = document.querySelector<HTMLTextAreaElement>('.write textarea.letter__text')
+    if (!area) return
+    area.focus({ preventScroll: true })
+    area.setSelectionRange(area.value.length, area.value.length)
+    area.scrollTop = area.scrollHeight
+  })
+
   const ready = letter.text.trim().length > 0
   const finish = () => {
     if (!ready) { setNudge(true); setMood('think'); return }
@@ -80,10 +91,18 @@ export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
           </div>
 
           <div className="tools">
+            <p className="tools__label">Para empezar</p>
+            <div className="chips">
+              {starters.map(starter => (
+                <button key={starter} className="chip chip--start" onClick={() => { onChange(addStarter(letter, starter)); play('tap'); act('write', 1500); speak('¡Dale, seguí vos!'); focusText() }}>
+                  {starter}
+                </button>
+              ))}
+            </div>
             <p className="tools__label">Ideas para pedir</p>
             <div className="chips">
               {wishIdeas.map(wish => (
-                <button key={wish} className="chip" onClick={() => { onChange(addWish(letter, wish)); play('tap'); act('write', 1500); speak('¡Mirá vos qué hermoso deseo!') }}>
+                <button key={wish} className="chip" onClick={() => { onChange(addWish(letter, wish)); play('tap'); act('write', 1500); speak('¡Qué buen deseo!') }}>
                   + {wish}
                 </button>
               ))}
@@ -109,6 +128,12 @@ export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
           <button className={`btn btn--gold btn--big write__done${ready ? '' : ' is-waiting'}`} onClick={finish}>
             ¡Mi carta está lista!
           </button>
+          {/* Para familias: mandar la carta mágica sin escribir nada personal (solo con la carta vacía). */}
+          {!letter.text.trim() && (
+            <button className="write__family" onClick={() => { onChange(symbolicLetter(letter.signature)); play('pick'); onDone() }}>
+              ¿Prefieren no escribir? <strong>Mandar un saludo mágico</strong>
+            </button>
+          )}
         </aside>
       </div>
     </section>

@@ -1,7 +1,7 @@
 {
   "name": "nodo-arcade",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "test:smoke": "node tests/smoke.mjs",
     "test:carta": "node tests/carta.mjs",
-    "test": "npm run test:smoke && npm run test:carta",
+    "test:donde-anda": "node tests/donde-anda.mjs",
+    "test": "npm run test:smoke && npm run test:carta && npm run test:donde-anda",
     "check": "npm run lint && npm run build && npm run test",
     "art": "node scripts/prepare-art.mjs",
     "preview": "vite preview --host 127.0.0.1"

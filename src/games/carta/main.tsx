@@ -8,6 +8,7 @@ import './styles/scenes.css'
 import './styles/letter.css'
 import './styles/journey.css'
 import './styles/house.css'
+import './styles/mailbox.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

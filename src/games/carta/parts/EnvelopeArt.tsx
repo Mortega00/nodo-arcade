@@ -11,7 +11,8 @@ const FLAP = 'M200 229 Q203 194 252 194 H1347 Q1397 194 1399 229 V323 C1292 361 
 const TRIM = 'M206 278 C308 312 325 361 417 357 C465 424 533 440 581 421 C644 482 729 512 800 524 C871 512 956 482 1019 421 C1067 440 1135 424 1183 357 C1275 361 1292 312 1394 278'
 const STAR = 'M800 442 L830 501 L895 511 L847 558 L858 625 L800 594 L742 625 L753 558 L705 511 L770 501 Z'
 
-export function EnvelopeBody() {
+/** `from`: quién la manda (la firma), escrito a mano al dorso, debajo del sello. Siempre como texto. */
+export function EnvelopeBody({ from = '' }: { from?: string }) {
   const id = useId().replace(/:/g, '')
   return (
     <svg className="env__body" viewBox={VIEWBOX} aria-hidden="true">
@@ -24,6 +25,9 @@ export function EnvelopeBody() {
       <rect x="105" y="120" width="1390" height="760" rx="100" fill={`url(#stripe${id})`} stroke={INK} strokeWidth="30" />
       <rect x="165" y="177" width="1270" height="646" rx="54" fill="#fff5e3" stroke="#0b927d" strokeWidth="28" />
       <path d="M204 323 L765 707 Q800 730 835 707 L1396 323" fill="none" stroke="#d2a990" strokeWidth="19" strokeLinejoin="round" />
+      {from && (
+        <text className="env__from" x="800" y="792" textAnchor="middle" fontSize="84" fill="#3b2a6b">De: {from}</text>
+      )}
     </svg>
   )
 }
@@ -54,10 +58,10 @@ export function EnvelopeSeal() {
 }
 
 /** Sobre cerrado y sellado, para el viaje y la llegada. */
-export function ClosedEnvelope({ className = '' }: { className?: string }) {
+export function ClosedEnvelope({ className = '', from = '' }: { className?: string; from?: string }) {
   return (
     <span className={`env env--closed ${className}`} aria-hidden="true">
-      <EnvelopeBody />
+      <EnvelopeBody from={from} />
       <span className="env__flap"><EnvelopeFlap /></span>
       <EnvelopeSeal />
     </span>

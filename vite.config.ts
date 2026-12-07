@@ -9,6 +9,7 @@ const pages = {
   arcade: 'index.html',
   'hasta-las-bolas': 'hasta-las-bolas/index.html',
   carta: 'carta/index.html',
+  'donde-anda': 'donde-anda/index.html',
 }
 
 export default defineConfig({

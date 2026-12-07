@@ -1,28 +1,41 @@
 import { useEffect, useState } from 'react'
 import { preloadCharacters, preloadStates } from '../../arcade/anim/preload'
-import { loadMuted, play, setMuted } from './audio'
+import { markLetterSent } from '../../polo/progress'
+import { oficina, exterior, preloadScene } from '../../polo/scenes'
+import { duendeCartas, santaMapa } from '../../polo/cast'
+import { play, setMood, stopVoice, unlockAudio } from './audio'
+import { SoundBar } from './parts/SoundBar'
+import { useFirstGestureAudio } from './score'
 import { duende, helpers, kids, reno, type KidId } from './cast'
-import { emptyLetter, type Letter } from './letter'
+import { emptyLetter, SALUDO_MAGICO, symbolicLetter, type Letter } from './letter'
+import { SCENE_MUSIC } from './narration'
 import { Choose } from './scenes/Choose'
 import { EnvelopeScene } from './scenes/EnvelopeScene'
 import { House } from './scenes/House'
 import { Journey } from './scenes/Journey'
+import { Mailbox } from './scenes/Mailbox'
 import { Welcome } from './scenes/Welcome'
 import { Write } from './scenes/Write'
 import pueblo from './assets/art/pueblo.webp'
 import cartaPaper from './assets/art/carta.webp'
 import trineoSolo from './assets/art/trineo-solo.webp'
+import buzonArt from './assets/art/buzon.webp'
 
-export type Scene = 'bienvenida' | 'elegir' | 'escribir' | 'sobre' | 'viaje' | 'casa'
-const scenes: Scene[] = ['bienvenida', 'elegir', 'escribir', 'sobre', 'viaje', 'casa']
+export type Scene = 'bienvenida' | 'elegir' | 'escribir' | 'sobre' | 'buzon' | 'viaje' | 'casa'
+const scenes: Scene[] = ['bienvenida', 'elegir', 'escribir', 'sobre', 'buzon', 'viaje', 'casa']
 
-// QA: ?escena=viaje salta directo a una escena con una carta de ejemplo (y ?chico=nene|nena).
+// QA: ?escena=buzon salta directo a una escena con una carta de ejemplo (y ?chico=nene|nena, ?firma=Tomi,
+// ?carta=saludo para el saludo mágico, ?fecha=2026-12-24T21:00 para los mensajes según la fecha).
+// Familias: ?saludo=1 (enlace desde "¿Dónde anda Papá Noel?") arranca eligiendo personaje, con el saludo mágico
+// ya escrito: no hace falta escribir nada personal para mandar la carta.
 const params = new URLSearchParams(window.location.search)
 const jump = params.get('escena') as Scene | null
-const startScene: Scene = jump && scenes.includes(jump) ? jump : 'bienvenida'
+const saludo = params.get('saludo') === '1'
+const startScene: Scene = jump && scenes.includes(jump) ? jump : saludo ? 'elegir' : 'bienvenida'
 const sample: Letter = {
-  text: 'Este año ayudé a poner la mesa y le leí cuentos a mi hermanito.\n• Un libro de cuentos\n• Un abrazo gigante para mi familia',
+  text: 'Esta Navidad me gustaría contarte que aprendí a andar en bici.\n• Un libro de cuentos\n• Un abrazo gigante para mi familia',
   stickers: [{ id: 1, kind: 'estrella', x: 80, y: 14, rot: 8 }, { id: 2, kind: 'corazon', x: 16, y: 88, rot: -10 }],
+  signature: params.get('firma') ?? '',
 }
 
 function preloadImages(urls: string[]) {
@@ -33,10 +46,22 @@ export default function App() {
   const [scene, setScene] = useState<Scene>(startScene)
   const [kid, setKid] = useState<KidId>((params.get('chico') as KidId) === 'nene' ? 'nene' : 'nena')
   const [chosen, setChosen] = useState(startScene !== 'bienvenida' && startScene !== 'elegir')
-  const [letter, setLetter] = useState<Letter>(startScene === 'bienvenida' || startScene === 'elegir' || startScene === 'escribir' ? emptyLetter : sample)
-  const [muted, setMutedState] = useState(loadMuted)
+  const [letter, setLetterState] = useState<Letter>(() => {
+    if (saludo || params.get('carta') === 'saludo') return symbolicLetter(params.get('firma') ?? '')
+    return startScene === 'bienvenida' || startScene === 'elegir' || startScene === 'escribir' ? emptyLetter : sample
+  })
+  // Si se edita el texto del saludo mágico, deja de ser el saludo: es una carta escrita.
+  const setLetter = (next: Letter) => setLetterState(next.symbolic && next.text !== SALUDO_MAGICO ? { ...next, symbolic: false } : next)
+  useFirstGestureAudio()
+  // Cada escena tiene su música; al cambiar de escena se corta cualquier voz que estuviera sonando.
+  useEffect(() => {
+    setMood(SCENE_MUSIC[scene])
+    return () => stopVoice()
+  }, [scene])
+  // La carta llegó a la oficina: el envío mágico está completo y se abre "¿Dónde anda Papá Noel?".
+  // Se anota solo eso (una marca anónima en este navegador), nunca la carta ni el nombre.
+  useEffect(() => { if (scene === 'casa') markLetterSent() }, [scene])
 
-  useEffect(() => setMuted(muted), [muted])
   // Precarga por etapas (los packs de poses pesan): lo de la bienvenida ya, el chico elegido al elegirlo,
   // y Papá Noel, duendes y renos mientras la persona escribe, cuando el navegador está ocioso.
   useEffect(() => {
@@ -51,7 +76,12 @@ export default function App() {
   }, [kid, chosen])
   useEffect(() => {
     if (scene === 'bienvenida' || scene === 'elegir') return
-    const later = () => { preloadCharacters(helpers); preloadImages([pueblo, cartaPaper]) }
+    const later = () => {
+      preloadCharacters([...helpers, santaMapa, duendeCartas])
+      preloadImages([pueblo, cartaPaper, buzonArt])
+      // La oficina (llegada) se baja mientras se escribe o se viaja, no al abrir el juego.
+      if (scene !== 'escribir') { preloadScene(exterior); preloadScene(oficina) }
+    }
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
     if (idle) idle(later)
     else window.setTimeout(later, 800)
@@ -62,22 +92,10 @@ export default function App() {
 
   return (
     <main className={`carta-game scene-${scene}`}>
-      <button
-        className="sound-toggle"
-        onClick={() => { setMutedState(m => !m); play('tap') }}
-        aria-pressed={!muted}
-        aria-label={muted ? 'Activar sonido' : 'Silenciar'}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
-          {muted
-            ? <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-            : <path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />}
-        </svg>
-      </button>
+      <SoundBar />
 
       <div key={scene} className="scene-shell">
-        {scene === 'bienvenida' && <Welcome onStart={() => { play('pick'); go('elegir') }} />}
+        {scene === 'bienvenida' && <Welcome onStart={() => { unlockAudio(); play('pick'); go('elegir') }} />}
         {scene === 'elegir' && (
           <Choose
             selected={chosen ? kid : null}
@@ -90,14 +108,16 @@ export default function App() {
           <Write kid={kid} letter={letter} onChange={setLetter} onBack={() => go('elegir')} onDone={() => { play('pick'); go('sobre') }} />
         )}
         {scene === 'sobre' && (
-          <EnvelopeScene kid={kid} letter={letter} onSend={() => { play('whoosh'); go('viaje') }} onEdit={() => go('escribir')} />
+          <EnvelopeScene kid={kid} letter={letter} onSend={() => go('buzon')} onEdit={() => go('escribir')} />
         )}
+        {scene === 'buzon' && <Mailbox kid={kid} onDone={() => go('viaje')} />}
         {scene === 'viaje' && <Journey onArrive={() => go('casa')} />}
         {scene === 'casa' && (
           <House
             kid={kid}
             letter={letter}
-            onAgain={() => { setLetter(emptyLetter); go('escribir') }}
+            // Otra carta: la firma se mantiene (misma sesión, solo en memoria); el texto y los stickers no.
+            onAgain={() => { setLetter({ ...emptyLetter, signature: letter.signature }); go('escribir') }}
             onHome={() => { setLetter(emptyLetter); setChosen(false); go('bienvenida') }}
           />
         )}

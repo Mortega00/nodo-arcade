@@ -2,8 +2,9 @@ import type { CSSProperties, ReactNode } from 'react'
 import { NodoMark } from '../arcade/brand/NodoMark'
 import { games, type GameEntry } from '../arcade/games'
 // Miniaturas livianas (una pose de cada juego). El lobby no carga nada más de los juegos.
+// Es el catálogo infantil: solo personajes tiernos del universo de la carta.
 import cartaThumb from '../games/carta/assets/poses/santa/saludando.webp'
-import bolasThumb from '../games/hasta-las-bolas/assets/characters/santa/celebrate.webp'
+import dondeThumb from '../polo/assets/poses/reno/mirando-mapa.webp'
 
 const INK = '#4a151d'
 
@@ -30,7 +31,7 @@ const icons: Record<string, ReactNode> = {
   ),
 }
 
-const thumbs: Record<string, string> = { carta: cartaThumb, 'hasta-las-bolas': bolasThumb }
+const thumbs: Record<string, string> = { carta: cartaThumb, 'donde-anda': dondeThumb }
 
 function Card({ game, index }: { game: GameEntry; index: number }) {
   const playable = game.status === 'jugable'
@@ -41,7 +42,7 @@ function Card({ game, index }: { game: GameEntry; index: number }) {
         {thumbs[game.id] ? <img src={thumbs[game.id]} alt="" loading="lazy" /> : icons[game.id]}
       </span>
       <span className="card__text">
-        <span className="card__tag">{playable ? `Para ${game.audience}` : 'Próximamente'}</span>
+        <span className="card__tag">{playable ? game.after ?? `Para ${game.audience}` : 'Próximamente'}</span>
         <span className="card__title">{game.title}</span>
         <span className="card__pitch">{game.pitch}</span>
         {playable && <span className="card__cta">Jugar</span>}
@@ -61,7 +62,7 @@ export function Hub() {
       <header className="hub__head">
         <p className="hub__kicker">Navidad 2026</p>
         <h1 className="hub__title">NODO <span>Arcade</span></h1>
-        <p className="hub__lead">Minijuegos navideños, bien argentinos, para jugar desde el celular.</p>
+        <p className="hub__lead">Juegos navideños para chicos y familias: escribile a Papá Noel, descubrí por dónde anda y esperemos juntos la Navidad.</p>
       </header>
       <section className="hub__grid" aria-label="Juegos">
         {games.map((game, i) => <Card key={game.id} game={game} index={i} />)}

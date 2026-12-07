@@ -1,12 +1,16 @@
 import { useMemo, useState, type CSSProperties } from 'react'
-import { useReducedMotion, useTimeline } from '../../../arcade/motion'
+import { PACE_KIDS, readingMs } from '../../../arcade/dialogue'
+import { useReducedMotion } from '../../../arcade/motion'
 import { Sprite } from '../../../arcade/anim/Sprite'
 import { play } from '../audio'
 import { duende, reno } from '../cast'
+import { LINES } from '../narration'
+import { Caption } from '../parts/Caption'
 import { ClosedEnvelope } from '../parts/EnvelopeArt'
 import { Barrio, Moon, Sparkles, Stars } from '../parts/NightSky'
 import { StarTrail } from '../parts/StarTrail'
 import { AerialVillage, CityLights, Globe, Snow } from '../parts/World'
+import { useLine, useScore } from '../score'
 import pueblo from '../assets/art/pueblo.webp'
 
 /*
@@ -14,14 +18,18 @@ import pueblo from '../assets/art/pueblo.webp'
  * CSS (journey.css) y su duración viene de acá (variable --ms), así tiempo y animación no se desfasan.
  * Las tomas se superponen 600 ms (fundido) y el final de una coincide con el comienzo de la siguiente:
  *   despegue → la ciudad se aleja → el planeta → zoom al Polo Norte y su aldea → bajamos a la puerta.
+ * El despegue sigue a la carta que salió del buzón mágico (misma carta, mismo sobre, hacia arriba).
+ * Cada toma dura lo que su animación o, si es más largo, lo que tarda en leerse su subtítulo en voz alta
+ * (ritmo infantil). El viaje se puede pausar (se congelan animación, partitura y voz) o saltear.
  */
-const shots = [
-  { id: 'despegue', ms: 2800, caption: '¡Allá va tu carta!' },
-  { id: 'ciudad', ms: 2700, caption: 'Chau, ciudad… ¡nos vemos a la vuelta!' },
-  { id: 'tierra', ms: 5000, caption: 'Cruzando el mundo entero…' },
-  { id: 'polo', ms: 3800, caption: '¡Mirá! Allá abajo está el Polo Norte' },
-  { id: 'aldea', ms: 6200, caption: 'La Ciudad de las Luces, donde vive Papá Noel' },
+const SHOTS = [
+  { id: 'despegue', ms: 2800, line: LINES.viajeDespegue },
+  { id: 'ciudad', ms: 2700, line: LINES.viajeCiudad },
+  { id: 'tierra', ms: 5000, line: LINES.viajeTierra },
+  { id: 'polo', ms: 3800, line: LINES.viajePolo },
+  { id: 'aldea', ms: 6200, line: LINES.viajeAldea },
 ] as const
+const shots = SHOTS.map(shot => ({ ...shot, ms: Math.max(shot.ms, readingMs([shot.line.text], PACE_KIDS)) }))
 
 // QA: ?toma=tierra arranca el viaje desde esa toma.
 const startShot = Math.max(0, shots.findIndex(shot => shot.id === new URLSearchParams(window.location.search).get('toma')))
@@ -34,21 +42,25 @@ const glows: [number, number, number][] = [
 export function Journey({ onArrive }: { onArrive: () => void }) {
   const reduced = useReducedMotion()
   const [index, setIndex] = useState(startShot)
-  // Con movimiento reducido: postales quietas que se funden, un poco más largas para leerlas.
-  const timeline = useMemo(() => shots.slice(startShot).map(shot => (reduced ? 2600 : shot.ms)), [reduced])
-  useTimeline(
+  const [paused, setPaused] = useState(false)
+  // Con movimiento reducido: postales quietas que se funden, lo justo para leer cada subtítulo.
+  const timeline = useMemo(() => shots.slice(startShot).map(shot => (reduced ? readingMs([shot.line.text], PACE_KIDS) : shot.ms)), [reduced])
+  useScore(
     timeline,
     i => {
       setIndex(startShot + i)
       play(['whoosh', 'bells', 'magic', 'sparkle', 'bells'][startShot + i] as Parameters<typeof play>[0])
     },
     () => { play('arrive'); onArrive() },
+    { paused },
   )
+  // La voz de la toma (si está grabada); en pausa se corta y al seguir vuelve a empezar la frase.
+  useLine(shots[index].line, !paused)
 
   const state = (i: number) => (i === index ? 'is-on' : i < index ? 'is-past' : '')
 
   return (
-    <section className={`scene journey${reduced ? ' is-reduced' : ''}`} aria-labelledby="journey-title" aria-describedby="journey-caption">
+    <section className={`scene journey${reduced ? ' is-reduced' : ''}${paused ? ' is-paused' : ''}`} aria-labelledby="journey-title">
       <h2 id="journey-title" className="sr-only">El viaje de tu carta al Polo Norte</h2>
 
       {/* 1 · Despegue: la carta sale por la ventana y la cámara la sigue hacia arriba. */}
@@ -114,8 +126,13 @@ export function Journey({ onArrive }: { onArrive: () => void }) {
 
       {!reduced && <StarTrail selector=".shot.is-on .flyer" />}
 
-      <p id="journey-caption" className="journey__caption" key={index} aria-live="polite">{shots[index].caption}</p>
-      <button className="btn btn--ghost journey__skip" onClick={() => { play('arrive'); onArrive() }}>Saltar el viaje</button>
+      <Caption line={shots[index].line} className="journey__caption" />
+      <div className="journey__controls">
+        <button className="btn btn--ghost journey__skip" onClick={() => { play('arrive'); onArrive() }}>Saltar el viaje</button>
+        <button className="btn btn--ghost journey__pause" onClick={() => setPaused(p => !p)} aria-pressed={paused}>
+          <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span> {paused ? 'Seguir' : 'Pausa'}
+        </button>
+      </div>
     </section>
   )
 }

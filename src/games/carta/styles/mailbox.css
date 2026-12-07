@@ -1,0 +1,228 @@
+/*
+ * Escena del buzón mágico (Mailbox.tsx). Todo se mide en --hk (alto del chico) y en los coeficientes que
+ * calcula la escena (--hm, --kid-x, --mb-x…), así el puño del chico y la ranura coinciden en cualquier pantalla.
+ * Solo transform/opacity/filter durante la acción.
+ */
+.mailbox-scene {
+  --ground: clamp(96px, 17vh, 170px);
+  --hk: min(calc((var(--screen-h) - var(--ground)) * .6 / var(--hm)), calc(88vw / var(--span)), 420px);
+  height: var(--screen-h);
+  background: var(--night-d);
+}
+.mb-world { position: absolute; inset: 0; }
+.mailbox-scene .night { z-index: 0; }
+.mailbox-scene .night__barrio { height: 24%; bottom: calc(var(--ground) - 2vh); }
+.mailbox-scene .moon { top: 10%; right: 8%; width: clamp(46px, 11vw, 84px); }
+
+/* Montículo de nieve donde se paran el chico y el buzón. */
+.mb-ground {
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  bottom: -2px;
+  z-index: 1;
+  height: var(--ground);
+  border-radius: 50% 50% 0 0 / 34px 34px 0 0;
+  background: linear-gradient(#f6f9ff, #d9e6f7 55%, #c4d6ef);
+  box-shadow: 0 -6px 24px #bcd4ff44;
+}
+
+.mb-stage { position: absolute; left: 50%; bottom: calc(var(--ground) - var(--hk) * .04); z-index: 2; width: 0; height: 0; }
+
+/* El buzón: alto calculado para que su ranura quede a la altura del puño en alto del chico. */
+.mb-box {
+  position: absolute;
+  left: calc(var(--hk) * var(--mb-x));
+  bottom: 0;
+  height: calc(var(--hk) * var(--hm));
+  aspect-ratio: 361 / 520;
+  z-index: 1;
+}
+:where(.mailbox-art) { position: relative; aspect-ratio: 361 / 520; }
+.mailbox__art, .mailbox__patch { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mb-box::before {
+  /* Sombra de apoyo en la nieve. */
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: -2.5%;
+  height: 5%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #2a3f7a66, transparent);
+}
+
+/* El chico. */
+.mb-kid {
+  position: absolute;
+  left: calc(var(--hk) * var(--kid-x));
+  bottom: 0;
+  height: var(--hk);
+  aspect-ratio: var(--kid-aspect);
+  z-index: 3;
+}
+.mb-kid::before {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -3%;
+  height: 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #2a3f7a77, transparent);
+}
+.mb-kid__say {
+  position: absolute;
+  z-index: 4;
+  left: 30%;
+  bottom: calc(100% + 4px);
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+/* Entra caminando por la izquierda (por donde salió del escritorio) y frena delante del buzón. */
+.step-enter .mb-kid { translate: calc(-50vw - var(--hk)) 0; }
+.step-walk .mb-kid { animation: mb-walk 2.3s cubic-bezier(.25, .1, .35, 1) both; }
+@keyframes mb-walk { from { translate: calc(-50vw - var(--hk)) 0; } to { translate: 0 0; } }
+
+/* Lo mete por la ranura: el chico da un saltito empujando y el sobre sube con el puño; el último tramo lo empujan
+   los dedos. Los dos primeros tramos van con la misma curva y el mismo tiempo: el puño no suelta el sobre. */
+.step-insert .mb-kid { animation: mb-push 1.2s both; }
+@keyframes mb-push {
+  0% { translate: 0 0; animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
+  55%, 100% { translate: 0 calc(var(--hk) * -.09); }
+}
+.step-gone .mb-kid { animation: mb-land .5s cubic-bezier(.5, 0, .7, .4) both; }
+@keyframes mb-land { from { translate: 0 calc(var(--hk) * -.09); } to { translate: 0 0; } }
+
+/* El sobre en la ranura: lo que pasa por encima del borde de arriba de la abertura ya está adentro (recorte). */
+.mb-slot { position: absolute; inset: 0; z-index: 2; clip-path: inset(var(--slot-in) 0 0 0); pointer-events: none; }
+.mb-slot__env {
+  position: absolute;
+  left: var(--env-x);
+  top: var(--env-y);
+  width: var(--env-w);
+  translate: -50% -50%;
+  animation: mb-env-in 1.2s both;
+}
+.mb-slot__env .env { display: block; }
+@keyframes mb-env-in {
+  /* El giro va al final de la lista: el desplazamiento es vertical en pantalla, igual que el salto del chico. */
+  0% { transform: translateY(0) rotate(var(--env-rot)); animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
+  55% { transform: translateY(calc(var(--hk) * -.09)) rotate(var(--env-rot)); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  100% { transform: translate(calc(var(--hk) * .02), calc(var(--hk) * -.17)) rotate(calc(var(--env-rot) + 5deg)) scale(.86); }
+}
+
+/* La magia: brillo del buzón, luz por la ranura y rayos por detrás. */
+.mb-box.is-glowing { animation: mb-glow 1.6s ease-in-out infinite; }
+@keyframes mb-glow {
+  0%, 100% { filter: drop-shadow(0 0 10px #ffe07a99) brightness(1.04); }
+  50% { filter: drop-shadow(0 0 26px #ffe07a) brightness(1.14); }
+}
+.mailbox__light {
+  position: absolute;
+  left: 15%;
+  top: 33.4%;
+  width: 37.6%;
+  height: 6.2%;
+  z-index: 3;
+  border-radius: 40%;
+  background: radial-gradient(closest-side, #fffbe0, #ffd65aee 55%, #ffb32b00);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: rotate(2.6deg);
+  transition: opacity .5s ease;
+}
+.mb-box.is-glowing .mailbox__light { opacity: 1; animation: slot-shine 1.6s ease-in-out infinite; }
+@keyframes slot-shine { 50% { filter: brightness(1.3); transform: rotate(2.6deg) scale(1.08, 1.4); } }
+.mb-rays {
+  position: absolute;
+  left: calc(var(--hk) * (var(--mb-x) + var(--mb-w) / 2));
+  bottom: calc(var(--hk) * var(--hm) * .55);
+  z-index: 0;
+  width: calc(var(--hk) * 2.2);
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #fff2b033 0deg 9deg, transparent 9deg 24deg);
+  mask: radial-gradient(closest-side, #000 20%, transparent 70%);
+  opacity: 0;
+  transition: opacity .8s ease;
+}
+.step-glow .mb-rays, .step-bell .mb-rays, .step-rise .mb-rays { opacity: 1; animation: rays-turn 14s linear infinite; }
+@keyframes rays-turn { to { rotate: 1turn; } }
+
+.mb-burst, .mb-bell { position: absolute; z-index: 4; width: 0; height: 0; }
+.mb-burst--slot { left: 34%; top: 36%; }
+/* La campanita: el cascabel del moño suena (ondas) y suelta estrellitas. */
+.mb-bell { left: 48%; top: 82%; }
+.mb-bell > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--hk) * .22);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 3px solid #ffe07a;
+  border-radius: 50%;
+  opacity: 0;
+  animation: bell-ring 1.1s ease-out 2 both;
+}
+.mb-bell > i + i { animation-delay: .34s; }
+@keyframes bell-ring { 0% { opacity: .9; scale: .3; } 100% { opacity: 0; scale: 1.5; } }
+
+/* Estrellitas que suben alrededor del buzón mientras dura la magia. */
+.mb-stars { position: absolute; left: calc(var(--hk) * (var(--mb-x) + var(--mb-w) / 2)); bottom: calc(var(--hk) * .3); z-index: 4; width: 0; height: 0; }
+.mb-stars i {
+  position: absolute;
+  left: calc((var(--i) - 4) * var(--hk) * .09);
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  background: #ffe07a;
+  clip-path: polygon(50% 0, 62% 36%, 100% 40%, 70% 62%, 80% 100%, 50% 78%, 20% 100%, 30% 62%, 0 40%, 38% 36%);
+  opacity: 0;
+  animation: star-up 2.2s ease-out calc(var(--i) * .23s) infinite;
+}
+@keyframes star-up {
+  0% { opacity: 0; transform: translateY(0) scale(.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(calc(var(--hk) * -1.3)) scale(1) rotate(160deg); }
+}
+
+/* La misma carta sale por arriba envuelta en luz y sube; la cámara la sigue hacia el cielo. */
+.mb-flyer {
+  position: absolute;
+  left: 57%;
+  top: 4%;
+  z-index: 5;
+  width: 30%;
+  translate: -50% -50%;
+  animation: mb-rise 4.5s cubic-bezier(.45, 0, .7, 1) both;
+}
+.mb-flyer::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff6c8, #ffe07a88 45%, transparent);
+}
+.mb-flyer .env { position: relative; }
+@keyframes mb-rise {
+  0% { opacity: 0; transform: translateY(20%) scale(.2); }
+  12% { opacity: 1; transform: translateY(-30%) scale(.8) rotate(-6deg); }
+  30% { transform: translateY(-80%) scale(.85) rotate(6deg); }
+  100% { opacity: 1; transform: translateY(calc(var(--screen-h) * -1.6)) scale(1) rotate(-8deg); }
+}
+.step-rise .mb-world { animation: mb-pan 4.5s cubic-bezier(.5, 0, .5, 1) .5s both; }
+@keyframes mb-pan { to { transform: translateY(32vh); } }
+
+/* Movimiento reducido: postales quietas. */
+.mailbox-scene.is-reduced .mb-flyer { opacity: 1; transform: translateY(-90%) scale(.85); animation: none; }
+.mailbox-scene.is-reduced .mb-kid, .mailbox-scene.is-reduced .mb-world { animation: none; translate: none; transform: none; }
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .mailbox-scene { --hk: min(calc((var(--screen-h) - var(--ground)) * .62 / var(--hm)), calc(60vw / var(--span)), 440px); }
+}
+
+

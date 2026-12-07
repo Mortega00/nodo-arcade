@@ -12,3 +12,11 @@ dist/
 # Copia verificada fuera del repo: C:\NODO\_originales-arte\arcade\carta\ (ver art/source/carta/ORIGINALES.md).
 art/source/carta/poses/**/*.png
 art/source/carta/poses-tiernas/**/*.png
+
+# Pack de Work "¿Dónde anda Papá Noel?" (~43 MB de PNG): oficina, taller, planisferio y poses nuevas.
+# Los assets livianos salen de acá con `node scripts/prepare-art.mjs --juego donde-anda`.
+# Copia verificada fuera del repo: C:\NODO\_originales-arte\arcade\donde-anda\ (ver art/source/donde-anda/ORIGINALES.md).
+art/source/donde-anda/**/*.png
+
+# Geografía de Natural Earth (original pesado; se regenera con scripts/prepare-geo.mjs)
+art/source/geo/*.geojson

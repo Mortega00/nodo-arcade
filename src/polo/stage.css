@@ -1,0 +1,34 @@
+/* Escenario con cámara (Stage.tsx). El mundo mide 1920×1080 px y se escala con transform. */
+.stage { position: absolute; inset: 0; overflow: hidden; background: #3a1a24; }
+.stage__world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(.45, 0, .2, 1);
+  will-change: transform;
+}
+.stage__bg { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; user-select: none; }
+.stage__layer, .stage__at { position: absolute; display: block; user-select: none; }
+.stage__layer { pointer-events: none; }
+.stage__at .sprite { height: 100%; }
+
+/* Vida suave para las capas de Work (sin dibujo nuevo): luces que titilan, cosas que se mecen. */
+.layer--twinkle { animation: layer-twinkle 2.6s ease-in-out infinite; }
+@keyframes layer-twinkle { 50% { filter: brightness(1.18) saturate(1.1); } }
+.layer--sway { transform-origin: 50% 0; animation: layer-sway 4.8s ease-in-out infinite; }
+@keyframes layer-sway { 0%, 100% { rotate: -.8deg; } 50% { rotate: .8deg; } }
+.layer--breathe { transform-origin: 50% 100%; animation: layer-breathe 3.2s ease-in-out infinite; }
+@keyframes layer-breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.012 .988; } }
+.layer--busy { transform-origin: 50% 100%; animation: layer-busy .9s ease-in-out infinite; }
+@keyframes layer-busy { 0%, 100% { rotate: -1.2deg; } 50% { rotate: 1.4deg; translate: 0 -1px; } }
+.layer--float { animation: layer-float 3.4s ease-in-out infinite; }
+@keyframes layer-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage__world { transition: none !important; }
+  .layer--twinkle, .layer--sway, .layer--breathe, .layer--busy, .layer--float { animation: none; }
+}

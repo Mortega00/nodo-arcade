@@ -13,7 +13,7 @@
 //   - recorta el margen transparente y exporta a un tamaño pensado para pantalla de celular x2.
 //
 // Uso: npm run art                       (todo; usa el Chromium de Playwright, sin dependencias nuevas)
-//      npm run art -- --juego carta       (solo un juego: hasta-las-bolas | carta)
+//      npm run art -- --juego carta       (solo un juego: hasta-las-bolas | carta | donde-anda)
 //      npm run art -- --lineup <carpeta>  (además dibuja una lámina de control de escala por personaje)
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
@@ -366,6 +366,135 @@ if (wants('carta')) {
   }
   await writeFile(`${P.out}/manifest.json`, `${JSON.stringify(posesManifest, null, 1)}\n`)
   process.stdout.write(`poses: ${(posesTotal / 1024).toFixed(0)} KB en total\n`)
+}
+
+/**
+ * El Polo Norte compartido (oficina de correspondencia, taller, exterior) y "¿Dónde anda Papá Noel?".
+ * Fuente: pack de Work en art/source/donde-anda (ver ORIGINALES.md e INVENTARIO.json).
+ *   · Escenas: fondo opaco 1920×1080 + capas alineadas (mismo lienzo). Cada capa se recorta a su caja útil
+ *     y se guarda su posición en el lienzo (manifest.json), así el juego no decodifica 1920×1080 de
+ *     transparencia por cada capa. El orden de dibujo es el de INVENTARIO.json (de atrás hacia adelante).
+ *   · Poses nuevas: misma escala de píxel que las poses aprobadas de la carta (factor = alto de salida /
+ *     alto de la caja del pack tierno), así un Papá Noel de este pack y uno de la carta miden lo mismo.
+ */
+const POLO = {
+  source: 'art/source/donde-anda/donde-anda-papa-noel',
+  out: 'src/polo/assets',
+  scenes: {
+    oficina: {
+      bg: 'oficina/interior/fondo-estructura.png',
+      dir: 'oficina/interior/capas_alineadas',
+      // Orden de INVENTARIO.json. puerta-cerrada y puerta-abierta son estados alternativos (nunca juntas);
+      // sobres-volando es opcional y va sobre el pasillo.
+      layers: [
+        'ventana-izquierda', 'ventana-derecha', 'puerta-cerrada', 'puerta-abierta', 'estanteria-izquierda', 'estanteria-derecha',
+        'guirnalda-luces', 'lampara-izquierda', 'lampara-derecha', 'arbol', 'sacos-cartas', 'duende-clasificando',
+        'mesa-clasificacion', 'papa-sentado', 'escritorio', 'adorno-delantero', 'sobres-volando',
+      ],
+    },
+    taller: {
+      bg: 'taller/fondo-estructura.png',
+      dir: 'taller/capas_alineadas',
+      layers: ['trineo-vacio', 'reno-esperando', 'reno-descansando', 'duende-pila-sobres', 'sacos-regalos', 'papa-preparando', 'mesa-envoltorios', 'regalos'],
+    },
+    exterior: { bg: 'oficina/exterior/fondo-oficina-exterior.png', layers: [] },
+  },
+  bgWidth: 1920,
+  bgQuality: 0.74,
+  layerQuality: 0.8,
+  poses: {
+    // factor: alto de salida / alto de caja de las poses aprobadas (carta: santa 760/912, duende 500/912, reno 440/862).
+    papa: { dir: 'poses-nuevas/papa', prefix: 'papa_', factor: 760 / 912 },
+    duende: { dir: 'poses-nuevas/duende', prefix: 'duende_', factor: 500 / 912 },
+    reno: { dir: 'poses-nuevas/reno', prefix: 'reno_', factor: 440 / 862 },
+  },
+  poseQuality: 0.75,
+  // Solo para "¿Dónde anda Papá Noel?": el planisferio ilustrado (decorativo) y su capa de estrellas.
+  mapa: {
+    out: 'src/games/donde-anda/assets',
+    items: {
+      planisferio: { file: 'planisferio/planisferio-limpio.png', width: 1600, quality: 0.74 },
+      decoracion: { file: 'planisferio/decoracion-opcional.png', trimBox: true, quality: 0.8 },
+    },
+  },
+}
+
+if (wants('donde-anda')) {
+  const kb = bytes => `${(bytes / 1024).toFixed(0)} KB`
+  let total = 0
+  await rm(`${POLO.out}/escenas`, { recursive: true, force: true })
+  for (const [id, scene] of Object.entries(POLO.scenes)) {
+    const dir = `${POLO.out}/escenas/${id}`
+    await mkdir(dir, { recursive: true })
+    const manifest = { w: 1920, h: 1080, layers: {} }
+    const bg = await loadTrimmed(`${POLO.source}/${scene.bg}`, { noTrim: true })
+    const bgOut = await exportScaled(bg, POLO.bgWidth / bg.width, POLO.bgQuality)
+    await writeFile(`${dir}/fondo.webp`, bgOut.buffer)
+    total += bgOut.buffer.length
+    process.stdout.write(`escenas/${id}/fondo: ${bgOut.width}×${bgOut.height} · ${kb(bgOut.buffer.length)}\n`)
+    for (const name of scene.layers) {
+      const file = `${POLO.source}/${scene.dir}/${name}.png`
+      const b = await alphaBox(file)
+      const pad = 4
+      const crop = { x: Math.max(0, b.x0 - pad), y: Math.max(0, b.y0 - pad) }
+      crop.w = Math.min(1920, b.x1 + pad + 1) - crop.x
+      crop.h = Math.min(1080, b.y1 + pad + 1) - crop.y
+      const cut = await loadTrimmed(file, { crop, noTrim: true })
+      const out = await exportScaled(cut, 1, POLO.layerQuality)
+      await writeFile(`${dir}/${name}.webp`, out.buffer)
+      manifest.layers[name] = crop
+      total += out.buffer.length
+      process.stdout.write(`escenas/${id}/${name}: ${crop.w}×${crop.h} @ ${crop.x},${crop.y} · ${kb(out.buffer.length)}\n`)
+    }
+    await writeFile(`${dir}/manifest.json`, `${JSON.stringify(manifest, null, 1)}\n`)
+  }
+
+  await rm(`${POLO.out}/poses`, { recursive: true, force: true })
+  const posesManifest = {}
+  for (const [id, set] of Object.entries(POLO.poses)) {
+    const files = (await readdir(`${POLO.source}/${set.dir}`)).filter(file => file.endsWith('.png')).sort()
+    const boxes = []
+    for (const file of files) boxes.push(await alphaBox(`${POLO.source}/${set.dir}/${file}`))
+    const pad = 6
+    const x0 = Math.max(0, Math.min(...boxes.map(b => b.x0)) - pad)
+    const y0 = Math.max(0, Math.min(...boxes.map(b => b.y0)) - pad)
+    const x1 = Math.min(1023, Math.max(...boxes.map(b => b.x1)) + pad)
+    const y1 = Math.min(1023, Math.max(...boxes.map(b => b.y1)) + pad)
+    const crop = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }
+    await mkdir(`${POLO.out}/poses/${id}`, { recursive: true })
+    const entry = { box: crop, w: Math.round(crop.w * set.factor), h: Math.round(crop.h * set.factor), actions: {} }
+    for (const file of files) {
+      const name = file.replace(/\.png$/, '').replace(set.prefix, '').replaceAll('_', '-')
+      const cut = await loadTrimmed(`${POLO.source}/${set.dir}/${file}`, { crop, noTrim: true })
+      const out = await exportScaled(cut, set.factor, POLO.poseQuality)
+      await writeFile(`${POLO.out}/poses/${id}/${name}.webp`, out.buffer)
+      entry.actions[name] = [name]
+      total += out.buffer.length
+      process.stdout.write(`poses/${id}/${name}: ${out.width}×${out.height} · ${kb(out.buffer.length)}\n`)
+    }
+    posesManifest[id] = entry
+  }
+  await writeFile(`${POLO.out}/poses/manifest.json`, `${JSON.stringify(posesManifest, null, 1)}\n`)
+
+  await mkdir(POLO.mapa.out, { recursive: true })
+  const mapaManifest = {}
+  for (const [name, item] of Object.entries(POLO.mapa.items)) {
+    const file = `${POLO.source}/${item.file}`
+    let cut, at = { x: 0, y: 0 }
+    if (item.trimBox) {
+      const b = await alphaBox(file)
+      at = { x: b.x0, y: b.y0 }
+      cut = await loadTrimmed(file, { crop: { x: b.x0, y: b.y0, w: b.x1 - b.x0 + 1, h: b.y1 - b.y0 + 1 }, noTrim: true })
+    } else cut = await loadTrimmed(file, { noTrim: true })
+    const scale = item.width ? item.width / cut.width : 1
+    const out = await exportScaled(cut, scale, item.quality)
+    await writeFile(`${POLO.mapa.out}/${name}.webp`, out.buffer)
+    mapaManifest[name] = { x: at.x, y: at.y, w: cut.width, h: cut.height }
+    total += out.buffer.length
+    process.stdout.write(`donde-anda/${name}: ${out.width}×${out.height} · ${kb(out.buffer.length)}\n`)
+  }
+  await writeFile(`${POLO.mapa.out}/manifest.json`, `${JSON.stringify(mapaManifest, null, 1)}\n`)
+  process.stdout.write(`polo + donde-anda: ${kb(total)} en total\n`)
 }
 
 await browser.close()

@@ -3,6 +3,8 @@ import { NodoMark } from '../../../arcade/brand/NodoMark'
 import { play } from '../audio'
 import { Sprite } from '../../../arcade/anim/Sprite'
 import { duende, reno, santa } from '../cast'
+import { LINES } from '../narration'
+import { useLine } from '../score'
 import { Interior } from '../parts/Interior'
 import { Barrio, Garland, Moon, Sparkles, Stars } from '../parts/NightSky'
 import buzon from '../assets/art/buzon.webp'
@@ -46,8 +48,8 @@ export function NightBackdrop({ sleigh = false }: { sleigh?: boolean }) {
  * elegir personaje. Aparece solo al empezar una partida; "Escribir otra carta" no la repite.
  */
 const STORY = [
-  { id: 'casita', text: 'Muy lejos de acá, donde la nieve brilla de noche, hay una casita con una luz siempre encendida.' },
-  { id: 'espera', text: 'Adentro, Papá Noel espera cartas. Cada una le cuenta un deseo, una alegría o algo que alguien quiere compartir.' },
+  { id: 'casita', line: LINES.cuento1 },
+  { id: 'espera', line: LINES.cuento2 },
 ] as const
 
 /** Viñeta 1: la casa de Papá Noel (arte aprobado del pueblo, encuadrada en la puerta y las ventanas). */
@@ -74,6 +76,8 @@ export function Welcome({ onStart }: { onStart: () => void }) {
   const [story, setStory] = useState(false)
   const [page, setPage] = useState(0)
   const last = page === STORY.length - 1
+  // La voz de la viñeta (si está grabada) suena recién con el cuento abierto: siempre después de un toque.
+  useLine(STORY[page].line, story)
 
   return (
     <section className={`scene welcome${story ? ' is-story' : ''}`} aria-labelledby="welcome-title">
@@ -94,7 +98,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
           <div className="welcome-story">
             <figure key={STORY[page].id} className="welcome-story__page">
               {page === 0 ? <VignetteHouse /> : <VignetteWaiting />}
-              <figcaption className="welcome-story__line" aria-live="polite">{STORY[page].text}</figcaption>
+              <figcaption className="welcome-story__line" aria-live="polite">{STORY[page].line.text}</figcaption>
             </figure>
             <div className="welcome-story__dots" aria-hidden="true">
               {STORY.map((item, i) => <i key={item.id} className={i === page ? 'is-now' : ''} />)}

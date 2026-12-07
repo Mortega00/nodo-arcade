@@ -94,3 +94,29 @@ button.placed-sticker:active { cursor: grabbing; scale: 1.12; }
 .env-stage.is-above .fold { transform: translateY(26%) scale(.96); }
 .env-stage.is-inside .fold { transform: translateY(68%) scale(.94); transition-duration: .8s; }
 .env-stage.is-closed .fold { opacity: 0; }
+
+/* ---------- Firma: "Con mucho cariño, ______" (opcional) ---------- */
+.letter__sign { display: flex; flex-direction: column; align-items: flex-end; margin-top: 1cqw; }
+.letter__ask { font-size: 3.5cqw; font-weight: 600; color: #7a5a4a; line-height: 1.1; }
+.letter__ask small { font-size: 1em; font-weight: 450; opacity: .8; }
+.letter__sign .letter__bye { display: flex; align-items: baseline; gap: 1.6cqw; margin-top: .6cqw; font-size: 5.6cqw; }
+.letter__name {
+  width: 27cqw;
+  min-width: 0;
+  padding: 0 .8cqw;
+  border: 0;
+  border-bottom: .5cqw dashed #c9a98a;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  font-family: var(--hand);
+  font-size: max(16px, 1em);
+  line-height: 1.2;
+  color: #3b2a6b;
+}
+.letter__name::placeholder { color: #8a7a9b; opacity: .75; font-size: .82em; }
+.letter__name:focus { border-bottom-style: solid; border-bottom-color: var(--red); background: #fff8e8aa; border-radius: 1.4cqw 1.4cqw 0 0; }
+.letter__signed { color: #3b2a6b; }
+
+/* El remitente en el dorso del sobre: la firma del chico, con letra de mano. */
+.env__from { font-family: var(--hand); fill: #3b2a6b; }

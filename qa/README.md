@@ -1,3 +1,83 @@
+# Evidencia de QA: 7 de diciembre de 2026 (v0.9.0, oficina mágica y "¿Dónde anda Papá Noel?")
+
+Capturas en `qa/screenshots/carta/` (la oficina en los pasos de siempre) y `qa/screenshots/donde-anda/` (cerrado, portada, país, mapa, cada etapa, visitas; a 320, 390, 768 y 1440).
+
+- Comando: `npm run check`: lint, build, `test:smoke` (juego para adultos, 6 viewports), `test:carta` (4 viewports) y `test:donde-anda` (nuevo).
+- Catálogo (`tests/carta.mjs`, lobby):
+  - dos juegos con link (carta y mapa);
+  - ningún texto, link ni imagen del juego para adultos;
+  - las tarjetas "próximamente" no tienen botones.
+  - El bundle del inicio no contiene "bolas". `/hasta-las-bolas/` sigue funcionando por link directo (lo prueba `test:donde-anda`).
+- Carta, oficina:
+  - cada paso con la pose esperada de Papá Noel;
+  - **exactamente un sobre a la vista** en cada paso, y nunca las dos puertas a la vez;
+  - la lectura con el texto del chico;
+  - el mensaje final y el link a `/donde-anda/`.
+  - Con nombre (390 y 1440), sin nombre (320) y con algo que parece HTML (768).
+  - Variantes por fecha: 10/12, Nochebuena, Navidad y 2/1.
+  - Saludo mágico desde la carta vacía y desde `?saludo=1`.
+  - La marca anónima queda en `'1'` al llegar, y no se guarda ni la carta ni la firma.
+- Mapa (`tests/donde-anda.mjs`):
+  - **Lógica**:
+    - calendario: 16 fechas límite, el cambio de año y la hora argentina con el dispositivo en otra zona;
+    - recorrido de Nochebuena;
+    - proyección igual a la del script;
+    - países elegibles, sin Malvinas como país aparte ni la Antártida.
+  - **Cerrado sin la marca**, con la alternativa para familias. Se abre con la marca y sigue abierto al recargar.
+  - **País**:
+    - Argentina destacada;
+    - la búsqueda sin tildes ("mexico");
+    - Uruguay se marca (un solo contorno dorado), y su marcador queda a la vista después de centrar la cámara.
+  - **Cámara**: "Ver el mundo" y teclado (`+`, flechas).
+  - **Visitas**: las seis etapas con su novedad, jugadas hasta el final (cartas, regalos, estacionar, último regalo, parada de Nochebuena, siesta y después de Navidad con cuenta regresiva). Nochebuena cerca de Argentina.
+  - **Pantallas**: 320, 390, 768 y 1440 sin desborde; botones de 44 px o más; lo que hay que tocar queda dentro de la pantalla.
+  - **Tacto y movimiento reducido**: con movimiento reducido, la cámara no se desliza.
+  - **Privacidad**:
+    - `navigator.geolocation` y `permissions.query` espiados: 0 llamadas;
+    - ninguna petición a otros sitios;
+    - en el navegador solo queda la marca (más las preferencias de sonido), y el país no se guarda.
+  - Consola sin errores.
+- Peso medido en el build de producción, a 390, primera visita, sin caché:
+
+  | Página | Peso | Archivos |
+  | --- | --- | --- |
+  | Inicio | 371 KB | 10 |
+  | Carta | 918 KB | 23 |
+  | Mapa cerrado | 591 KB | 14 |
+  | Portada del mapa | 713 KB | 14 |
+
+  **Ningún PNG**: los 75 originales no se publican.
+- Arreglos que salieron de las pruebas:
+  - el saludo a tu país no pasaba nunca a la novedad del día (comparaba objetos que se rearman en cada render);
+  - en "Estacionar", a 390, el primer reno quedaba al borde de la pantalla, así que se recentró la cámara;
+  - la toma de afuera de la oficina quedaba invisible pero presente, y ahora se oculta del todo.
+
+Pendiente:
+- **No se probó en celulares físicos**: solo emulación en Chromium (Playwright), con viewport móvil y tacto.
+- No hay voces grabadas ni música propia (guion listo en `docs/CARTA-GUION-VOZ.md`).
+- No hubo pasada con lector de pantalla: se verificaron nombres accesibles, foco y teclado.
+- Las poses nuevas de Work se usan tal cual; Work recomienda una pasada de arte en manos y líneas.
+
+# Evidencia de QA: 5 de diciembre de 2026 (v0.8.0, firma, buzón mágico, narración y sonido)
+
+Capturas en `qa/screenshots/carta/` (las del buzón son `5a`, `5b` y `5c` a 390, y `5-buzon-reducido-390`).
+
+- Comando: `npm run check` (lint, build, `test:smoke` en 6 viewports y `test:carta` en 4). Pasó completo. En una primera corrida, `test:smoke` (juego 1, que no se tocó) falló una vez esperando que se quedara quieto el botón animado "Probá otra locura"; solo y en la corrida siguiente pasó.
+- Carta (`tests/carta.mjs`):
+  - Firma con nombre (390 y 1440: "Lupe"), sin nombre (320) y con algo que parece HTML (768: `<i>Tomi</i>` queda literal, sin crear elementos). Verifica el remitente del sobre, la frase de Papá Noel al recibirla, la frase final, que la firma se mantenga en "Escribir otra carta" y se borre en "Volver al inicio", y que no quede en `localStorage`/`sessionStorage`.
+  - Buzón (nena, 390): cuenta los sobres visibles en cada paso (1 al llegar, 1 al estirarse, 1 entrando por la ranura, 0 adentro y 1 al salir volando). Mide el traspaso puño → ranura (menos del 8 % del alto del chico) y comprueba que el chico ya no tiene el sobre mientras entra.
+  - Viaje: Pausa congela la toma (el subtítulo no cambia en 4,5 s) y Seguir continúa. Subtítulos nuevos en cada toma.
+  - Sonido: antes del primer toque no hay contexto de audio. Después, la música y el sonido general se apagan por separado (con todo silenciado, la música no se puede prender) y no hay voz sin archivos de voz. Los subtítulos siguen con el sonido apagado.
+  - Teclado (firma con Enter, sin cambiar de escena), movimiento reducido (buzón en postales, final con el nombre) y tacto: la firma recibe el foco, queda a la vista y su letra es de 16 px o más.
+  - Sin peticiones a otros sitios en todo el recorrido.
+- Revisión visual: buzón en láminas por tiempo con el nene a 390 y la nena a 1440 (caminata, saludo, puño en la ranura, entrada, brillo, campanita, despegue); firma a 320 y 390; sobre "De: Lupe"; finales con y sin nombre.
+
+Pendiente:
+- No se probó en celulares físicos (solo emulación en Chromium). El teclado virtual no se puede emular: se verificó foco, visibilidad del campo y tamaño de letra.
+- No hay voces grabadas: el camino de reproducción de voz (archivo, ducking, corte al cambiar de escena) está hecho pero no se escuchó con archivos reales.
+- La música sintetizada se revisó por estado (`__cartaAudio`), no escuchándola en un celular.
+- No hubo pasada con lector de pantalla.
+
 # Evidencia de QA: 5 de diciembre de 2026 (v0.7.0, auditoría de Work)
 
 Capturas en `qa/auditoria-work/` (antes y después a 1600 × 883, láminas por beat a 1440, recepción del sobre cuadro por cuadro, trineo A/B/C y cuento).

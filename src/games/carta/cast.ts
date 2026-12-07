@@ -181,6 +181,7 @@ export type KidId = 'nene' | 'nena'
 export type KidState =
   | 'idle' | 'chosen' | 'ready' | 'write' | 'think' | 'yay'
   | 'show' | 'fold' | 'envelope' | 'party' | 'proud' | 'sky' | 'final'
+  | 'walk' | 'reach'
 
 type Grip = { anchor: Anchor; front: string[] }
 /** Dónde lleva el sobre del juego cada chico: metiéndole la carta, en el puño del festejo y saludando. */
@@ -215,6 +216,12 @@ function kid(id: KidId, pencil: Anchor, grips: KidGrips): Character<KidState> {
       // El sobre ya salió volando: lo sigue con la mirada.
       sky: hold('mirando-cielo', 'sway'),
       final: hold('feliz-final', 'breathe'),
+      // Al buzón. PROVISIONAL: el pack no trae caminata ni "meter la carta en la ranura".
+      // Caminar: la pose parada con el sobre en la mano (saludando al buzón) con un rebote de paso.
+      walk: { ...hold('saludando', 'bob'), provisional: 'ciclo de caminata con el sobre en la mano (4 cuadros)' },
+      // Estirarse hasta la ranura: la pose del salto con el brazo en alto (el sobre en el puño), quieta, para
+      // que la mano coincida exacto con la ranura (la escena mueve al chico entero en el saltito).
+      reach: { ...hold(chosen, 'none'), provisional: 'en puntas de pie, metiendo la carta en la ranura (3 cuadros)' },
     },
     transitions: {
       // Elegido: un "pop" de anticipación antes del saltito.

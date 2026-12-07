@@ -4,22 +4,24 @@ import { PACE_KIDS, readingMs } from '../../../arcade/dialogue'
 import { useReducedMotion, useTimeline } from '../../../arcade/motion'
 import { play, type Sound } from '../audio'
 import { kids, type KidId, type KidState } from '../cast'
-import type { Letter } from '../letter'
+import { signatureName, type Letter } from '../letter'
+import { LINES } from '../narration'
 import { Burst } from '../parts/Burst'
 import { Desk } from '../parts/Desk'
 import { ClosedEnvelope, EnvelopeBody, EnvelopeFlap, EnvelopeSeal, OpenEnvelope } from '../parts/EnvelopeArt'
 import { LetterPaper } from '../parts/LetterPaper'
-import { StarTrail } from '../parts/StarTrail'
+import { useLine } from '../score'
 
 /*
  * Ensobrado, en montaje de "acción continua" (match on action):
  *   PLANO GENERAL — el chico, con sus poses dibujadas, da el último trazo, muestra la carta y empieza a doblarla;
  *   PLANO DETALLE — la cámara entra a la carta real (la del chico, con su texto y sus stickers) y se ve
  *                   el plegado; vuelve al chico que la mete en el sobre; detalle de la solapa y el sello;
- *   PLANO GENERAL — festeja y se queda saludando con el sobre en la mano.
+ *   PLANO GENERAL — festeja (se levanta de un salto) y se queda parado con el sobre en la mano.
  * Nunca hay dos cartas ni dos sobres en pantalla: en el general la carta es la que dibujó el pack en sus
- * manos; el sobre es siempre el del juego (en la mano, por las anclas de cada pose). Al mandarla, ese mismo
- * sobre sale de su mano y el chico lo sigue con la mirada ("mirando al cielo").
+ * manos; el sobre es siempre el del juego (en la mano, por las anclas de cada pose). Con "¡Llevarla al buzón!"
+ * el chico sale caminando por la derecha con ese mismo sobre, y entra por la izquierda en la escena del buzón
+ * (misma dirección de pantalla: el viaje sigue de izquierda a derecha).
  *
  * Pasos del detalle (cada uno suma una clase y el CSS anima):
  *   lift → se levanta · fold-1 → se dobla el tercio de abajo · fold-2 → el de arriba
@@ -49,7 +51,8 @@ const beats: Beat[] = [
 const sounds: Partial<Record<Step | KidState, Sound>> = {
   show: 'pick', 'fold-1': 'fold', 'fold-2': 'fold', inside: 'fold', closed: 'tap', sealed: 'seal', sparkle: 'sparkle', party: 'bells',
 }
-const FLY_MS = 950
+/** Lo que tarda en salir caminando de cuadro con el sobre (después empieza la escena del buzón). */
+const EXIT_MS = 1100
 
 type Props = { kid: KidId; letter: Letter; onSend: () => void; onEdit: () => void }
 
@@ -73,16 +76,18 @@ export function EnvelopeScene({ kid, letter, onSend, onEdit }: Props) {
   // Los pasos del detalle se acumulan aunque la cámara esté en el chico: el estado de la carta sigue.
   const reachedSteps = done ? [...steps] : beats.slice(0, beat + 1).flatMap(b => (b.step ? [b.step] : []))
   const classes = reachedSteps.map(step => `is-${step}`).join(' ')
-  const kidState: KidState = sending ? 'sky' : done ? 'proud' : beat < 0 ? 'write' : (beats.slice(0, beat + 1).reverse().find(b => b.kid)?.kid ?? 'write')
-  const say = done ? (sending ? '¡Chau, cartita!' : '¡Lista para viajar!') : current.kid ? current.say : null
+  const kidState: KidState = sending ? 'walk' : done ? 'proud' : beat < 0 ? 'write' : (beats.slice(0, beat + 1).reverse().find(b => b.kid)?.kid ?? 'write')
+  const say = done ? (sending ? '¡Vamos al buzón!' : '¡Lista para el buzón!') : current.kid ? current.say : null
+  const name = signatureName(letter)
+  useLine(done ? LINES.sobreListo : null)
 
-  // UN solo sobre, el del juego (el mismo del detalle y del viaje), en la mano del chico: abierto mientras mete
-  // la carta, cerrado y sellado en el puño del festejo y en el saludo, y de ahí sale volando. Tapa el sobre
-  // que traen dibujado las poses; los dedos de cada pose van por delante (Sprite `held`, anclas en cast.ts).
+  // UN solo sobre, el del juego (el mismo del detalle, del buzón y del viaje), en la mano del chico: abierto
+  // mientras mete la carta, cerrado y sellado en el puño del festejo y en la mano cuando se va caminando.
+  // Tapa el sobre que traen dibujado las poses; los dedos de cada pose van por delante (Sprite `held`).
   const hasEnvelope = reachedSteps.includes('show-env') || done
   const envelope = {
     anchor: 'sobre',
-    className: `kid-env${sending ? ' is-flying' : ''}`,
+    className: 'kid-env',
     hidden: !hasEnvelope,
     children: kidState === 'envelope' ? <OpenEnvelope flap={false} /> : <ClosedEnvelope />,
   }
@@ -90,17 +95,18 @@ export function EnvelopeScene({ kid, letter, onSend, onEdit }: Props) {
   const send = () => {
     if (reduced) { onSend(); return }
     setSending(true)
-    window.setTimeout(onSend, FLY_MS)
+    window.setTimeout(onSend, EXIT_MS)
   }
 
   return (
     <section className={`scene envelope-scene shot-${shot}${sending ? ' is-sending' : ''}`} aria-labelledby="env-title">
       <Desk />
       <h2 id="env-title" className="scene-title scene-title--desk">{done ? '¡Tu carta está lista para viajar!' : 'Preparando tu sobre…'}</h2>
+      {done && <p className="scene-sub" aria-live="polite">{LINES.sobreListo.text}</p>}
 
       {/* Plano general: el chico y su carta (dibujada en sus manos por el pack). */}
       <div className="env-wide" aria-hidden="true">
-        <div className="env-wide__kid" style={{ '--aspect': kids[kid].aspect } as CSSProperties}>
+        <div className={`env-wide__kid${sending ? ' is-leaving' : ''}`} style={{ '--aspect': kids[kid].aspect, '--exit-ms': `${EXIT_MS}ms` } as CSSProperties}>
           {say && <p key={say} className="bubble env-wide__say">{say}</p>}
           <Sprite character={kids[kid]} state={kidState} held={envelope} />
           {beat >= 0 && current.kid === 'party' && !done && <Burst count={16} spread={160} className="env-wide__burst" />}
@@ -115,7 +121,7 @@ export function EnvelopeScene({ kid, letter, onSend, onEdit }: Props) {
               <EnvelopeFlap inside />
               <EnvelopeFlap />
             </span>
-            <EnvelopeBody />
+            <EnvelopeBody from={name} />
             <EnvelopeSeal />
             {reachedSteps.includes('sealed') && !done && <Burst count={18} spread={150} className="env-stage__burst" />}
           </div>
@@ -136,10 +142,8 @@ export function EnvelopeScene({ kid, letter, onSend, onEdit }: Props) {
         </div>
       </div>
 
-      {sending && <StarTrail selector=".envelope-scene .kid-env" />}
-
       <div className={`env-actions${done && !sending ? ' is-on' : ''}`}>
-        <button className="btn btn--gold btn--big" onClick={send} disabled={!done || sending}>¡Mandar al Polo Norte!</button>
+        <button className="btn btn--gold btn--big" onClick={send} disabled={!done || sending}>¡Llevarla al buzón!</button>
         <button className="btn btn--ghost" onClick={onEdit} disabled={!done || sending}>Quiero cambiar algo</button>
       </div>
     </section>

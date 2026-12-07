@@ -1,6 +1,6 @@
-import { useRef, type PointerEvent } from 'react'
+import { useId, useRef, type PointerEvent } from 'react'
 import paper from '../assets/art/carta.webp'
-import { MAX_CHARS, stickerNames, type Letter } from '../letter'
+import { cleanSignature, MAX_CHARS, MAX_SIGNATURE, signatureName, stickerNames, type Letter } from '../letter'
 import { Sticker } from './Sticker'
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
 }
 
 /**
- * La carta: papel ilustrado + "Querido Papá Noel" + lo que escribió el chico + stickers.
+ * La carta: papel ilustrado + "Querido Papá Noel" + lo que escribió el chico + firma (opcional) + stickers.
  * La misma pieza se usa editable (escritorio) y quieta (sobre, casa de Papá Noel), así lo que
  * se ve doblarse y llegar es exactamente lo que se escribió.
  */
@@ -20,6 +20,8 @@ export function LetterPaper({ letter, onChange, onTyping, className = '' }: Prop
   const paperRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: number; startX: number; startY: number; moved: boolean } | null>(null)
   const editable = Boolean(onChange)
+  const signId = useId()
+  const name = signatureName(letter)
 
   const onStickerDown = (event: PointerEvent, id: number) => {
     if (!onChange) return
@@ -54,7 +56,7 @@ export function LetterPaper({ letter, onChange, onTyping, className = '' }: Prop
             className="letter__text"
             value={letter.text}
             maxLength={MAX_CHARS}
-            placeholder="Este año me porté… y para Navidad me gustaría…"
+            placeholder={'Esta Navidad me gustaría contarte…\nMi deseo es…'}
             aria-label="Tu carta para Papá Noel"
             spellCheck={false}
             autoComplete="off"
@@ -63,7 +65,42 @@ export function LetterPaper({ letter, onChange, onTyping, className = '' }: Prop
         ) : (
           <p className="letter__text">{letter.text}</p>
         )}
-        <p className="letter__bye">¡Con mucho cariño!<span aria-hidden="true"> ♥</span></p>
+        {/*
+          Firma: "Con mucho cariño, ______". Opcional: un nombre de pila o un apodo corto. Se muestra siempre
+          como texto. Sin firma, la carta cierra igual ("¡Con mucho cariño!").
+        */}
+        {editable ? (
+          <div className="letter__sign">
+            <label className="letter__ask" htmlFor={signId}>¿Cómo querés firmar tu cartita? <small>(si querés)</small></label>
+            <p className="letter__bye">
+              <span>Con mucho cariño,</span>
+              <input
+                id={signId}
+                className="letter__name"
+                type="text"
+                name="firma-carta"
+                value={letter.signature}
+                maxLength={MAX_SIGNATURE}
+                placeholder="tu nombre"
+                autoComplete="off"
+                autoCapitalize="words"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="done"
+                aria-describedby={signId + "-hint"}
+                onChange={event => onChange?.({ ...letter, signature: cleanSignature(event.target.value) })}
+                onKeyDown={event => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur() }}
+              />
+              <span aria-hidden="true"> ♥</span>
+            </p>
+            <span id={signId + "-hint"} className="sr-only">Solo tu nombre de pila o un apodo. No hace falta apellido. Podés dejarlo vacío.</span>
+          </div>
+        ) : (
+          <p className="letter__bye">
+            {name ? <>Con mucho cariño, <span className="letter__signed">{name}</span></> : '¡Con mucho cariño!'}
+            <span aria-hidden="true"> ♥</span>
+          </p>
+        )}
       </div>
       <div className="letter__stickers">
         {letter.stickers.map(sticker => (

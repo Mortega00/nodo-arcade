@@ -1,0 +1,59 @@
+{
+ "papa": {
+  "box": {
+   "x": 142,
+   "y": 30,
+   "w": 740,
+   "h": 950
+  },
+  "w": 617,
+  "h": 792,
+  "actions": {
+   "preparando-regalos": [
+    "preparando-regalos"
+   ],
+   "senalando-mapa": [
+    "senalando-mapa"
+   ],
+   "sentado-escritorio": [
+    "sentado-escritorio"
+   ]
+  }
+ },
+ "duende": {
+  "box": {
+   "x": 199,
+   "y": 30,
+   "w": 627,
+   "h": 947
+  },
+  "w": 344,
+  "h": 519,
+  "actions": {
+   "clasificando-cartas": [
+    "clasificando-cartas"
+   ],
+   "pila-sobres": [
+    "pila-sobres"
+   ]
+  }
+ },
+ "reno": {
+  "box": {
+   "x": 164,
+   "y": 32,
+   "w": 696,
+   "h": 946
+  },
+  "w": 355,
+  "h": 483,
+  "actions": {
+   "descansando": [
+    "descansando"
+   ],
+   "mirando-mapa": [
+    "mirando-mapa"
+   ]
+  }
+ }
+}

@@ -281,26 +281,23 @@
 
 .star-trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
 
-.journey__caption {
+/* Subtítulo del viaje: el estilo general está en .caption (mailbox.css); acá, solo su lugar. */
+.journey__caption { z-index: 30; }
+/* Saltar y pausar, arriba a la izquierda (lejos de la carta, que vuela por el centro). */
+.journey__controls {
   position: absolute;
-  left: 50%;
-  bottom: max(26px, env(safe-area-inset-bottom));
+  left: 12px;
+  top: max(12px, env(safe-area-inset-top));
   z-index: 30;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  margin: 0;
-  padding: .5em 1.1em;
-  translate: -50% 0;
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  background: #fff5e3f2;
-  color: var(--ink);
-  font-weight: 600;
-  font-size: clamp(1rem, 4.4vw, 1.3rem);
-  text-align: center;
-  box-shadow: 0 4px 0 var(--ink);
-  animation: bubble-in .45s cubic-bezier(.3, 1.5, .5, 1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: calc(100% - 140px);
 }
+.journey__controls .journey__skip { position: static; }
+.journey__pause { min-height: 44px; font-size: .95rem; padding: .3em 1em; background: #0b163877; }
+/* En pausa se congela todo: tomas, carta, nieve (la partitura también se detiene, ver useScore). */
+.journey.is-paused *, .journey.is-paused *::before, .journey.is-paused *::after { animation-play-state: paused !important; }
 .journey__skip {
   position: absolute;
   left: 12px;

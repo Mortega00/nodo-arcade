@@ -1,0 +1,108 @@
+{
+ "w": 1920,
+ "h": 1080,
+ "layers": {
+  "ventana-izquierda": {
+   "x": 239,
+   "y": 331,
+   "w": 382,
+   "h": 428
+  },
+  "ventana-derecha": {
+   "x": 1319,
+   "y": 331,
+   "w": 382,
+   "h": 428
+  },
+  "puerta-cerrada": {
+   "x": 786,
+   "y": 362,
+   "w": 354,
+   "h": 365
+  },
+  "puerta-abierta": {
+   "x": 786,
+   "y": 358,
+   "w": 354,
+   "h": 373
+  },
+  "estanteria-izquierda": {
+   "x": 23,
+   "y": 436,
+   "w": 338,
+   "h": 414
+  },
+  "estanteria-derecha": {
+   "x": 1608,
+   "y": 460,
+   "w": 300,
+   "h": 366
+  },
+  "guirnalda-luces": {
+   "x": 608,
+   "y": 107,
+   "w": 694,
+   "h": 232
+  },
+  "lampara-izquierda": {
+   "x": 129,
+   "y": 262,
+   "w": 156,
+   "h": 186
+  },
+  "lampara-derecha": {
+   "x": 1642,
+   "y": 262,
+   "w": 156,
+   "h": 186
+  },
+  "arbol": {
+   "x": 1518,
+   "y": 576,
+   "w": 323,
+   "h": 444
+  },
+  "sacos-cartas": {
+   "x": 132,
+   "y": 793,
+   "w": 296,
+   "h": 221
+  },
+  "duende-clasificando": {
+   "x": 1397,
+   "y": 679,
+   "w": 131,
+   "h": 233
+  },
+  "mesa-clasificacion": {
+   "x": 1232,
+   "y": 801,
+   "w": 396,
+   "h": 186
+  },
+  "papa-sentado": {
+   "x": 863,
+   "y": 600,
+   "w": 190,
+   "h": 309
+  },
+  "escritorio": {
+   "x": 693,
+   "y": 759,
+   "w": 499,
+   "h": 243
+  },
+  "adorno-delantero": {
+   "x": 749,
+   "y": 977,
+   "w": 392,
+   "h": 103
+  },
+  "sobres-volando": {
+   "x": 393,
+   "y": 358,
+   "w": 319,
+   "h": 213
+  }
+ }
+}

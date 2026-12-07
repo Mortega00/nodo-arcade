@@ -8,19 +8,23 @@ Experiencia para chicos y familias: elegir un compañero, escribir la carta, ens
 - **Papá Noel, nene y nena:** pack **"poses tiernas"** (`art/source/carta/poses-tiernas/`), los diseños aprobados finales. Reemplazan a las versiones anteriores, que tenían una cara pícara (los chicos) o preocupada (Papá Noel), con la energía del juego 1.
 - **Duende y reno:** ciclos de la **revisión 1** (`art/source/carta/poses/`). Tienen el mismo diseño aprobado que en el pack tierno, que les suma poses sueltas.
 
+**v0.8.0: un cuento interactivo.** Firma opcional (solo nombre o apodo), **escena del buzón mágico** (el chico lleva el sobre y lo mete por la ranura; el buzón se ilumina y la carta sale volando), narración reescrita como un cuento único con subtítulos grandes, sistema de voz (narradora y Papá Noel, archivos opcionales) y música navideña suave con su propio botón. Detalle en [v0.8.0](#v080-firma-buzón-mágico-narración-y-sonido) y guion de voz en [CARTA-GUION-VOZ.md](CARTA-GUION-VOZ.md).
+
+**v0.9.0: la oficina mágica de correspondencia.** La casa se reemplazó por la oficina de Papá Noel, armada con las capas de Work. Al llegar, la carta abre el juego "¿Dónde anda Papá Noel?" ([DONDE-ANDA.md](DONDE-ANDA.md)). Las familias que no quieren escribir tienen un **saludo mágico**. El mensaje final cambia según la fecha. Detalle en [v0.9.0](#v090-oficina-mágica-desbloqueo-y-saludo-mágico).
+
 ## Escenas
 
 | # | Escena | Archivo | Qué pasa |
 | --- | --- | --- | --- |
 | 1 | Bienvenida (START) | `scenes/Welcome.tsx` | Cielo, guirnalda, barrio y **luna en el tercio superior derecho**. El trineo cruza en un ciclo de tres pasadas (abajo). Un reno parpadea y **el duende se asoma** detrás del buzón. Título + "Empezar". Al tocarlo, **cuento en dos viñetas**: (1) la casita encendida del Polo Norte (arte aprobado del pueblo) — "Muy lejos de acá, donde la nieve brilla de noche, hay una casita con una luz siempre encendida."; (2) Papá Noel esperando en su sala (pose "espera" del pack tierno) — "Adentro, Papá Noel espera cartas. Cada una le cuenta un deseo, una alegría o algo que alguien quiere compartir.". Cada viñeta espera "Siguiente"; "Saltar cuento" va directo a elegir; al final, "¡Escribir mi carta!". "Escribir otra carta" no lo repite |
 | 2 | Elegir personaje | `scenes/Choose.tsx` | Nene y nena tiernos, de pie. Al elegir, un "pop" de anticipación y **¡elegido!** (salto con los puños arriba) con estrellitas; el otro se atenúa |
-| 3 | Escribir | `scenes/Write.tsx` | El chico **sentado en el borde de la carta grande, escribiendo** en su hoja. Mientras se tipea, el lápiz traza. Si nadie hace nada, **piensa**. Con una idea, escribe y dice "¡Mirá vos qué hermoso deseo!". Con un sticker, da un rebotecito |
+| 3 | Escribir | `scenes/Write.tsx` | El chico **sentado en el borde de la carta grande, escribiendo** en su hoja. Mientras se tipea, el lápiz traza. Si nadie hace nada, **piensa**. Comienzos sugeridos ("Para empezar": "Esta Navidad me gustaría contarte que…", "Mi deseo es…", "Este año aprendí…", "Te quiero dar las gracias por…") e ideas de deseos, o escritura libre. Al pie, **firma opcional**: "¿Cómo querés firmar tu cartita?" → "Con mucho cariño, ____". Con un sticker, da un rebotecito |
 | 4 | Ensobrado | `scenes/EnvelopeScene.tsx` | Montaje en continuidad: último trazo → **muestra la carta** ("¡Terminé!") → **la dobla** → detalle del plegado real → **la mete en el sobre** → detalle de solapa y sello → **¡festejo!** → queda **saludando con el sobre** |
-| 5 | Enviar | `scenes/EnvelopeScene.tsx` | El sobre sale volando de su mano y el chico **lo sigue con la mirada** |
+| 5 | Buzón mágico | `scenes/Mailbox.tsx` | "¡Llevarla al buzón!": el chico sale caminando con el sobre → entra caminando a la vereda nevada → saluda al buzón → se estira y **mete el sobre por la ranura** → lo suelta → el buzón brilla, suena la campanita, suben estrellas → **la misma carta sale por arriba** y la cámara la sigue al cielo. Ver abajo |
 | 6 | Viaje | `scenes/Journey.tsx` | Despegue → la ciudad se aleja → el planeta → zoom al Polo Norte, con un reno cruzando volando |
 | 7 | Ciudad de las Luces | `scenes/Journey.tsx` | Vista desde arriba y bajada a la puerta. En la plaza: un duende camina, otro corre con una carta y un reno trota. Ventanas que titilan, humo, nieve en dos planos |
-| 8 | Casa de Papá Noel | `scenes/House.tsx` | Ver la secuencia abajo |
-| 9 | Final | `scenes/House.tsx` | "¡Tu carta llegó al Polo Norte!" y el mensaje de Papá Noel. Él con **las manos en el corazón**, los duendes saludando y **el chico feliz** parado sobre la tarjeta. Botones "Escribir otra carta" y "Volver al inicio" |
+| 8 | Oficina mágica de correspondencia | `scenes/House.tsx` | Ver la secuencia abajo |
+| 9 | Final | `scenes/House.tsx` | "¡Tu cartita llegó al Polo Norte!" (o "¡Tu saludo llegó…") con la frase de Papá Noel, el botón **"¡Quiero ver dónde anda Papá Noel!"** (`/donde-anda/`), "Escribir otra carta" y "Volver al inicio". Nota para las familias: nada sale del dispositivo; solo queda una marca anónima para abrir el mapa |
 
 **Trineo de la bienvenida** (`.sleigh-pass` / `.sleigh-wave` en `styles/scenes.css`): ciclo de 42 s con tres pasadas, siempre de izquierda a derecha. Entra entero desde afuera, sale entero por la derecha y espera fuera de cuadro entre pasadas (nunca aparece ni desaparece a la vista).
 - **A** · vuelo tranquilo, en leve diagonal.
@@ -29,25 +33,26 @@ Experiencia para chicos y familias: elegir un compañero, escribir la carta, ens
 
 Cruza por la franja de cielo libre entre el botón y el elenco, nunca por detrás del título. Son dos animaciones de `transform` (sin JS por cuadro). Con movimiento reducido, el trineo queda quieto en el cielo y el regalo no aparece.
 
-En la casa, Papá Noel espera y, cuando aparece el sobre (pasos de `House.tsx`):
-1. `enter` · espera;
-2. `notice` · **lo ve venir, todavía quieto**: la puerta (fuera de cuadro, a la derecha; la misma por la que entró la cámara en la toma exterior) deja entrar una franja de luz cálida, el sobre aparece en ese borde y Papá Noel pregunta "¿Y eso? ¿Viene para acá?";
-3. `look` · **recién ahí estira la mano**: el sobre baja en arco y **frena en el último 20 %** del recorrido, justo donde está la palma. El punto de partida se mide en pantalla (borde derecho → mano), no se adivina;
-4. `catch` · **contacto**: el sobre se aplasta en la mano, todavía en la pose "recibiendo";
-5. `grab` · **lo agarra** sorprendido: "¡Una carta para mí!";
-6. `hold` · **lo sostiene** contra el pecho, con los pulgares por encima;
-7. `open` · **lo abre**: el mismo sobre, ahora con la solapa levantada;
-8. `extract` · **saca la hoja**: la hoja asoma por la boca del sobre abierto y sube;
-9. `read` · **la lee en voz alta**: recién ahora la pose de lectura (la hoja en la mano) y el globo con lo que escribió el chico;
-10. `smile` · **se emociona**: "¡Mirá vos qué hermoso deseo!";
-11. `cheer` · **se pone feliz**: "¡Jo, jo, jo! ¡Qué alegría recibir tu carta!";
-12. `wave` · **saluda**: "¡Gracias por escribirme!".
+En la oficina (pasos de `House.tsx`, cada uno con su toma de cámara):
+1. `afuera` · **la oficina** por fuera (edificio de Work): la carta vuela hasta la puerta y la cámara se acerca. "Tu carta llegó a la oficina mágica de correspondencia.";
+2. `oficina` · adentro: mesas, sacos de cartas, sobres volando;
+3. `duende` · **un duende clasificando** (pose nueva de Work): "¡Che, mirá cuántas cartas llegaron hoy!";
+4. `papa` · **Papá Noel trabajando**, sentado al escritorio (pose nueva): "Mmm… esta va para el taller, esta para los renos…";
+5. `puerta` · **la carta llega desde afuera**: se abre la puerta (nunca se ven las dos puertas a la vez) y entra UN sobre con estela;
+6. `ve` · **la detecta** y se para detrás del escritorio: "¡Oh! ¿Qué es esa lucecita que viene para acá?";
+7. `mira` · **la sigue con la mirada** mientras el sobre da una vuelta;
+8. `estira` · **extiende los brazos**;
+9. `atrapa` · **la recibe**: el sobre suelto pasa a ser el sobre que lleva el motor, en la misma posición de la mano;
+10. `sostiene` · **la sostiene** (agarrando y después contra el pecho): "¡Jo, jo, jo! ¡Pero qué alegría! ¡Una cartita para mí!" (o con el nombre, o "¡Me llegó un saludo mágico!");
+11. `abre` · **la abre** (el mismo sobre, con la solapa levantada);
+12. `saca` · **saca la hoja** del sobre;
+13. `lee` · **la lee**: «Querido Papá Noel: …» con lo que escribió el chico;
+14. `sonrie` y `festeja` · **se emociona** ("¡Qué hermoso que me hayas escrito!…") y cuenta qué están preparando según la fecha;
+15. `habla` · **le habla al jugador**: "Y mientras tanto, ¿querés descubrir por dónde anda mi trineo? ¡Te mando un abrazo navideño enorme!".
 
-Cada paso dura lo que tarda su acción o lo que tarda en leerse su frase a ritmo infantil (`PACE_KIDS` en `src/arcade/dialogue.ts`), lo que sea más largo. "Saltar al final" (arriba a la izquierda) va directo a la tarjeta final.
+Mientras tanto, el duende festeja con las poses de la carta. Cada paso dura lo que tarda su acción o lo que tarda en leerse su frase a ritmo infantil (`PACE_KIDS` en `src/arcade/dialogue.ts`), lo que sea más largo. Hay **Pausa** y "Saltar al final". Papá Noel no promete regalos ni opina sobre lo que se pidió.
 
-Mientras tanto, un duende entra caminando y los duendes y el reno reaccionan.
-
-Todo está en `App.tsx`: una máquina de escenas simple (`bienvenida → elegir → escribir → sobre → viaje → casa`). Las secuencias con tiempo son **partituras**: una lista de duraciones (`useTimeline`) que cambia el estado de cada personaje y activa clases CSS paso a paso.
+Todo está en `App.tsx`: una máquina de escenas simple (`bienvenida → elegir → escribir → sobre → buzon → viaje → casa`). Las secuencias con tiempo son **partituras**: una lista de duraciones (`useTimeline`) que cambia el estado de cada personaje y activa clases CSS paso a paso.
 
 ### Cómo probar cada escena
 
@@ -56,12 +61,18 @@ Todo está en `App.tsx`: una máquina de escenas simple (`bienvenida → elegir 
 | `/carta/` | Bienvenida (el trineo arranca a los 1,2 s; pasadas A, B y C en un ciclo de 42 s) |
 | `?escena=elegir` | Elegir personaje |
 | `?escena=escribir&chico=nene` | Escritura. Tipear: escribe. Esperar 7 s: piensa. Tocar una idea: la escribe. Pegar un sticker: rebota |
-| `?escena=sobre&chico=nena` | Ensobrado completo (~13 s) con una carta de ejemplo; "¡Mandar al Polo Norte!" muestra el envío |
+| `?escena=sobre&chico=nena` | Ensobrado completo (~13 s) con una carta de ejemplo; "¡Llevarla al buzón!" lleva al buzón |
+| `?escena=buzon&chico=nene` | Buzón mágico (~16 s): caminata, ranura, magia y despegue. "Saltar" va al viaje |
+| `&firma=Tomi` (sumado a `sobre`, `casa`…) | La carta de ejemplo firmada: "De: Tomi" en el sobre, Papá Noel la nombra |
 | `?escena=viaje` · `&toma=tierra` · `&toma=polo` · `&toma=aldea` | Viaje entero o desde una toma |
-| `?escena=casa&chico=nene` | Casa de Papá Noel y final (~27 s) |
+| `?escena=casa&chico=nene` | Oficina mágica y final |
+| `?escena=casa&paso=festeja` | La oficina desde un paso (`afuera`, `duende`, `puerta`, `atrapa`, `lee`, `festeja`, `habla`…) |
+| `&fecha=2026-12-24T22:00` (sumado a `casa`) | Simula la fecha (hora argentina) para las variantes del mensaje: antes de Nochebuena, Nochebuena, Navidad y después |
+| `?saludo=1` | Llega a elegir personaje con el **saludo mágico** ya escrito (el link para familias del mapa cerrado) |
+| `?escena=casa&carta=saludo` | La oficina con el saludo mágico |
 | `?debug=anim` (sumado a cualquiera) | Sobre cada personaje: su estado y, en naranja, si el clip es provisional |
 
-Con `prefers-reduced-motion`: los personajes quedan quietos en su pose, el ensobrado arranca listo (el chico saludando con el sobre), el viaje son cinco postales y la casa abre en el final.
+Con `prefers-reduced-motion`: los personajes quedan quietos en su pose, el ensobrado arranca listo (el chico saludando con el sobre), el viaje son cinco postales y la oficina abre en el final.
 
 ## Continuidad de la carta: un solo sobre
 
@@ -71,16 +82,18 @@ Ahora el sobre es **un solo objeto que lleva el motor** (`held` en `<Sprite>`):
 - Cada pose declara dónde va el objeto (ancla `sobre`: posición, ancho y giro, en `cast.ts`). Al cambiar de pose, el sobre **viaja** de un ancla a la otra con una transición de 0,32 s, no salta.
 - Cada pose declara también sus **dedos delanteros** (`front`): polígonos que se recortan de la misma imagen y se dibujan **encima** del sobre. Así el pulgar de Papá Noel o el puño del chico lo agarran de verdad.
 - El sobre dibujado en el arte queda tapado por el del juego (las anclas lo cubren), así que en todo el recorrido se ve **el mismo diseño**: crema, solapa roja, sello de estrella.
-- Recorrido completo: el chico lo muestra abierto mientras mete la carta → lo cierra y festeja con el sobre en el puño → saluda con él → **sale volando de su mano** (`.kid-env.is-flying`) → viaje → entra por la puerta de la casa (`.house-env.is-coming`, con la luz que entra) → baja en arco y frena (`.is-arriving`) → **contacto en la palma** de Papá Noel (`is-caught`) → agarrar → sostener → abrir (`OpenEnvelope`) → **la hoja sale del sobre** (`OpenEnvelope sheet`) → pose de lectura.
+- Recorrido completo: el chico lo muestra abierto mientras mete la carta → lo cierra y festeja con el sobre en el puño → saluda con él → **se lo lleva caminando al buzón** → en el puño en alto, **entra por la ranura** (`.mb-slot__env`) → la misma carta sale volando por arriba del buzón (`.mb-flyer`) → viaje → entra por la puerta de la casa (`.house-env.is-coming`, con la luz que entra) → baja en arco y frena (`.is-arriving`) → **contacto en la palma** de Papá Noel (`is-caught`) → agarrar → sostener → abrir (`OpenEnvelope`) → **la hoja sale del sobre** (`OpenEnvelope sheet`) → pose de lectura.
 - Se comprobó cuadro por cuadro (cada 250 ms, a 390 y 1440) que hay **un solo sobre** en todo el recorrido: el test lo cuenta en cada paso de la casa. Ver `qa/auditoria-work/carta-recepcion-*.jpg` y `carta-hoja-sale-del-sobre.jpg`.
 - Para que el sobre pueda verse antes de que Papá Noel estire la mano, `held` acepta `from`: el ancla de otra pose, que se usa si la pose actual no tiene ancla.
 
 ## Privacidad
 
-- No se pide nombre, dirección, email ni ningún dato personal.
-- La carta vive solo en la memoria de la pestaña (estado de React). No se guarda en el navegador ni se manda a ningún servidor; se borra al recargar o cerrar. Lo único que se guarda es la preferencia de sonido.
+- Lo único que se puede escribir además de la carta es una **firma opcional: nombre de pila o apodo** (18 caracteres como máximo). No se pide apellido, edad, dirección, escuela, ubicación ni email, y la carta funciona igual sin firma.
+- La firma se limpia (`cleanSignature` en `letter.ts`: sin caracteres de control ni invisibles) y siempre se muestra como **texto**, nunca como HTML (React la escapa; en el sobre va como `<text>` de SVG). El test escribe `<i>Tomi</i>` y verifica que se vea literal.
+- La carta y la firma viven solo en la memoria de la pestaña (estado de React). No se guardan en el navegador ni se mandan a ningún servidor; se borran al recargar o cerrar ("Escribir otra carta" mantiene la firma en memoria; "Volver al inicio" la borra). Lo único que se guarda son las preferencias de sonido, música y voz (encendido/apagado) y, desde la v0.9, **una marca anónima** cuando la carta llega (`nodo-arcade:carta-enviada = '1'`), que abre el mapa. Sin nombre, sin texto, sin país.
 - Papá Noel "lee en voz alta" el comienzo de la carta: es texto en pantalla, generado en el navegador. No hay IA externa ni servicio que responda cartas, y ningún texto promete regalos.
-- `tests/carta.mjs` falla si hay **cualquier** petición fuera del propio sitio o si el texto de la carta aparece en `localStorage`/`sessionStorage`.
+- `tests/carta.mjs` falla si hay **cualquier** petición fuera del propio sitio o si el texto de la carta o la firma aparecen en `localStorage`/`sessionStorage`.
+- La tarjeta final lo dice para las familias: el envío es parte de la magia del juego, no una transmisión real.
 
 ## Arquitectura de personajes
 
@@ -259,3 +272,53 @@ Especificación:
 | Recepción del sobre | `scenes/House.tsx`, `parts/EnvelopeArt.tsx` (`sheet`), `styles/house.css` |
 | Motor compartido (solo agregado) | `src/arcade/anim/Sprite.tsx` (`held.from`) |
 | Pruebas | `tests/carta.mjs` (cuento manual, `notice` antes de estirar la mano, la hoja sale del sobre) |
+
+## v0.8.0: firma, buzón mágico, narración y sonido
+
+### Firma
+- `parts/LetterPaper.tsx`: al pie de la carta, "¿Cómo querés firmar tu cartita? (si querés)" y "Con mucho cariño, ____" (campo de una línea, Enter lo confirma, letra de 16 px o más para que iOS no haga zoom).
+- Con firma: el sobre dice "De: Tomi" (`EnvelopeBody from`), Papá Noel dice "¡Jo, jo, jo! ¡Una cartita de Tomi! ¡Qué alegría!" y el final dice "…conmigo, Tomi.". El nombre aparece en esos dos momentos, no más.
+- Sin firma: "¡Me llegó una cartita muy especial!" y "¡Con mucho cariño!" al pie.
+
+### Buzón mágico (`scenes/Mailbox.tsx`, `styles/mailbox.css`)
+Pasos: `enter → walk → hello → reach → insert → gone → glow → bell → rise`.
+- **Un solo sobre y un punto de agarre en cada lado.** El ancla `sobre` de la pose de salto (puño en alto) es el agarre de la mano; `SX, SY` (0,30 / 0,41 de la caja del buzón) es el punto de entrada de la ranura. `layout()` calcula la altura del buzón y la posición de los dos para que **los dos puntos coincidan en pantalla**, en cualquier tamaño y para cada chico.
+- En `insert`, el sobre de la mano se oculta y en el mismo punto (mismo tamaño y giro) aparece el sobre de la capa del buzón, que sube por la ranura; lo que cruza el borde de arriba de la abertura queda recortado (`clip-path`). El chico da un saltito acompañándolo con el puño y **recién en `gone`** lo suelta y cae. El test mide la distancia entre puño y ranura en el traspaso (menos del 8 % del alto del chico) y cuenta los sobres visibles en cada paso (1, 1, 1, 0 y 1 al salir volando).
+- **Buzón aprobado con la ranura vacía (provisional).** El dibujo aprobado trae un sobre metido en la ranura; sería un segundo sobre. `MailboxArt empty` lo tapa con un parche vectorial (cuerpo rojo, labio dorado, abertura oscura) recortado solo a esa zona. También se usa en la casa de Papá Noel.
+- Movimiento reducido: tres postales quietas (con el sobre / el buzón brillando / la carta en el aire), cada una lo que tarda en leerse su subtítulo.
+
+### Narración y voz (`narration.ts`, `score.ts`, `parts/Caption.tsx`)
+- `narration.ts` es **el guion**: cada línea tiene id, voz (narradora o Papá Noel), texto y efecto opcional. Es la única fuente de los subtítulos y de los nombres de los archivos de voz. Guion de grabación: [CARTA-GUION-VOZ.md](CARTA-GUION-VOZ.md).
+- Los subtítulos (`.caption`) son tarjetas grandes y con contraste, abajo y al centro (sin tapar la carta). Duran lo que tarda en leerse cada frase a ritmo infantil, y **se ven siempre**, con o sin sonido.
+- El viaje tiene **Pausa / Seguir** (congela las animaciones y la partitura; la voz se calla y al seguir repite la línea) además de "Saltar el viaje".
+- `useLine` reproduce la voz de la línea en pantalla si existe `assets/voz/<id>.mp3`. Una voz nueva corta la anterior y al cambiar de escena se corta: **nunca dos narraciones a la vez.**
+
+### Sonido (`audio.ts`)
+- Tres canales: **voz**, **efectos** y **música**, cada uno con su volumen, bajo un volumen general.
+- Botones: el parlante de siempre (todo), **música** y **voz** (este último aparece solo cuando hay voces grabadas). Las preferencias se guardan (solo encendido/apagado).
+- **Nada suena antes del primer toque o tecla** (el contexto de audio ni se crea).
+- Música por escena: muy suave al escribir, tranquila en bienvenida, sobre, buzón y casa, y más emotiva en el viaje. Baja sola mientras habla una voz (ducking).
+- **Provisional:** sin archivo de música, suena una cajita de música sintetizada con "Jingle Bells" (James Lord Pierpont, 1857, dominio público; arreglo propio, no es una grabación). Con un archivo autorizado en `assets/musica/fondo.mp3`, se usa ese.
+
+### Qué falta (pedidos de arte y sonido)
+
+| Recurso | Para qué | Hoy |
+| --- | --- | --- |
+| **Buzón aprobado con la ranura vacía** (mismo dibujo, 361 × 520 o más) | Que no haga falta el parche vectorial | Parche `EmptySlotPatch` en `parts/MailboxArt.tsx` |
+| **Caminata con el sobre en la mano**, nene y nena (4 cuadros, de perfil o 3/4 hacia la derecha) | Ir hasta el buzón | Pose "saludando" con un balanceo (`walk` en `cast.ts`, marcado provisional) |
+| **En puntas de pie metiendo la carta en la ranura**, nene y nena (3 cuadros: estirarse, empujar, soltar) | El momento de la ranura | Pose del salto con el puño en alto (`reach`, provisional) |
+| **Mirando el cielo con el buzón brillando** (1 cuadro, opcional) | Despegue | Pose "mirando el cielo" de la escena del sobre |
+| **Voces grabadas** (17 archivos, ver el guion) | Narración y Papá Noel | Solo subtítulos |
+| **Música instrumental autorizada** (loop de 60 a 120 s) | Fondo | Cajita de música sintetizada |
+| Campanita real (opcional) | El "tilín" del buzón | Campanita sintetizada (`chime`) |
+
+Archivos de esta etapa: `narration.ts`, `score.ts`, `audio.ts`, `letter.ts`, `cast.ts`, `App.tsx`, `main.tsx`, `scenes/Mailbox.tsx` (nuevo), `Welcome.tsx`, `Write.tsx`, `EnvelopeScene.tsx`, `Journey.tsx`, `House.tsx`, `parts/MailboxArt.tsx` (nuevo), `parts/Caption.tsx` (nuevo), `LetterPaper.tsx`, `EnvelopeArt.tsx`, `styles/mailbox.css` (nuevo) y los demás estilos de la carta, `tests/carta.mjs`, `docs/CARTA-GUION-VOZ.md` (nuevo). El motor compartido y el juego 1 no se tocaron.
+
+## v0.9.0: oficina mágica, desbloqueo y saludo mágico
+
+- **Oficina** (`scenes/House.tsx`, `styles/house.css`): escenario armado con las capas de Work (`src/polo/scenes.ts`, en el orden de `INVENTARIO.json`) sobre el motor de cámara compartido (`src/polo/Stage.tsx` y `camera.ts`). Papá Noel sentado y el duende clasificando son poses nuevas de Work (`src/polo/cast.ts`); parado, recibiendo y leyendo son las del pack tierno.
+- **Un solo sobre**: el sobre suelto (`.office-fly`) existe de `puerta` a `atrapa`; desde ahí lo lleva el motor (`held`). La toma de afuera se oculta del todo (`visibility: hidden`) al terminar, y el test cuenta exactamente un sobre a la vista en cada paso.
+- **Mensaje según la fecha** (`officeLines` en `narration.ts`, con `src/polo/calendar.ts`): antes de Nochebuena, Nochebuena (24 desde las 19 h), Navidad (25) y después de Navidad.
+- **Desbloqueo**: al llegar a la oficina se guarda la marca anónima (`src/polo/progress.ts`). El botón final lleva a `/donde-anda/`.
+- **Saludo mágico** (`Write.tsx`, `letter.ts`): con la carta vacía aparece "¿Prefieren no escribir? Mandar un saludo mágico". Escribe un saludo cariñoso y sigue; si después se edita el texto, deja de ser saludo.
+- **Subtítulos con quién habla** ("Papá Noel:", "Duende:") y la barra de sonido como componente propio (`parts/SoundBar.tsx`), compartida con el mapa.

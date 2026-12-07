@@ -1,0 +1,381 @@
+{
+  "proyecto": "NODO Arcade — ¿Dónde anda Papá Noel?",
+  "lienzo_escenas": {
+    "ancho": 1920,
+    "alto": 1080,
+    "formato": "PNG RGBA o RGB",
+    "escala": "16:9, contain/crop controlado"
+  },
+  "lienzo_poses_nuevas": {
+    "ancho": 1024,
+    "alto": 1024,
+    "formato": "PNG RGBA",
+    "eje_suelo_y": 974,
+    "centro_x": 512
+  },
+  "oficina_interior": {
+    "fondo": "donde-anda-papa-noel/oficina/interior/fondo-estructura.png",
+    "vista_previa": "donde-anda-papa-noel/oficina/interior/vista-previa.png",
+    "orden_de_atras_hacia_delante": [
+      {
+        "capa": "ventana-izquierda",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/ventana-izquierda.png",
+        "rect_1920x1080": [
+          240,
+          325,
+          380,
+          440
+        ]
+      },
+      {
+        "capa": "ventana-derecha",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/ventana-derecha.png",
+        "rect_1920x1080": [
+          1320,
+          325,
+          380,
+          440
+        ]
+      },
+      {
+        "capa": "puerta-cerrada",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/puerta-cerrada.png",
+        "rect_1920x1080": [
+          788,
+          320,
+          350,
+          450
+        ]
+      },
+      {
+        "capa": "estanteria-izquierda",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/estanteria-izquierda.png",
+        "rect_1920x1080": [
+          25,
+          438,
+          335,
+          410
+        ]
+      },
+      {
+        "capa": "estanteria-derecha",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/estanteria-derecha.png",
+        "rect_1920x1080": [
+          1610,
+          438,
+          295,
+          410
+        ]
+      },
+      {
+        "capa": "guirnalda-luces",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/guirnalda-luces.png",
+        "rect_1920x1080": [
+          610,
+          108,
+          690,
+          230
+        ]
+      },
+      {
+        "capa": "lampara-izquierda",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/lampara-izquierda.png",
+        "rect_1920x1080": [
+          132,
+          240,
+          150,
+          230
+        ]
+      },
+      {
+        "capa": "lampara-derecha",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/lampara-derecha.png",
+        "rect_1920x1080": [
+          1645,
+          240,
+          150,
+          230
+        ]
+      },
+      {
+        "capa": "arbol",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/arbol.png",
+        "rect_1920x1080": [
+          1505,
+          578,
+          350,
+          440
+        ]
+      },
+      {
+        "capa": "sacos-cartas",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/sacos-cartas.png",
+        "rect_1920x1080": [
+          135,
+          776,
+          290,
+          255
+        ]
+      },
+      {
+        "capa": "duende-clasificando",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/duende-clasificando.png",
+        "rect_1920x1080": [
+          1340,
+          640,
+          245,
+          315
+        ]
+      },
+      {
+        "capa": "mesa-clasificacion",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/mesa-clasificacion.png",
+        "rect_1920x1080": [
+          1235,
+          787,
+          390,
+          215
+        ]
+      },
+      {
+        "capa": "papa-sentado",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/papa-sentado.png",
+        "rect_1920x1080": [
+          756,
+          592,
+          405,
+          330
+        ]
+      },
+      {
+        "capa": "escritorio",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/escritorio.png",
+        "rect_1920x1080": [
+          695,
+          738,
+          495,
+          285
+        ]
+      },
+      {
+        "capa": "adorno-delantero",
+        "archivo": "donde-anda-papa-noel/oficina/interior/capas_alineadas/adorno-delantero.png",
+        "rect_1920x1080": [
+          680,
+          980,
+          530,
+          100
+        ]
+      }
+    ],
+    "alternativas": [
+      "capas_alineadas/puerta-abierta.png en lugar de puerta-cerrada.png",
+      "capas_alineadas/sobres-volando.png sobre el pasillo libre"
+    ],
+    "nota": "Ventanas, puerta, muebles, luces y personajes están en PNG independientes. La pared estructural conserva pequeños adornos integrados."
+  },
+  "oficina_exterior": {
+    "fondo": "donde-anda-papa-noel/oficina/exterior/fondo-oficina-exterior.png",
+    "vista_previa": "donde-anda-papa-noel/oficina/exterior/vista-previa.png",
+    "nota": "Edificio y letrero sin texto unidos al exterior. Entrada central teal, puerta pequeña de duendes a la derecha."
+  },
+  "planisferio": {
+    "mapa_limpio": "donde-anda-papa-noel/planisferio/planisferio-limpio.png",
+    "decoracion_opcional": "donde-anda-papa-noel/planisferio/decoracion-opcional.png",
+    "vista_previa": "donde-anda-papa-noel/planisferio/vista-previa.png",
+    "nota": "Mapa ilustrado, no cartografía vectorial georreferenciada. Agregar países y coordenadas interactivas usando GeoJSON/proyección propia de la aplicación."
+  },
+  "taller": {
+    "fondo": "donde-anda-papa-noel/taller/fondo-estructura.png",
+    "vista_previa": "donde-anda-papa-noel/taller/vista-previa.png",
+    "orden_de_atras_hacia_delante": [
+      {
+        "capa": "trineo-vacio",
+        "archivo": "donde-anda-papa-noel/taller/capas_alineadas/trineo-vacio.png",
+        "rect_1920x1080": [
+          130,
+          600,
+          510,
+          360
+        ]
+      },
+      {
+        "capa": "reno-esperando",
+        "archivo": "donde-anda-papa-noel/taller/capas_alineadas/reno-esperando.png",
+        "rect_1920x1080": [
+          445,
+          618,
+          330,
+          350
+        ]
+      },
+      {
+        "capa": "reno-descansando",
+        "archivo": "donde-anda-papa-noel/taller/capas_alineadas/reno-descansando.png",
+        "rect_1920x1080": [
+          270,
+          658,
+          275,
+          260
+        ]
+      },
+      {
+        "capa": "duende-pila-sobres",
+        "archivo": "donde-anda-papa-noel/taller/capas_alineadas/duende-pila-sobres.png",
+        "rect_1920x1080": [
+          770,
+          616,
+          230,
+          338
+        ]
+      },
+      {
+        "capa": "sacos-regalos",
+        "archivo": "donde-anda-papa-noel/taller/capas_alineadas/sacos-regalos.png",
+        "rect_1920x1080": [
+          1495,
+          758,
+          300,
+          275
+        ]
+      },
+      {
+        "capa": "papa-preparando",
+        "archivo": "donde-anda-papa-noel/taller/capas_alineadas/papa-preparando.png",
+        "rect_1920x1080": [
+          1075,
+          530,
+          355,
+          410
+        ]
+      },
+      {
+        "capa": "mesa-envoltorios",
+        "archivo": "donde-anda-papa-noel/taller/capas_alineadas/mesa-envoltorios.png",
+        "rect_1920x1080": [
+          1180,
+          710,
+          500,
+          310
+        ]
+      },
+      {
+        "capa": "regalos",
+        "archivo": "donde-anda-papa-noel/taller/capas_alineadas/regalos.png",
+        "rect_1920x1080": [
+          890,
+          828,
+          310,
+          220
+        ]
+      }
+    ]
+  },
+  "poses_nuevas": {
+    "papa_sentado_escritorio": "donde-anda-papa-noel/poses-nuevas/papa/papa_sentado_escritorio.png",
+    "papa_senalando_mapa": "donde-anda-papa-noel/poses-nuevas/papa/papa_senalando_mapa.png",
+    "papa_preparando_regalos": "donde-anda-papa-noel/poses-nuevas/papa/papa_preparando_regalos.png",
+    "duende_clasificando_cartas": "donde-anda-papa-noel/poses-nuevas/duende/duende_clasificando_cartas.png",
+    "duende_pila_sobres": "donde-anda-papa-noel/poses-nuevas/duende/duende_pila_sobres.png",
+    "reno_descansando": "donde-anda-papa-noel/poses-nuevas/reno/reno_descansando.png",
+    "reno_mirando_mapa": "donde-anda-papa-noel/poses-nuevas/reno/reno_mirando_mapa.png"
+  },
+  "poses_aprobadas_reutilizadas": {
+    "papa_idle": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/papa_idle.png",
+      "origen_aprobado": "tu-carta-poses-tiernas/papa/papa_idle.png"
+    },
+    "papa_recibiendo_carta": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/papa_recibiendo_carta.png",
+      "origen_aprobado": "tu-carta-poses-tiernas/papa/papa_recibiendo_carta.png"
+    },
+    "papa_agarrando_carta": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/papa_agarrando_carta.png",
+      "origen_aprobado": "tu-carta-poses-tiernas/papa/papa_agarrando_carta.png"
+    },
+    "papa_leyendo": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/papa_leyendo.png",
+      "origen_aprobado": "tu-carta-poses-tiernas/papa/papa_leyendo.png"
+    },
+    "papa_feliz": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/papa_feliz.png",
+      "origen_aprobado": "tu-carta-poses-tiernas/papa/papa_feliz.png"
+    },
+    "duende_festejando": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/duende_festejando.png",
+      "origen_aprobado": "tu-carta-poses-tiernas/duende/duende_festejando.png"
+    },
+    "duende_entregando_carta": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/duende_entregando_carta.png",
+      "origen_aprobado": "tu-carta-a-papa-noel-animaciones-base/duende/05-llevando-a-papa-noel/0001.png"
+    },
+    "duende_senalando": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/duende_senalando.png",
+      "origen_aprobado": "tu-carta-a-papa-noel-animaciones-base/duende/06-senalando-buzon/0001.png"
+    },
+    "reno_tirando_trineo": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/reno_tirando_trineo.png",
+      "origen_aprobado": "tu-carta-poses-tiernas/reno/reno_tirando_trineo.png"
+    },
+    "reno_corriendo_1": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/reno_corriendo_1.png",
+      "origen_aprobado": "tu-carta-a-papa-noel-animaciones-base/reno/04-corriendo/0001.png"
+    },
+    "reno_corriendo_2": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/reno_corriendo_2.png",
+      "origen_aprobado": "tu-carta-a-papa-noel-animaciones-base/reno/04-corriendo/0002.png"
+    },
+    "reno_volando_1": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/reno_volando_1.png",
+      "origen_aprobado": "tu-carta-a-papa-noel-animaciones-base/reno/05-volando/0001.png"
+    },
+    "reno_volando_2": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/reno_volando_2.png",
+      "origen_aprobado": "tu-carta-a-papa-noel-animaciones-base/reno/05-volando/0002.png"
+    },
+    "nene_tierno": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/nene_tierno.png",
+      "origen_aprobado": "tu-carta-personajes-tiernos/nene-navidad-tierna.png"
+    },
+    "nena_tierna": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/nena_tierna.png",
+      "origen_aprobado": "tu-carta-personajes-tiernos/nena-navidad-tierna.png"
+    },
+    "papa_tierno": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/papa_tierno.png",
+      "origen_aprobado": "tu-carta-personajes-tiernos/papa-noel-tierna.png"
+    },
+    "duende_base": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/duende_base.png",
+      "origen_aprobado": "carta-papa-noel-base/duende-base.png"
+    },
+    "reno_base": {
+      "archivo_en_este_paquete": "compartidos/aprobados-reutilizados/reno_base.png",
+      "origen_aprobado": "carta-papa-noel-base/reno-base.png"
+    }
+  },
+  "cobertura_de_pedidos": {
+    "papa": {
+      "sentado_esperando": "nuevo papa_sentado_escritorio",
+      "mirando_sobre": "reusar papa_recibiendo_carta",
+      "recibiendo_ambas_manos": "reusar papa_agarrando_carta",
+      "leyendo": "reusar papa_leyendo",
+      "sonriendo_hablando": "reusar papa_feliz",
+      "senala_mapa": "nuevo papa_senalando_mapa",
+      "preparando_regalos": "nuevo papa_preparando_regalos"
+    },
+    "duende": {
+      "clasificando": "nuevo duende_clasificando_cartas",
+      "pila_sobres": "nuevo duende_pila_sobres",
+      "entregando": "reusar duende_entregando_carta",
+      "senalando_mapa": "reusar duende_senalando",
+      "festejando": "reusar duende_festejando"
+    },
+    "reno": {
+      "descansando": "nuevo reno_descansando",
+      "preparando_trineo": "reusar reno_tirando_trineo",
+      "mirando_mapa": "nuevo reno_mirando_mapa",
+      "corriendo_volando": "reusar reno_corriendo_1/2 y reno_volando_1/2"
+    }
+  }
+}
