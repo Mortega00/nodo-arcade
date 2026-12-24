@@ -26,6 +26,8 @@ const SHOP_BACK: VisitSpec['back'] = ['trineo-vacio', 'reno-descansando', 'sacos
 const SHOP_FRONT: VisitSpec['front'] = ['mesa-envoltorios', 'regalos']
 const shopSanta = { id: 'santa', x: 1252, ground: 895, k: 0.348 }
 const shopElf = { id: 'duende', x: 885, ground: 888, k: 0.225 }
+// La pista: la marca está delante del trineo (donde Work pintó al reno esperando, capa reno-esperando).
+const PARK = { from: 1120, to: 440, spot: 665, window: 70, ground: 930 }
 
 export function visitSpec(id: VisitId): VisitSpec {
   switch (id) {
@@ -79,28 +81,31 @@ export function visitSpec(id: VisitId): VisitSpec {
       ],
       tapSound: 'chime',
     }
+    // Cuatro cajas de cartón en el piso, entre el duende y Papá Noel: cada toque envuelve ESA caja (moño y
+    // etiqueta). Sin la pila de regalos ya envueltos de Work, para que nada contradiga la consigna.
     case 'regalos': return {
-      id, title: 'El taller de regalos', art: taller, back: [...SHOP_BACK, 'reno-esperando'], front: SHOP_FRONT,
+      id, title: 'El taller de regalos', art: taller, back: [...SHOP_BACK, 'reno-esperando'], front: ['mesa-envoltorios'],
       actors: [
         { ...shopElf, play: [duendeCartas, 'carry'], tap: [duende, 'surprised'], done: [duende, 'cheer'] },
         { ...shopSanta, play: [santaMapa, 'wrap'], tap: [santa, 'happy'], done: [santa, 'happy'] },
       ],
       wide: { x: 960, y: 540, zoom: 1 },
       camera: { x: 1080, y: 640, zoom: 1.05 },
-      intro: line('visita-regalos-intro', 'duende', '¡Uy, parece que un duende mezcló todas las etiquetas!'),
-      prompt: line('visita-regalos-juego', 'narradora', 'Tocá cada regalo para ponerle su moño y su etiqueta.'),
+      intro: line('visita-regalos-intro', 'duende', '¡Uy! A estos regalos les faltan el moño y la etiqueta.'),
+      prompt: line('visita-regalos-juego', 'narradora', 'Tocá cada caja para ponerle su moño y su etiqueta.'),
       reactions: [
-        line('visita-regalos-1', 'papa-noel', '¡Este va con moño dorado!'),
-        line('visita-regalos-2', 'duende', '¡Jo! Este tenía la etiqueta del reno.'),
+        line('visita-regalos-1', 'papa-noel', '¡Moño dorado y etiqueta! ¡Quedó hermoso!'),
+        line('visita-regalos-2', 'duende', '¡Este dice «para el reno»! Shhh, es sorpresa.'),
         line('visita-regalos-3', 'papa-noel', '¡Qué lindo quedó!'),
-        line('visita-regalos-4', 'duende', '¡El último, y sin mezclar nada!'),
+        line('visita-regalos-4', 'duende', '¡El último! Todos listos para el trineo.'),
       ],
-      done: line('visita-regalos-fin', 'papa-noel', '¡Todos con su moño! Los duendes dicen que sos un genio envolviendo.'),
+      done: line('visita-regalos-fin', 'papa-noel', '¡Todos con su moño y su etiqueta! Los duendes dicen que sos un genio envolviendo.'),
+      unit: 'regalos listos',
       targets: [
-        { x: 930, y: 610, w: 92, kind: 'regalo', label: 'Regalo sin moño' },
-        { x: 1060, y: 540, w: 86, kind: 'regalo', label: 'Regalo sin moño' },
-        { x: 1080, y: 740, w: 96, kind: 'regalo', label: 'Regalo sin moño' },
-        { x: 930, y: 790, w: 88, kind: 'regalo', label: 'Regalo sin moño' },
+        { x: 985, y: 752, w: 96, kind: 'regalo', label: 'Caja sin moño ni etiqueta', doneLabel: 'Regalo listo, con moño y etiqueta' },
+        { x: 1095, y: 742, w: 90, kind: 'regalo', label: 'Caja sin moño ni etiqueta', doneLabel: 'Regalo listo, con moño y etiqueta' },
+        { x: 935, y: 838, w: 100, kind: 'regalo', label: 'Caja sin moño ni etiqueta', doneLabel: 'Regalo listo, con moño y etiqueta' },
+        { x: 1060, y: 838, w: 100, kind: 'regalo', label: 'Caja sin moño ni etiqueta', doneLabel: 'Regalo listo, con moño y etiqueta' },
       ],
       tapSound: 'seal',
     }
@@ -123,28 +128,36 @@ export function visitSpec(id: VisitId): VisitSpec {
       ],
       tapSound: 'magic',
     }
+    // El reno trota hacia el trineo y hay que frenarlo en la marca del piso, justo delante del trineo (donde
+    // Work dibujó al reno esperando). Tres intentos; cuentan los aciertos reales (ver parking.ts).
     case 'estacionar': return {
       id, title: 'La pista de los renos', art: taller, back: SHOP_BACK, front: SHOP_FRONT,
       actors: [
-        { id: 'reno', x: 1230, ground: 945, k: 0.3, play: [reno, 'trot'], tap: [reno, 'brake'], done: [reno, 'cheer'], flip: true, moves: [1060, 900, 850] },
-        { ...shopElf, play: [duende, 'point'], tap: [duende, 'surprised'], done: [duende, 'cheer'] },
+        { ...shopElf, x: 840, ground: 850, play: [duende, 'point'], tap: [duende, 'surprised'], done: [duende, 'cheer'] },
+        { id: 'reno', x: 1060, ground: PARK.ground, k: 0.3, intro: [reno, 'idle'], play: [reno, 'trot'], tap: [reno, 'brake'], done: [reno, 'cheer'], flip: true },
       ],
       wide: { x: 960, y: 540, zoom: 1 },
-      camera: { x: 1065, y: 700, zoom: 1.05 },
+      camera: { x: 640, y: 640, zoom: 1.05 },
       intro: line('visita-estacionar-intro', 'duende', '¡Los renos están practicando cómo estacionar el trineo!'),
-      prompt: line('visita-estacionar-juego', 'narradora', 'Tocá al reno para que frene justo al lado del trineo.'),
-      reactions: [
-        line('visita-estacionar-1', 'duende', '¡Uy, se pasó un poquito!'),
-        line('visita-estacionar-2', 'duende', '¡Casi, casi!'),
-        line('visita-estacionar-3', 'duende', '¡Perfecto! ¡Estacionado!'),
-      ],
-      done: line('visita-estacionar-fin', 'papa-noel', '¡Bravo! Con este equipo, el trineo va a quedar listo. Bueno... casi.'),
-      targets: [
-        { x: 1230, y: 830, w: 230, kind: 'reno', label: '¡Frená, reno!', sequential: true },
-        { x: 1060, y: 830, w: 230, kind: 'reno', label: '¡Frená, reno!', sequential: true },
-        { x: 900, y: 830, w: 230, kind: 'reno', label: '¡Frená, reno!', sequential: true },
-      ],
-      tapSound: 'chime',
+      prompt: line('visita-estacionar-juego', 'narradora', 'Tocá «¡Frená, reno!» cuando llegue a la marca, al lado del trineo.'),
+      reactions: [],
+      done: line('visita-estacionar-fin-3', 'papa-noel', '¡Tres de tres! Estacionaste perfecto. ¡Los renos te quieren de instructor!'),
+      targets: [],
+      parking: {
+        actor: 'reno', ...PARK,
+        rounds: [4200, 3600, 3100],
+        results: {
+          early: line('visita-estacionar-antes', 'duende', 'Frenó antes de la marca. ¡Le faltó un poquito!'),
+          hit: line('visita-estacionar-justo', 'duende', '¡Justo en la marca! ¡Estacionado!'),
+          late: line('visita-estacionar-paso', 'duende', '¡Uy, se pasó de la marca!'),
+        },
+        ends: [
+          line('visita-estacionar-fin-0', 'papa-noel', 'Probaste las tres vueltas. ¡Los renos también practican todos los días! ¿Otra vuelta?'),
+          line('visita-estacionar-fin-1', 'papa-noel', '¡Lo estacionaste justo una vez! Con un poco más de práctica, el trineo va a quedar listo.'),
+          line('visita-estacionar-fin-2', 'papa-noel', '¡Dos de tres! Con este equipo, el trineo va a quedar listo. Bueno... casi.'),
+          line('visita-estacionar-fin-3', 'papa-noel', '¡Tres de tres! Estacionaste perfecto. ¡Los renos te quieren de instructor!'),
+        ],
+      },
     }
     case 'parada': return paradaSpec(null)
   }

@@ -50,7 +50,7 @@ En la oficina (pasos de `House.tsx`, cada uno con su toma de cámara):
 14. `sonrie` y `festeja` · **se emociona** ("¡Qué hermoso que me hayas escrito!…") y cuenta qué están preparando según la fecha;
 15. `habla` · **le habla al jugador**: "Y mientras tanto, ¿querés descubrir por dónde anda mi trineo? ¡Te mando un abrazo navideño enorme!".
 
-Mientras tanto, el duende festeja con las poses de la carta. Cada paso dura lo que tarda su acción o lo que tarda en leerse su frase a ritmo infantil (`PACE_KIDS` en `src/arcade/dialogue.ts`), lo que sea más largo. Hay **Pausa** y "Saltar al final". Papá Noel no promete regalos ni opina sobre lo que se pidió.
+Mientras tanto, el duende festeja con las poses de la carta. Cada paso dura lo que tarda su acción o lo que tarda en leerse su frase a ritmo infantil (`PACE_KIDS` en `src/arcade/dialogue.ts`), lo que sea más largo. Arriba están "Saltar al final" y **Pausa / Reanudar**. La pausa congela todo: el temporizador, la cámara (aunque esté a mitad de un movimiento), las poses cuadro a cuadro y las animaciones. Abajo, para quien lee en voz alta, están **Repetir** (vuelve a decir la frase y le da su tiempo completo) y **Seguir** (pasa a la próxima frase sin esperar; nunca saltea el vuelo de la carta hasta la mano). En los pasos sin texto (abre, saca la hoja…) queda a la vista la última frase dicha. Papá Noel no promete regalos ni opina sobre lo que se pidió.
 
 Todo está en `App.tsx`: una máquina de escenas simple (`bienvenida → elegir → escribir → sobre → buzon → viaje → casa`). Las secuencias con tiempo son **partituras**: una lista de duraciones (`useTimeline`) que cambia el estado de cada personaje y activa clases CSS paso a paso.
 
@@ -322,3 +322,11 @@ Archivos de esta etapa: `narration.ts`, `score.ts`, `audio.ts`, `letter.ts`, `ca
 - **Desbloqueo**: al llegar a la oficina se guarda la marca anónima (`src/polo/progress.ts`). El botón final lleva a `/donde-anda/`.
 - **Saludo mágico** (`Write.tsx`, `letter.ts`): con la carta vacía aparece "¿Prefieren no escribir? Mandar un saludo mágico". Escribe un saludo cariñoso y sigue; si después se edita el texto, deja de ser saludo.
 - **Subtítulos con quién habla** ("Papá Noel:", "Duende:") y la barra de sonido como componente propio (`parts/SoundBar.tsx`), compartida con el mapa.
+
+## Correcciones de la auditoría de jugabilidad de Work (sobre v0.9.0)
+
+Informe y capturas de Work en `auditorias/work-v0.9/`; comparativas antes/después en `qa/auditoria-work-v0.9/`.
+
+- **Lectura en la oficina** (`House.tsx`, `score.ts`): controles Repetir y Seguir (`useScore` devuelve `next` y `replay`), y Pausa que congela todo (`Stage` con `frozen`, contexto `SpritePaused` en `src/arcade/anim/pause.ts`). El viaje dice "Reanudar" en lugar de "Seguir" para salir de la pausa, igual que la oficina.
+- **Escribir en el celular** (`Write.tsx`, `styles/scenes.css`): debajo de la carta hay una pista, "Más abajo: ideas, stickers y enviar", que baja hasta las herramientas. Cuando ya hay texto, abajo aparece "¡Mi carta está lista!". Se esconde mientras un campo tiene el foco (teclado abierto) y cuando el botón de verdad ya se ve. Para lectores de pantalla queda oculto, porque el botón de verdad sigue estando. En pantallas anchas acostadas no cambia nada.
+- **Sin cambios** en el contenido de la carta, la firma, la privacidad ni los mensajes de Papá Noel.

@@ -7,10 +7,13 @@ import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
+// Con NODO_URL=https://… prueba el sitio publicado en lugar del servidor local (capturas en qa/.publicado, fuera de git).
+const LIVE = process.env.NODO_URL?.replace(/\/$/, '')
+const SHOTS = LIVE ? 'qa/.publicado' : 'qa/screenshots'
 const PORT = 5199
 const server = await createServer({ server: { port: PORT, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
-await server.listen()
-const baseURL = `http://127.0.0.1:${PORT}/hasta-las-bolas/`
+if (!LIVE) await server.listen()
+const baseURL = `${LIVE ?? `http://127.0.0.1:${PORT}`}/hasta-las-bolas/`
 
 const endings = [
   ['Que los pibes lo saquen a patadas', 'La metieron en la pelopincho'],
@@ -35,7 +38,7 @@ async function playThrough(page, finale, press = el => el.click({ timeout: 4000 
 }
 const viewports = [[320, 640], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900]]
 
-await mkdir('qa/screenshots', { recursive: true })
+await mkdir(SHOTS, { recursive: true })
 const browser = await chromium.launch({ headless: true })
 const errors = []
 const watch = (page, label) => {
@@ -60,7 +63,7 @@ try {
     assert.equal(await page.locator('.is-chimney-front .actor[data-actor="santa"]').count(), 1, 'Falta la capa delantera de la chimenea')
     await noOverflow(page, label)
     await page.waitForTimeout(900) // dejar terminar la entrada del título
-    await page.screenshot({ path: `qa/screenshots/intro-${width}.png` })
+    await page.screenshot({ path: `${SHOTS}/intro-${width}.png` })
 
     // START → historia corta (un momento por vez) → decisiones.
     await page.getByRole('button', { name: 'START' }).click()
@@ -74,7 +77,7 @@ try {
       assert.equal(await page.locator('.btn--next.is-ready').count(), 1, '"Siguiente" no se marca cuando el texto espera')
       await page.getByRole('button', { name: /Siguiente/ }).click()
       await page.waitForFunction(text => document.querySelector('.script__text')?.textContent !== text, first)
-      await page.screenshot({ path: 'qa/screenshots/historia-390.png' })
+      await page.screenshot({ path: `${SHOTS}/historia-390.png` })
     }
     await page.getByRole('button', { name: /Saltar historia/ }).click()
 
@@ -83,7 +86,7 @@ try {
     const cardHeight = await page.locator('.card').first().evaluate(el => el.getBoundingClientRect().height)
     assert.ok(cardHeight >= 44, `${label}: tarjeta demasiado chica`)
     await noOverflow(page, label)
-    if (width === 390) await page.screenshot({ path: 'qa/screenshots/decisiones-390.png' })
+    if (width === 390) await page.screenshot({ path: `${SHOTS}/decisiones-390.png` })
 
     const cases = width === 390 ? endings : [endings[(viewports.findIndex(v => v[0] === width)) % endings.length]]
     for (const [button, finale] of cases) {
@@ -93,10 +96,10 @@ try {
       // Debe haber actuación: actores animados y, en algún momento, una onomatopeya
       const animated = await page.locator('.actor__motion').first().evaluate(el => el.getAnimations().length)
       assert.ok(animated > 0, `${button}: sin animación de personajes`)
-      if (width === 390 && index === 1) await page.screenshot({ path: 'qa/screenshots/accion-390.png' })
+      if (width === 390 && index === 1) await page.screenshot({ path: `${SHOTS}/accion-390.png` })
       await playThrough(page, finale)
       await noOverflow(page, `${label} final ${index}`)
-      if (width === 390) await page.screenshot({ path: `qa/screenshots/final-${index}-390.png` })
+      if (width === 390) await page.screenshot({ path: `${SHOTS}/final-${index}-390.png` })
       await page.getByRole('button', { name: /Probá otra locura/ }).click()
       assert.equal(await page.locator('.card').count(), 6)
     }

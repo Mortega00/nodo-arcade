@@ -53,7 +53,7 @@ export function visitFor(place: PlaceId, stage: Stage): VisitId {
 export function stageNews(stage: Stage, today: ArDate): { kicker: string; line: Line } {
   switch (stage) {
     case 'cartas': return { kicker: 'Hoy en el Polo Norte', line: line('mapa-cartas', 'duende', '¡Che, mirá cuántas cartas llegaron hoy! Papá Noel está en la oficina. ¿Lo ayudamos?') }
-    case 'regalos': return { kicker: 'Hoy en el Polo Norte', line: line('mapa-regalos', 'duende', '¡Uy, parece que un duende mezcló todas las etiquetas! Papá Noel está en el taller.') }
+    case 'regalos': return { kicker: 'Hoy en el Polo Norte', line: line('mapa-regalos', 'duende', '¡Hay un montón de regalos esperando su moño y su etiqueta! Papá Noel está en el taller.') }
     case 'trineo': return { kicker: 'Hoy en el Polo Norte', line: line('mapa-trineo', 'duende', '¡Los renos están practicando cómo estacionar el trineo! Vamos a la pista.') }
     case 'listo': return { kicker: '¡Ya casi!', line: line('mapa-listo', 'papa-noel', '¡El trineo está listo! Bueno... casi. Falta un regalito. ¿Me ayudás a encontrarlo?') }
     case 'nochebuena': return { kicker: '¡Es Nochebuena!', line: line('mapa-nochebuena', 'papa-noel', '¡Jo, jo, jo! ¡Ya salimos! Seguí el trineo por el recorrido mágico.') }

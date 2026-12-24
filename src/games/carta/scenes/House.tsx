@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { NodoMark } from '../../../arcade/brand/NodoMark'
 import { anchorOf } from '../../../arcade/anim/clips'
+import { SpritePaused } from '../../../arcade/anim/pause'
 import { Sprite } from '../../../arcade/anim/Sprite'
 import { PACE_KIDS, readingMs } from '../../../arcade/dialogue'
 import { useReducedMotion } from '../../../arcade/motion'
@@ -59,6 +60,8 @@ const action: Record<Beat, number> = {
   afuera: 2600, oficina: 2000, duende: 1600, papa: 1600, puerta: 1500, ve: 1100, mira: 2000, estira: 1300,
   atrapa: 700, sostiene: 1000, abre: 1100, saca: 1200, lee: 2800, sonrie: 1600, festeja: 1600, habla: 1800,
 }
+/** El vuelo de la carta desde la puerta hasta la mano: "Seguir" nunca lo saltea. */
+const FLIGHT: Step[] = ['puerta', 'mira', 'estira', 'atrapa']
 const sounds: Partial<Record<Step, Sound>> = {
   afuera: 'whoosh', puerta: 'magic', ve: 'chime', atrapa: 'seal', abre: 'fold', saca: 'fold', sonrie: 'sparkle', festeja: 'bells', final: 'arrive',
 }
@@ -157,14 +160,27 @@ export function House({ kid, letter, onAgain, onHome }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [words, lines],
   )
-  useScore(
+  const score = useScore(
     timeline,
     i => { setStep(steps[firstStep + i]); const s = sounds[steps[firstStep + i]]; if (s) play(s) },
     () => { setStep('final'); play('arrive') },
     { active: !reduced && step !== 'final', paused },
   )
-  const spoken = step === 'final' ? null : lineFor(step)
-  useLine(spoken, !paused)
+  // El subtítulo no se borra en los pasos sin texto (abre, saca, mira…): queda la última frase dicha, así
+  // nadie la pierde antes de terminar de leerla. "Repetir" la vuelve a decir y le da su tiempo completo.
+  const spoken = step === 'final' ? null : steps.slice(firstStep, steps.indexOf(step) + 1).map(lineFor).filter(Boolean).at(-1) ?? null
+  const [again, setAgain] = useState(0)
+  useLine(spoken, !paused, again)
+  const replay = () => { setPaused(false); setAgain(n => n + 1); score.replay() }
+  // "Seguir" va a la próxima frase: saltea los pasos sin texto (abrir, sacar la hoja…), salvo el vuelo de la
+  // carta hasta la mano, que se ve entero (si no, el sobre aparecería en la mano sin haber llegado).
+  const next = () => {
+    setPaused(false)
+    play('tap')
+    let to = steps.indexOf(step) + 1
+    while (to < steps.length - 1 && !lineFor(steps[to]) && !FLIGHT.includes(steps[to])) to++
+    score.next(to - steps.indexOf(step))
+  }
 
   const at = steps.indexOf(step)
   const reached = (s: Step) => at >= steps.indexOf(s)
@@ -211,7 +227,8 @@ export function House({ kid, letter, onAgain, onHome }: Props) {
     <section className={`scene house office step-${step}${reached('final') ? ' is-final' : ''}${paused ? ' is-paused' : ''}`} aria-labelledby="house-title">
       <h2 id="house-title" className="sr-only">La oficina mágica de correspondencia de Papá Noel</h2>
 
-      <Stage camera={camera} nudge={nudge} ms={reduced ? 0 : step === 'oficina' ? 0 : 1500} className="office__stage">
+      <SpritePaused.Provider value={paused}>
+      <Stage camera={camera} nudge={nudge} ms={reduced ? 0 : step === 'oficina' ? 0 : 1500} frozen={paused} className="office__stage">
         <Backdrop art={oficina} />
         <Layer art={oficina} name="ventana-izquierda" />
         <Layer art={oficina} name="ventana-derecha" />
@@ -248,22 +265,32 @@ export function House({ kid, letter, onAgain, onHome }: Props) {
 
       {/* La llegada: la carta vuela hasta la puerta de la oficina, y la cámara se acerca. */}
       <div className={`office__outside${step === 'afuera' ? ' is-on' : ''}`} aria-hidden="true">
-        <Stage camera={outsideIn ? { x: 960, y: 610, zoom: 1.6 } : { x: 960, y: 540, zoom: 1 }} ms={reduced ? 0 : action.afuera + 1200} className="office__exterior">
+        <Stage camera={outsideIn ? { x: 960, y: 610, zoom: 1.6 } : { x: 960, y: 540, zoom: 1 }} ms={reduced ? 0 : action.afuera + 1200} frozen={paused} className="office__exterior">
           <Backdrop art={exterior} />
           <div className="outside-fly"><ClosedEnvelope className="office-fly__env" /></div>
           <i className="outside-glow" />
         </Stage>
       </div>
+      </SpritePaused.Provider>
 
       {!reduced && between('puerta', 'atrapa') && <StarTrail selector=".office-fly .office-fly__env" />}
       {reached('festeja') && !reached('habla') && <Burst count={20} spread={220} className="house__burst" />}
       {!reached('final') && (
         <>
-          <Caption line={spoken} className={`office__caption${step === 'lee' ? ' caption--carta' : ''}`} />
+          <Caption line={spoken} className={`office__caption${spoken?.id === 'casa-lee' ? ' caption--carta' : ''}`} />
           <div className="journey__controls office__controls">
             <button className="btn btn--ghost journey__skip" onClick={() => { setStep('final'); play('arrive') }}>Saltar al final</button>
             <button className="btn btn--ghost journey__pause" onClick={() => setPaused(p => !p)} aria-pressed={paused}>
-              <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span> {paused ? 'Seguir' : 'Pausa'}
+              <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span> {paused ? 'Reanudar' : 'Pausa'}
+            </button>
+          </div>
+          {/* Para quien lee en voz alta: volver a escuchar la frase o pasar a la siguiente sin esperar. */}
+          <div className="office__reader">
+            <button className="btn btn--ghost office__again" onClick={replay} disabled={!spoken}>
+              <span aria-hidden="true">↺</span> Repetir
+            </button>
+            <button className="btn office__next" onClick={next}>
+              Seguir <span aria-hidden="true">›</span>
             </button>
           </div>
         </>

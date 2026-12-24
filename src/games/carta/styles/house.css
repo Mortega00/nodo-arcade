@@ -94,8 +94,21 @@
 .office__caption { z-index: 30; }
 .office__caption.caption--carta { font-family: var(--hand); font-size: clamp(1.1rem, 4.6vw, 1.4rem); color: #3b2a6b; background: #fffaf0; }
 .office__controls { z-index: 31; }
-.house.is-paused .stage__world, .house.is-paused .stage__world * { animation-play-state: paused !important; }
-.house.is-paused .stage__world { transition: none; }
+/* Repetir / Seguir: debajo del subtítulo, al alcance del pulgar. El subtítulo sube para dejarles lugar. */
+.office__caption { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 66px); }
+.office__reader {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 31;
+  display: flex;
+  gap: 10px;
+  translate: -50% 0;
+}
+.office__reader .btn { min-height: 48px; padding: .3em 1.2em; font-size: 1rem; white-space: nowrap; }
+.office__again { background: #0b163899; }
+/* En pausa se congela todo: cámara (ver Stage `frozen`), poses (SpritePaused), sobres, chispas y corazones. */
+.house.is-paused *, .house.is-paused *::before, .house.is-paused *::after { animation-play-state: paused !important; }
 
 /* La hoja sale de adentro del sobre abierto (asoma por la boca y sube). */
 .env__sheet {

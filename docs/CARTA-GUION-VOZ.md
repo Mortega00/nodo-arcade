@@ -92,7 +92,7 @@ Mismas voces (narradora, Papá Noel y duende). Las ids con `+` **no se graban**:
 | `pais-hola+nombre` | Papá Noel | ¡Hola, <país>! Desde acá en el Polo Norte te mando un saludo enorme. *(solo subtítulo)* |
 | `pais-noche+nombre` / `pais-cerca+nombre` / `pais-gracias+nombre` | Narradora / Papá Noel | Variantes de Nochebuena y Navidad con el país. *(solo subtítulo)* |
 | `mapa-cartas` | Duende | ¡Che, mirá cuántas cartas llegaron hoy! (·) Papá Noel está en la oficina. (·) ¿Lo ayudamos? |
-| `mapa-regalos` | Duende | ¡Uy, (·) parece que un duende mezcló todas las etiquetas! (·) Papá Noel está en el taller. |
+| `mapa-regalos` | Duende | ¡Hay un montón de regalos esperando su moño y su etiqueta! (·) Papá Noel está en el taller. |
 | `mapa-trineo` | Duende | ¡Los renos están practicando cómo estacionar el trineo! (·) Vamos a la pista. |
 | `mapa-listo` | Papá Noel | ¡El trineo está listo! (·) Bueno... (··) casi. (·) Falta un regalito. (·) ¿Me ayudás a encontrarlo? |
 | `mapa-nochebuena` | Papá Noel | ¡Jo, jo, jo! (·) ¡Ya salimos! (·) Seguí el trineo por el recorrido mágico. |
@@ -104,8 +104,8 @@ Mismas voces (narradora, Papá Noel y duende). Las ids con `+` **no se graban**:
 | Visita | ids |
 | --- | --- |
 | Cartas | `visita-cartas-intro` (Duende) · `visita-cartas-juego` (Narradora) · `visita-cartas-1` a `-5` · `visita-cartas-fin` (Papá Noel) |
-| Regalos | `visita-regalos-intro` · `visita-regalos-juego` · `visita-regalos-1` a `-4` · `visita-regalos-fin` |
-| Estacionar | `visita-estacionar-intro` · `visita-estacionar-juego` · `visita-estacionar-1` a `-3` · `visita-estacionar-fin` |
+| Regalos | `visita-regalos-intro` ("¡Uy! A estos regalos les faltan el moño y la etiqueta.") · `visita-regalos-juego` · `visita-regalos-1` a `-4` · `visita-regalos-fin` |
+| Estacionar | `visita-estacionar-intro` · `visita-estacionar-juego` · un resultado por intento: `visita-estacionar-antes`, `-justo`, `-paso` · un final según los aciertos: `visita-estacionar-fin-0` a `-fin-3` (antes: `-1` a `-3` y `-fin`, ya no se usan) |
 | El último regalo | `visita-ultimo-intro` · `visita-ultimo-juego` · `visita-ultimo-no-1`, `-no-2` (escondites vacíos) · `visita-ultimo-si` · `visita-ultimo-fin` |
 | Siesta | `visita-siesta-intro` · `visita-siesta-juego` · `visita-siesta-1` a `-3` (bajito, susurrado) · `visita-siesta-fin` |
 | Parada de Nochebuena | `parada-juego` · `parada-1` a `-3` · `parada-fin` |

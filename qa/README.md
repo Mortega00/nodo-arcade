@@ -1,3 +1,51 @@
+# Correcciones de la auditoría de jugabilidad de Work: 7 de diciembre de 2026 (sobre v0.9.0, sin commit)
+
+Informe y capturas de Work en `auditorias/work-v0.9/`. **Comparativas antes/después** (captura de Work a la izquierda, la de ahora a la derecha) en `qa/auditoria-work-v0.9/`: `1-taller`, `2-pista`, `3-lectura`, `4-mapa-mundo`, `5-mapa-polo` y `6-escribir`.
+
+- **Comando**: `npm run check`: lint, build, `test:smoke`, `test:carta`, `test:donde-anda` y `test:desbloqueo` (este último es nuevo).
+- **Taller** (`tests/donde-anda.mjs`):
+  - no se muestra la capa de regalos ya envueltos;
+  - hay 4 botones "Caja sin moño ni etiqueta" que no flotan;
+  - al tocar uno, ese mismo botón pasa a "Regalo listo, con moño y etiqueta" y el contador dice "1 de 4 regalos listos";
+  - al final quedan 4 regalos listos.
+  - Capturas: `taller-cajas-390/1440`, `taller-un-regalo-390` y `taller-fin-390`.
+- **Pista** (`tests/donde-anda.mjs`): la marca está al lado del trineo, y la prueba fuerza un intento de cada tipo.
+  - Frenar enseguida da "Frenó antes" con *Intento 1 de 3 · Aciertos: 0*.
+  - Frenar con el reno sobre la marca da "¡Justo!" con *Aciertos: 1*.
+  - Si nadie lo frena, da "Se pasó" y no cuenta como acierto.
+  - El final es el de un acierto, nunca "¡Tres de tres!".
+  - Con el dedo se frena desde el botón y tocando la escena. El botón queda dentro de la pantalla en 320, 390, 768 y 1440.
+- **Lectura de Papá Noel** (`tests/carta.mjs`):
+  - En pausa, durante 5 s, no cambian ni el subtítulo, ni la cámara (transform), ni la pose.
+  - Repetir mantiene la frase.
+  - Seguir pasa a «Querido Papá Noel: …» y después a "¡Qué hermoso…!".
+  - La frase larga sigue a la vista a los 5 s.
+  - El recorrido completo de siempre sigue pasando, incluida la lectura que dura al menos 4 s.
+- **Mapa en celular** (`tests/donde-anda.mjs`):
+  - De lejos hay un solo marcador "Polo Norte" con su nombre visible.
+  - Su lista tiene los tres destinos, con "Acá anda Papá Noel" en la oficina.
+  - Elegir "El taller" abre su tarjeta.
+  - De cerca, los tres lugares no se enciman y se ven "Oficina", "Taller" y "Pista".
+- **Escribir en celular** (`tests/carta.mjs`, 390 × 844, táctil):
+  - La pista "Más abajo" se ve al entrar.
+  - Con la carta vacía no hay botón abajo, y mientras se escribe con el foco en el campo tampoco.
+  - Al soltar el campo, el botón aparece abajo sin tapar la carta.
+  - "Más abajo" lleva a las ideas.
+  - Con el botón de verdad a la vista, el de abajo se va.
+- **Desbloqueo desde un navegador limpio** (`tests/desbloqueo.mjs`, nuevo). Usa perfiles de Chrome nuevos en carpetas temporales, que se borran al terminar. La prueba verifica que cada perfil arranca vacío, sin storage, cookies ni IndexedDB.
+  - Mapa cerrado.
+  - "Mandar un saludo mágico" sin tipear nada abre el mapa. La marca se anota recién al llegar a la oficina, no al entrar a la carta.
+  - Carta escrita con firma y deseo: abre el mapa.
+  - Se cierra el navegador entero y se vuelve a abrir el mismo perfil: el mapa sigue abierto.
+  - En ningún momento quedan guardados el nombre ni el deseo. Solo están la marca y la preferencia de sonido (`nodo-carta-sonido`).
+  - No se llama a geolocalización ni a permisos, y no hay peticiones a otros sitios.
+- **Juego para adultos**: no tiene cambios (`src/games/hasta-las-bolas` sin diff). Comparte `Sprite`, al que se le sumó una pausa opcional que está apagada por defecto. `test:smoke` lo recorre entero en 6 viewports, y `test:donde-anda` lo abre por link directo.
+- **Límites de la emulación** (no se probó en celulares físicos):
+  - Los tamaños son viewports de Chromium headless, con `isMobile` y `hasTouch` en las pruebas táctiles.
+  - El teclado virtual **no se emula**: lo que se prueba es que el botón de abajo se esconde cuando el campo tiene el foco.
+  - No se probaron lector de pantalla real, pellizco con dos dedos, Safari/iOS ni cambios de orientación con el teclado abierto.
+  - La pista se juega con `requestAnimationFrame`: en un celular lento el reno avanza igual (por tiempo, no por cuadros), pero no se midió la latencia real del dedo.
+
 # Evidencia de QA: 7 de diciembre de 2026 (v0.9.0, oficina mágica y "¿Dónde anda Papá Noel?")
 
 Capturas en `qa/screenshots/carta/` (la oficina en los pasos de siempre) y `qa/screenshots/donde-anda/` (cerrado, portada, país, mapa, cada etapa, visitas; a 320, 390, 768 y 1440).

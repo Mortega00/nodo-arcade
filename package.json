@@ -10,7 +10,8 @@
     "test:smoke": "node tests/smoke.mjs",
     "test:carta": "node tests/carta.mjs",
     "test:donde-anda": "node tests/donde-anda.mjs",
-    "test": "npm run test:smoke && npm run test:carta && npm run test:donde-anda",
+    "test:desbloqueo": "node tests/desbloqueo.mjs",
+    "test": "npm run test:smoke && npm run test:carta && npm run test:donde-anda && npm run test:desbloqueo",
     "check": "npm run lint && npm run build && npm run test",
     "art": "node scripts/prepare-art.mjs",
     "preview": "vite preview --host 127.0.0.1"

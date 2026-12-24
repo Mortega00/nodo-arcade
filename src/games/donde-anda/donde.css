@@ -150,6 +150,23 @@ a.btn { text-decoration: none; text-align: center; }
   white-space: nowrap;
 }
 .marker--stop { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+/* Nombres de los lugares del Polo Norte, debajo de cada uno (siempre a la vista, no solo al tocar). */
+.marker__tag--below { bottom: auto; top: 100%; translate: -50% 8px; font-size: .78rem; pointer-events: none; }
+.marker--pole .marker__tag--below { font-size: .9rem; background: var(--gold); }
+/* Lista de destinos del Polo Norte. */
+.map-card__choices { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.map-choice {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 12px;
+  border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: var(--ink);
+  font: inherit; font-weight: 700; font-size: 1.05rem; text-align: left; box-shadow: 0 4px 0 var(--ink);
+}
+.map-choice:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ink); }
+.map-choice:focus-visible { outline: 4px solid #9fe3ff; outline-offset: 3px; }
+.map-choice.is-santa { background: #fff3c8; }
+.map-choice__icon { flex: none; width: 40px; height: 40px; }
+.map-choice__icon svg { width: 100%; height: 100%; display: block; }
+.map-choice__name { flex: 1; }
+.map-choice__badge { flex: none; padding: .1em .55em; border: 2px solid var(--ink); border-radius: 999px; background: var(--gold); font-size: .72rem; }
 .marker--stop path { fill: #fff5e3aa; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .marker--stop.is-passed path { fill: var(--gold); }
 
@@ -235,6 +252,8 @@ a.btn { text-decoration: none; text-align: center; }
 .visit__end .btn--ghost { background: #0b1638aa; }
 .visit__burst { position: absolute; left: 50%; top: 40%; z-index: 17; }
 .visit__actor { transition: left .9s cubic-bezier(.3, 0, .3, 1); }
+/* La pista: el reno lo mueve el juego cuadro a cuadro (sin transición, o frenaría tarde). */
+.visit__actor.is-driven { transition: none; }
 
 /* Cosas para tocar: centradas en su punto, con un pulso que invita (en el lienzo de 1920×1080). */
 .visit-target {
@@ -260,6 +279,43 @@ a.btn { text-decoration: none; text-align: center; }
 .visit-target--regalo.is-taken, .visit-target--escondite.is-taken:not(.is-empty) { animation: target-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes target-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
 .visit-target--estrella.is-taken svg { filter: drop-shadow(0 0 14px #ffe58a); }
+/* El taller: las cajas están apoyadas en el piso (no flotan) y tienen su sombra. Al tocarlas, esa misma caja
+   queda envuelta con moño y etiqueta. */
+.visit-target--regalo { animation: none; }
+.visit-target--regalo::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: 2%; height: 14%; border-radius: 50%; background: #4a151d55; z-index: -1; }
+
+/* La pista: marca en el piso delante del trineo, con el resultado de cada intento. */
+.park-spot { position: absolute; height: 64px; translate: -50% -50%; z-index: 2; pointer-events: none; }
+.park-spot__pad { position: absolute; inset: 0; border: 6px dashed #fff5e3; border-radius: 50%; background: radial-gradient(closest-side, #fff6c8aa, #fff6c833 70%, transparent); box-shadow: 0 0 0 4px #4a151d33; }
+.park-spot__flake { position: absolute; top: 50%; translate: 0 -50%; font-style: normal; font-size: 40px; color: #fff; text-shadow: 0 2px 0 #4a151d; }
+.park-spot__flake--l { left: -30px; }
+.park-spot__flake--r { right: -30px; }
+.park-spot.is-hit .park-spot__pad { border-color: var(--gold); border-style: solid; background: radial-gradient(closest-side, #ffe58acc, #ffc73c55 70%, transparent); }
+.park-spot.is-early .park-spot__pad, .park-spot.is-late .park-spot__pad { border-color: #9fe3ff; }
+.park-spot__result {
+  position: absolute; left: 50%; bottom: 100%; translate: -50% -150px;
+  padding: .15em .7em; border: 4px solid var(--ink); border-radius: 999px; background: var(--cream); color: var(--ink);
+  font-size: 44px; white-space: nowrap; box-shadow: 0 5px 0 var(--ink);
+  animation: target-pop .4s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.park-spot.is-hit .park-spot__result { background: var(--gold); }
+.visit__brake-area { position: absolute; inset: 0; z-index: 1; }
+.visit__brake {
+  position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 19; translate: -50% 0;
+  min-width: min(84vw, 320px);
+}
+.visit__brake:disabled { opacity: .55; animation: none; }
+.visit__hits strong { color: #0b7a54; }
+.visit__count--park { white-space: nowrap; }
+@media (max-width: 360px) {
+  .visit__count--park { font-size: .88rem; }
+  .visit--estacionar.phase-play .visit__caption { top: calc(max(12px, env(safe-area-inset-top)) + 140px); }
+}
+/* En la pista el subtítulo va arriba: abajo están el piso con la marca y el botón para frenar. */
+.visit--estacionar.phase-play .visit__caption { top: calc(max(12px, env(safe-area-inset-top)) + 118px); bottom: auto; }
+/* Al terminar el taller y la pista, el resultado (regalos envueltos, reno en la marca) queda a la vista. */
+.visit--regalos.phase-done .visit__caption, .visit--estacionar.phase-done .visit__caption { top: calc(max(12px, env(safe-area-inset-top)) + 64px); bottom: auto; }
+@media (min-width: 700px) { .visit--estacionar.phase-play .visit__caption { top: calc(max(12px, env(safe-area-inset-top)) + 80px); } }
 .visit-target__ring { display: grid; place-items: center; width: 100%; height: 100%; border: 6px dashed #fff5e3; border-radius: 50%; background: #fff5e322; }
 .visit-target__ring--hide b { font-size: 60px; color: #fff5e3; text-shadow: 0 3px 0 var(--ink); }
 .visit-target--reno .visit-target__ring { border-color: var(--gold); }

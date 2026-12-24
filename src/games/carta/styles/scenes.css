@@ -373,6 +373,41 @@
   font-size: .92rem;
 }
 .write__family strong { color: var(--gold); font-weight: 650; }
+/* Celular: pista para encontrar las herramientas (están debajo de la carta) y botón final abajo. */
+.write__more {
+  min-height: 44px;
+  margin-top: 26px;
+  padding: 6px 16px;
+  border: 2px solid #fff5e3aa;
+  border-radius: 999px;
+  background: #0b163877;
+  color: var(--cream);
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 600;
+}
+.write__more span { display: inline-block; animation: more-bob 1.6s ease-in-out infinite; }
+@keyframes more-bob { 50% { translate: 0 3px; } }
+.write__more + .write__side { margin-top: 0; }
+.write__dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(#0b163800, #0b1638cc 40%);
+  pointer-events: none;
+  animation: dock-in .3s ease both;
+}
+.write__dock-btn { pointer-events: auto; min-height: 52px; min-width: min(80vw, 300px); }
+@keyframes dock-in { from { translate: 0 100%; } }
+/* Mientras se escribe (teclado abierto) el botón de abajo se esconde: no tapa ni la carta ni el teclado. */
+.write:has(textarea:focus, input:focus) .write__dock { display: none; }
+@media (max-width: 899px), (orientation: portrait) { .write__layout { padding-bottom: 96px; } }
+@media (prefers-reduced-motion: reduce) { .write__more span, .write__dock { animation: none; } }
 .write__family:hover { background: #0b163888; }
 
 @media (max-width: 420px) {
@@ -399,6 +434,7 @@
   .tools { grid-column: 3; grid-row: 1; align-self: center; margin-bottom: 90px; }
   .write__done { grid-column: 3; grid-row: 1; align-self: end; margin-bottom: 8vh; }
   .write__family { grid-column: 3; grid-row: 1; align-self: end; margin-bottom: 2vh; }
+  .write__more, .write__dock { display: none; }
   .sticker-tray { grid-template-columns: repeat(4, 1fr); }
 }
 

@@ -21,6 +21,8 @@ Se abre cuando la carta llega a la oficina de Papá Noel (juego 1, `/carta/`). E
 | Mapa | `screens/WorldMap.tsx` | El país elegido se pinta de dorado con su marcador "¡Acá estás vos!" y la cámara lo centra. Arriba, la isla del Polo Norte con la oficina, el taller y la pista; la cara de Papá Noel marca dónde está hoy. Herramientas: "¿Dónde anda Papá Noel?", "Polo Norte", "Mi país", "Ver el mundo" y zoom. Subtítulo: primero el saludo a tu país, después la novedad del día |
 | Visita | `visits/Visit.tsx` + `visits/specs.tsx` | Minijuego corto en el lugar: **llegada** (la cámara entra y alguien cuenta qué pasa) → **juego** (tocar cosas, cada toque con su reacción) → **final** (festejo, "Volver al mapa" o "Jugar de nuevo") |
 
+**Polo Norte de lejos**: si los tres lugares quedan a menos de un dedo de distancia en pantalla, se juntan en un solo marcador "Polo Norte" con su nombre a la vista. Al tocarlo se abre la lista de destinos (oficina, taller y pista, con "Acá anda Papá Noel" donde corresponde). De cerca, cada lugar muestra su nombre debajo.
+
 El mapa se mueve arrastrando (dedo o mouse), con la rueda, con las flechas y `+`/`−` del teclado (con el foco en el mapa) o con los botones. Cada lugar y marcador es un botón con nombre.
 
 ## Calendario (hora argentina)
@@ -30,8 +32,8 @@ El mapa se mueve arrastrando (dedo o mouse), con la rueda, con las flechas y `+`
 | Etapa | Cuándo | Papá Noel está en | Novedad | Visita |
 | --- | --- | --- | --- | --- |
 | `cartas` | Del 7 de enero al 10 de diciembre | Oficina | "¡Che, mirá cuántas cartas llegaron hoy!" | **Cartas**: tocar los sobres que vuelan para llevarlos a la mesa del duende (5) |
-| `regalos` | 11 al 17 de diciembre | Taller | "¡Uy, parece que un duende mezcló todas las etiquetas!" | **Regalos**: ponerle moño y etiqueta a cada regalo (4) |
-| `trineo` | 18 al 22 de diciembre | Pista de los renos | "¡Los renos están practicando cómo estacionar el trineo!" | **Estacionar**: tocar al reno para que frene (3 veces, de a una) |
+| `regalos` | 11 al 17 de diciembre | Taller | "¡Hay un montón de regalos esperando su moño y su etiqueta!" | **Regalos**: cuatro cajas de cartón en el piso; cada toque envuelve esa misma caja con moño y etiqueta (4) |
+| `trineo` | 18 al 22 de diciembre | Pista de los renos | "¡Los renos están practicando cómo estacionar el trineo!" | **Estacionar**: el reno trota hacia el trineo y hay que frenarlo sobre la marca del piso (3 intentos; cuentan los aciertos reales) |
 | `listo` | 23 de diciembre y 24 hasta las 19 h | Taller | "¡El trineo está listo! Bueno... casi." | **El último regalo**: buscarlo entre escondites (algunos vacíos, con chiste) |
 | `nochebuena` | 24 desde las 19 h hasta el 25 a las 6 h | De recorrido | "¡Ya salimos! Seguí el trineo por el recorrido mágico." | **Parada**: cargar de brillo el trineo tocando estrellas |
 | `navidad` | 25 desde las 6 h | Oficina | "Volvimos a casa, y los renos se ganaron una buena siesta." | **Siesta**: bajar las luces de la guirnalda de a poquito |
@@ -89,3 +91,24 @@ Capturas en `qa/screenshots/donde-anda/`.
 - Sin voces grabadas ni música propia (se usa la sintetizada de la carta).
 - Las poses nuevas de Work (Papá Noel señalando, envolviendo y sentado; duende clasificando y llevando; reno descansando y mirando el mapa) se usan tal cual. Work avisó que pueden necesitar una pasada de arte en manos y líneas.
 - Las paradas de Nochebuena comparten una sola escena (cielo, luna y la decoración de Work), con el nombre de la región. No hay arte por región.
+
+## Correcciones de la auditoría de jugabilidad de Work (sobre v0.9.0)
+
+Informe y capturas de Work en `auditorias/work-v0.9/`; comparativas antes/después en `qa/auditoria-work-v0.9/`.
+
+- **Taller** (`visits/specs.tsx`, `visits/Visit.tsx`):
+  - Los cuatro blancos son cajas de cartón **apoyadas en el piso** entre el duende y Papá Noel, sin flotar y con sombra.
+  - Cada toque transforma **esa misma caja** en un regalo con moño y etiqueta. El nombre accesible cambia de "Caja sin moño ni etiqueta" a "Regalo listo, con moño y etiqueta", y el contador dice "N de 4 regalos listos".
+  - La capa de Work con los regalos ya envueltos (`regalos`) no se usa en esta visita, porque contradecía la consigna. Sí se usa en "El último regalo".
+- **Pista** (`visits/parking.ts`):
+  - La marca está en el piso, justo delante del trineo, donde Work pintó al reno esperando.
+  - El reno trota de derecha a izquierda. "¡Frená, reno!" (o tocar la escena) lo deja donde está, y se mide contra la marca: *Frenó antes*, *¡Justo!* o *Se pasó*. Si nadie lo frena, se pasa.
+  - El contador muestra **Intento N de 3 · Aciertos: M**.
+  - El final depende de los aciertos (0, 1, 2 o 3). Nunca se festeja como acierto algo que no lo fue.
+  - Las vueltas duran 4,2 s, 3,6 s y 3,1 s, y la tolerancia es de ±70 unidades del lienzo.
+  - Con movimiento reducido, el reno igual avanza, porque es el juego, pero sin el trote.
+  - Al terminar el taller y la pista, el subtítulo sube para que el resultado quede a la vista.
+- **Mapa** (`screens/WorldMap.tsx`): grupo "Polo Norte" y lista de destinos (ver arriba).
+- **Pendiente, sin cambios en esta tanda:**
+  - Work no marca como error el punto P2 sobre la claridad de la recompensa ("Hoy en el Polo Norte" frente a repetir las actividades), y sería una función nueva.
+  - El taller y la oficina siguen usando escenarios interiores parecidos.

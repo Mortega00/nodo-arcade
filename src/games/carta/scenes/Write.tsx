@@ -61,6 +61,21 @@ export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
     area.scrollTop = area.scrollHeight
   })
 
+  // En el celular las ideas, los stickers y "¡Mi carta está lista!" quedan debajo de la carta: una pista
+  // los señala y, cuando ya hay texto, el botón final aparece abajo (salvo que ya se vea el de verdad, o que
+  // se esté escribiendo: con el teclado abierto no tapa nada).
+  const doneRef = useRef<HTMLButtonElement>(null)
+  const toolsRef = useRef<HTMLDivElement>(null)
+  const [doneInView, setDoneInView] = useState(true)
+  useEffect(() => {
+    const el = doneRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => setDoneInView(entry.isIntersecting))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  const showTools = () => toolsRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+
   const ready = letter.text.trim().length > 0
   const finish = () => {
     if (!ready) { setNudge(true); setMood('think'); return }
@@ -84,13 +99,16 @@ export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
           {/* Sentado en el borde de la carta: la punta del lápiz toca el papel (ancla "lapiz" de la pose). */}
           <div className="write__kid" aria-hidden="true" style={kidPlace}><Sprite character={kids[kid]} state={mood} /></div>
         </div>
+        <button className="write__more" onClick={showTools}>
+          Más abajo: ideas, stickers y enviar <span aria-hidden="true">↓</span>
+        </button>
 
         <aside className="write__side">
           <div className="write__buddy">
             <p className="bubble" aria-live="polite">{bubble}</p>
           </div>
 
-          <div className="tools">
+          <div className="tools" ref={toolsRef}>
             <p className="tools__label">Para empezar</p>
             <div className="chips">
               {starters.map(starter => (
@@ -125,7 +143,7 @@ export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
             </div>
           </div>
 
-          <button className={`btn btn--gold btn--big write__done${ready ? '' : ' is-waiting'}`} onClick={finish}>
+          <button ref={doneRef} className={`btn btn--gold btn--big write__done${ready ? '' : ' is-waiting'}`} onClick={finish}>
             ¡Mi carta está lista!
           </button>
           {/* Para familias: mandar la carta mágica sin escribir nada personal (solo con la carta vacía). */}
@@ -136,6 +154,11 @@ export function Write({ kid, letter, onChange, onBack, onDone }: Props) {
           )}
         </aside>
       </div>
+      {ready && !doneInView && (
+        <div className="write__dock" aria-hidden="true">
+          <button className="btn btn--gold write__dock-btn" onClick={finish} tabIndex={-1}>¡Mi carta está lista!</button>
+        </div>
+      )}
     </section>
   )
 }

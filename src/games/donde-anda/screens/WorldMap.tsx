@@ -79,6 +79,8 @@ export function WorldMap({ data, country, stage, today, onVisit, onStop, onPickC
   // Arriba del mundo hay cielo: la cámara puede subir un poco más, para ver la isla del Polo Norte entera.
   const t = cameraTransform(camera, view, { y: (ui.top - ui.bottom) / 2 / view.h }, WORLD, 'contain', { top: Math.max(ui.top, view.h * 0.32), bottom: ui.bottom })
   const go = (next: Camera) => { setCamera(next); play('whoosh') }
+  // De lejos, los tres lugares del Polo Norte quedan a menos de un dedo de distancia en pantalla: se agrupan.
+  const clustered = t.s * (PLACES.taller.x - PLACES.oficina.x) < 72
 
   // Lo que se cuenta: primero el saludo a tu país (si elegiste), después la novedad del día.
   const news = stageNews(stage, today)
@@ -93,7 +95,12 @@ export function WorldMap({ data, country, stage, today, onVisit, onStop, onPickC
   useLine(talk)
 
   // Lugar elegido en el mapa: tarjeta con "¡Entrar!".
-  const [card, setCard] = useState<{ title: string; text: string; action: () => void; cta: string } | null>(null)
+  // `choices`: la lista de destinos del Polo Norte (cuando los tres lugares se ven juntos, lejos).
+  const [card, setCard] = useState<{ title: string; text: string; action: () => void; cta: string; choices?: PlaceId[] } | null>(null)
+  const chooseDestination = () => {
+    play('pick')
+    setCard({ title: 'Polo Norte', text: '¿Adónde querés ir?', cta: '', action: () => {}, choices: Object.keys(PLACES) as PlaceId[] })
+  }
   const openPlace = (place: PlaceId) => {
     const here = where === place
     setCamera({ x: 1000, y: POLE_Y, zoom: portrait ? 4 : 3 })
@@ -207,10 +214,17 @@ export function WorldMap({ data, country, stage, today, onVisit, onStop, onPickC
             </g>
           </svg>
 
-          {/* Marcadores (botones de verdad: se tocan, se enfocan con Tab, tienen nombre). */}
-          {(Object.keys(PLACES) as PlaceId[]).map(place => (
+          {/* Marcadores (botones de verdad: se tocan, se enfocan con Tab, tienen nombre). De lejos, los tres
+              lugares quedarían encimados: se juntan en un solo "Polo Norte" que abre la lista de destinos. */}
+          {clustered ? (
+            <Marker x={1000} y={POLE_Y} className={`marker--place marker--pole${where !== 'ruta' ? ' is-santa' : ''}`} label="Polo Norte: elegir adónde ir (oficina, taller o pista)" onClick={chooseDestination}>
+              <PoleIcon />
+              <span className="marker__tag marker__tag--below">Polo Norte</span>
+            </Marker>
+          ) : (Object.keys(PLACES) as PlaceId[]).map(place => (
             <Marker key={place} x={PLACES[place].x} y={POLE_Y} className={`marker--place marker--${place}${where === place ? ' is-santa' : ''}`} label={`${PLACES[place].name}${where === place ? ': acá anda Papá Noel' : ''}`} onClick={() => openPlace(place)}>
               <PlaceIcon place={place} />
+              <span className="marker__tag marker__tag--below" aria-hidden="true">{SHORT[place]}</span>
             </Marker>
           ))}
           {stage === 'nochebuena' && ROUTE.slice(1, -1).map(stop => {
@@ -244,8 +258,21 @@ export function WorldMap({ data, country, stage, today, onVisit, onStop, onPickC
         <div className="map-card" role="dialog" aria-labelledby="map-card-title">
           <h3 id="map-card-title">{card.title}</h3>
           <p>{card.text}</p>
+          {card.choices && (
+            <ul className="map-card__choices">
+              {card.choices.map((place, i) => (
+                <li key={place}>
+                  <button className={`map-choice${where === place ? ' is-santa' : ''}`} onClick={() => openPlace(place)} autoFocus={i === 0}>
+                    <span className="map-choice__icon"><PlaceIcon place={place} /></span>
+                    <span className="map-choice__name">{PLACES[place].name}</span>
+                    {where === place && <span className="map-choice__badge">Acá anda Papá Noel</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="map-card__actions">
-            <button className="btn btn--gold" onClick={() => { play('pick'); card.action() }} autoFocus>{card.cta}</button>
+            {!card.choices && <button className="btn btn--gold" onClick={() => { play('pick'); card.action() }} autoFocus>{card.cta}</button>}
             <button className="btn btn--ghost" onClick={() => setCard(null)}>Seguir mirando</button>
           </div>
         </div>
@@ -271,11 +298,26 @@ export function WorldMap({ data, country, stage, today, onVisit, onStop, onPickC
   )
 }
 
+/** Nombre corto que se ve debajo de cada lugar del Polo Norte (el nombre completo es el del botón). */
+const SHORT: Record<PlaceId, string> = { oficina: 'Oficina', taller: 'Taller', pista: 'Pista' }
+
 function Marker({ x, y, className = '', label, onClick, children }: { x: number; y: number; className?: string; label: string; onClick: () => void; children: ReactNode }) {
   return (
     <button className={`marker ${className}`} style={{ left: x, top: y }} aria-label={label} onClick={onClick}>
       {children}
     </button>
+  )
+}
+
+/** El poste del Polo Norte (rayado, con estrella): el grupo de los tres lugares visto de lejos. */
+function PoleIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M8 42c4-5 28-5 32 0z" fill="#fff" stroke="#4a151d" strokeWidth="3" strokeLinejoin="round" />
+      <rect x="20" y="13" width="8" height="28" rx="2" fill="#fff5e3" stroke="#4a151d" strokeWidth="3" />
+      <path d="M20 19l8-4M20 26l8-4M20 33l8-4M20 40l8-4" stroke="#f22a39" strokeWidth="3.5" />
+      <path d="M24 2l3 6 6.5 1-4.7 4.5 1.2 6.5-6-3.2-6 3.2 1.2-6.5L14.5 9l6.5-1z" fill="#ffc73c" stroke="#4a151d" strokeWidth="2.5" strokeLinejoin="round" />
+    </svg>
   )
 }
 

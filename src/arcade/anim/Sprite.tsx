@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useReducedMotion } from '../motion'
 import type { Character, Clip, Frame, Pose } from './types'
+import { SpritePaused } from './pause'
 import './sprite.css'
 
 const debug = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === 'anim'
@@ -13,7 +14,9 @@ function useFrameIndex(clip: Clip, still: boolean, onEnd?: () => void) {
   const end = useRef(onEnd)
   useEffect(() => { end.current = onEnd })
   const hasEnd = Boolean(onEnd)
+  const paused = useContext(SpritePaused)
   useEffect(() => {
+    if (paused) return
     const finish = () => end.current?.()
     if (still) {
       if (!hasEnd) return
@@ -29,7 +32,7 @@ function useFrameIndex(clip: Clip, still: boolean, onEnd?: () => void) {
     }
     const t = window.setTimeout(() => setIndex(i => (i >= last ? 0 : i + 1)), frame.ms)
     return () => window.clearTimeout(t)
-  }, [clip, index, last, still, hasEnd])
+  }, [clip, index, last, still, hasEnd, paused])
   return index
 }
 

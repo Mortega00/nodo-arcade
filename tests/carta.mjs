@@ -7,14 +7,17 @@ import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 
+// Con NODO_URL=https://… prueba el sitio publicado en lugar del servidor local (capturas en qa/.publicado, fuera de git).
+const LIVE = process.env.NODO_URL?.replace(/\/$/, '')
+const SHOTS = LIVE ? 'qa/.publicado' : 'qa/screenshots'
 const PORT = 5198
 const server = await createServer({ server: { port: PORT, strictPort: true, host: '127.0.0.1' }, logLevel: 'error' })
-await server.listen()
-const origin = `http://127.0.0.1:${PORT}`
+if (!LIVE) await server.listen()
+const origin = LIVE ?? `http://127.0.0.1:${PORT}`
 const cartaURL = `${origin}/carta/`
 const SECRET = 'Quiero una bici violeta para Lupe'
 
-await mkdir('qa/screenshots/carta', { recursive: true })
+await mkdir(`${SHOTS}/carta`, { recursive: true })
 const browser = await chromium.launch({ headless: true })
 const errors = []
 const foreign = []
@@ -30,7 +33,7 @@ async function noOverflow(page, label) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   assert.ok(overflow <= 1, `${label}: desborde horizontal de ${overflow}px`)
 }
-const shot = (page, name) => page.screenshot({ path: `qa/screenshots/carta/${name}.png` })
+const shot = (page, name) => page.screenshot({ path: `${SHOTS}/carta/${name}.png` })
 /** Ninguna imagen rota: todas las que ya cargaron tienen tamaño real. */
 async function noBrokenImages(page, label) {
   const broken = await page.evaluate(() => [...document.images].filter(img => img.complete && img.naturalWidth === 0).map(img => img.src))
@@ -217,13 +220,13 @@ try {
 
     await page.getByText('Allá va tu carta, entre las estrellas.').waitFor({ timeout: 12000 })
     if (full) {
-      // Pausa: el viaje se queda quieto (el subtítulo no cambia) hasta tocar "Seguir".
+      // Pausa: el viaje se queda quieto (el subtítulo no cambia) hasta tocar "Reanudar".
       const pause = page.getByRole('button', { name: 'Pausa' })
       await pause.click()
       await page.locator('.journey.is-paused').waitFor()
       await page.waitForTimeout(4500)
       assert.equal(await page.getByText('Allá va tu carta, entre las estrellas.').count(), 1, 'El viaje avanzó en pausa')
-      await page.getByRole('button', { name: 'Seguir' }).click()
+      await page.getByRole('button', { name: 'Reanudar' }).click()
       // Una vez se mira el viaje entero: las tomas se encadenan solas hasta la casa.
       await page.getByText('Cruza el mundo entero, más rápido que un cometa.').waitFor({ timeout: 14000 })
       await shot(page, '6a-viaje-tierra-390')
@@ -431,9 +434,28 @@ try {
   // (solo encendido/apagado) son lo único que se guarda.
   const audio = await browser.newPage({ viewport: { width: 390, height: 844 } })
   watch(audio, 'sonido')
+  // El sitio publicado no trae el visor de QA del audio: ahí se mira el motor de sonido del navegador.
+  await audio.addInitScript(() => {
+    window.__audios = []
+    window.__notas = 0
+    const Native = window.AudioContext
+    window.AudioContext = class extends Native { constructor(...args) { super(...args); window.__audios.push(this) } }
+    for (const Node of [OscillatorNode, AudioBufferSourceNode]) {
+      const start = Node.prototype.start
+      Node.prototype.start = function (...args) { window.__notas++; return start.apply(this, args) }
+    }
+  })
   await audio.goto(cartaURL)
   await audio.getByRole('button', { name: 'Empezar' }).waitFor()
   await audio.waitForTimeout(800)
+  if (LIVE) {
+    assert.equal(await audio.evaluate(() => window.__audios.length), 0, 'Se creó el contexto de audio antes del primer gesto')
+    await audio.getByRole('button', { name: 'Empezar' }).click()
+    await audio.waitForFunction(() => window.__audios[0]?.state === 'running' && window.__notas > 0, null, { timeout: 8000 })
+    await audio.getByRole('button', { name: 'Silenciar' }).click()
+    await audio.getByRole('button', { name: 'Activar sonido' }).waitFor()
+    await audio.close()
+  } else {
   const snap = () => audio.evaluate(() => window.__cartaAudio())
   let a = await snap()
   assert.equal(a.unlocked, false, 'El audio arrancó antes de que la persona tocara algo')
@@ -455,6 +477,70 @@ try {
   await audio.getByRole('button', { name: 'Música apagada' }).click()
   assert.equal((await snap()).musicOn, true)
   await audio.close()
+  }
+
+  // ---------- Celular: encontrar las ideas y el botón final sin tapar la escritura ----------
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  watch(phone, 'celular')
+  await phone.goto(`${cartaURL}?escena=escribir`)
+  const more = phone.getByRole('button', { name: /Más abajo: ideas, stickers y enviar/ })
+  await more.waitFor()
+  const mb = await more.boundingBox()
+  assert.ok(mb.y + mb.height <= 844, `La pista de "más abajo" no se ve al entrar: ${JSON.stringify(mb)}`)
+  const dock = phone.locator('.write__dock')
+  assert.equal(await dock.count(), 0, 'El botón de abajo aparece con la carta vacía')
+  const paper = phone.getByRole('textbox', { name: 'Tu carta para Papá Noel' })
+  await paper.fill('Quiero un abrazo gigante para mi familia.')
+  await phone.waitForTimeout(200)
+  // Escribiendo (teclado abierto) el botón de abajo no aparece: no tapa ni la carta ni el teclado.
+  assert.equal(await dock.isVisible(), false, 'El botón de abajo tapa mientras se escribe')
+  await paper.blur()
+  await dock.waitFor()
+  await phone.waitForTimeout(500) // termina de entrar
+  const db = await dock.locator('button').boundingBox()
+  const pb = await paper.boundingBox()
+  assert.ok(db.y + db.height <= 844 && db.y >= pb.y + pb.height, `El botón de abajo tapa la carta: ${JSON.stringify({ db, pb })}`)
+  await shot(phone, 'escribir-celular-boton-390')
+  await more.click()
+  await phone.getByText('Ideas para pedir').waitFor()
+  await phone.waitForTimeout(900)
+  const tb = await phone.locator('.tools').boundingBox()
+  assert.ok(tb.y >= 0 && tb.y < 844 / 2, `"Más abajo" no lleva a las ideas: ${JSON.stringify(tb)}`)
+  await shot(phone, 'escribir-celular-ideas-390')
+  // Con el botón de verdad a la vista, el de abajo se va (nunca hay dos).
+  await phone.getByRole('button', { name: '¡Mi carta está lista!' }).scrollIntoViewIfNeeded()
+  await phone.waitForTimeout(300)
+  assert.equal(await dock.count(), 0, 'Quedaron dos botones de "¡Mi carta está lista!" a la vista')
+
+  // ---------- Papá Noel leyendo: Pausa (frena todo), Repetir y Seguir ----------
+  await phone.goto(`${cartaURL}?escena=casa&paso=sostiene&firma=Lupe`)
+  const caption = phone.locator('.office__caption')
+  await caption.getByText('¡Una cartita de Lupe!').waitFor({ timeout: 10000 })
+  await phone.waitForTimeout(600)
+  await phone.getByRole('button', { name: 'Pausa' }).click()
+  const world = () => phone.locator('.office__stage .stage__world').evaluate(el => getComputedStyle(el).transform)
+  const frozen = { text: await caption.innerText(), cam: await world(), santa: await phone.locator('.office__santa--up .sprite').first().getAttribute('data-state') }
+  await phone.waitForTimeout(5000)
+  assert.equal(await caption.innerText(), frozen.text, 'En pausa la lectura avanzó')
+  assert.equal(await world(), frozen.cam, 'En pausa la cámara siguió moviéndose')
+  assert.equal(await phone.locator('.office__santa--up .sprite').first().getAttribute('data-state'), frozen.santa, 'En pausa Papá Noel cambió de pose')
+  await shot(phone, 'oficina-pausa-390')
+  await phone.getByRole('button', { name: 'Reanudar' }).click()
+  // Repetir: la misma frase vuelve a empezar (no se pierde).
+  await phone.getByRole('button', { name: 'Repetir' }).click()
+  await phone.waitForTimeout(1500)
+  assert.equal(await caption.innerText(), frozen.text, 'Repetir no mantuvo la frase')
+  // Seguir: la próxima frase, sin esperar (lo que escribió el chico).
+  await phone.getByRole('button', { name: 'Seguir' }).click()
+  await caption.getByText('«Querido Papá Noel:').waitFor({ timeout: 3000 })
+  await shot(phone, 'oficina-seguir-390')
+  await phone.getByRole('button', { name: 'Seguir' }).click()
+  await caption.getByText('¡Qué hermoso que me hayas escrito!').waitFor({ timeout: 3000 })
+  // Una frase larga no se va antes de poder leerla: a los 5 s sigue en pantalla.
+  await phone.waitForTimeout(5000)
+  assert.ok((await caption.innerText()).includes('¡Qué hermoso que me hayas escrito!'), 'La frase larga desapareció antes de los 5 s')
+  await phone.close()
+  process.stdout.write('OK celular: pista y botón final al escribir; lectura con Pausa, Repetir y Seguir\n')
 
   assert.deepEqual(foreign, [], 'Hubo peticiones a otros sitios')
   assert.deepEqual(errors, [])

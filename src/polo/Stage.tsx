@@ -22,10 +22,18 @@ type Props = {
   className?: string
   children: ReactNode
   label?: string
+  /** Congela la cámara donde está (en pausa): no sigue viajando hasta que se suelta. */
+  frozen?: boolean
 }
 
-export function Stage({ camera, nudge, ms = 1400, className = '', children, label }: Props) {
+export function Stage({ camera, nudge, ms = 1400, className = '', children, label, frozen = false }: Props) {
   const ref = useRef<HTMLDivElement>(null)
+  const world = useRef<HTMLDivElement>(null)
+  // En pausa se lee dónde está la cámara en ese instante (a mitad de un viaje) y se queda ahí.
+  const [held, setHeld] = useState<string | null>(null)
+  useLayoutEffect(() => {
+    setHeld(frozen && world.current ? getComputedStyle(world.current).transform : null)
+  }, [frozen])
   const [view, setView] = useState(() => ({ w: typeof window === 'undefined' ? 390 : window.innerWidth, h: typeof window === 'undefined' ? 844 : window.innerHeight }))
   useLayoutEffect(() => {
     const el = ref.current
@@ -37,10 +45,12 @@ export function Stage({ camera, nudge, ms = 1400, className = '', children, labe
     return () => observer.disconnect()
   }, [])
   const { s, tx, ty } = cameraTransform(camera, view, nudge)
-  const style = { transform: `translate3d(${tx}px, ${ty}px, 0) scale(${s})`, transitionDuration: `${ms}ms` } as CSSProperties
+  const style = (held && held !== 'none'
+    ? { transform: held, transitionDuration: '0ms' }
+    : { transform: `translate3d(${tx}px, ${ty}px, 0) scale(${s})`, transitionDuration: `${ms}ms` }) as CSSProperties
   return (
     <div ref={ref} className={`stage ${className}`} role={label ? 'img' : undefined} aria-label={label}>
-      <div className="stage__world" style={style}>{children}</div>
+      <div ref={world} className="stage__world" style={style}>{children}</div>
     </div>
   )
 }

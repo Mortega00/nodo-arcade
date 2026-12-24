@@ -130,7 +130,7 @@ export function Journey({ onArrive }: { onArrive: () => void }) {
       <div className="journey__controls">
         <button className="btn btn--ghost journey__skip" onClick={() => { play('arrive'); onArrive() }}>Saltar el viaje</button>
         <button className="btn btn--ghost journey__pause" onClick={() => setPaused(p => !p)} aria-pressed={paused}>
-          <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span> {paused ? 'Seguir' : 'Pausa'}
+          <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span> {paused ? 'Reanudar' : 'Pausa'}
         </button>
       </div>
     </section>
