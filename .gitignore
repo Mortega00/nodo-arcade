@@ -28,3 +28,7 @@ art/source/geo/*.geojson
 
 # Capturas de las pruebas contra el sitio publicado
 qa/.publicado/
+
+# Todos los originales de arte en PNG (brand, carta, characters): el sitio usa sus versiones WebP, que sí se versionan.
+# Copia verificada fuera del repo, en _originales-arte (ver art/source/ORIGINALES.md).
+art/source/**/*.png
