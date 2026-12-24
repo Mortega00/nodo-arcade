@@ -20,3 +20,11 @@ art/source/donde-anda/**/*.png
 
 # Geografía de Natural Earth (original pesado; se regenera con scripts/prepare-geo.mjs)
 art/source/geo/*.geojson
+
+# Vínculo local con Vercel y variables de entorno: nunca se versionan
+.vercel/
+.env
+.env.*
+
+# Capturas de las pruebas contra el sitio publicado
+qa/.publicado/

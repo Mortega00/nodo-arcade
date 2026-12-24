@@ -12,8 +12,11 @@ const pages = {
   'donde-anda': 'donde-anda/index.html',
 }
 
+// Las tarjetas de WhatsApp y redes necesitan direcciones absolutas: Vercel informa el dominio de producción al compilar.
+const siteUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'nodo-arcade.vercel.app'}`
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), { name: 'site-url', transformIndexHtml: html => html.replaceAll('__SITE_URL__', siteUrl) }],
   build: {
     rollupOptions: {
       input: Object.fromEntries(Object.entries(pages).map(([name, file]) => [name, resolve(__dirname, file)])),

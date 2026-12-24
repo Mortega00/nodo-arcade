@@ -1,14 +1,23 @@
 # NODO Arcade
 
-Colección de minijuegos web navideños y argentinos, pensados primero para celular. Cada juego tiene su propia ruta, su bundle y sus assets: abrir uno no descarga los otros. La firma NODO aparece de forma discreta, al pie.
+Juegos navideños interactivos de NODO Digital, hechos en Argentina y pensados primero para celular. Son para chicos y familias: se juegan en el navegador, sin instalar nada ni crear una cuenta.
+
+**Sitio:** todavía sin publicar.
+
+## Juegos
 
 | Juego | Ruta | Para quién | Estado |
 | --- | --- | --- | --- |
-| Tu carta a Papá Noel | `/carta/` | Chicos y familias | Jugable (primera versión) · [docs/CARTA.md](docs/CARTA.md) |
-| Papá Noel está hasta las bolas | `/hasta-las-bolas/` | Adolescentes y adultos | Jugable · [docs/HASTA-LAS-BOLAS.md](docs/HASTA-LAS-BOLAS.md) |
+| Tu carta a Papá Noel | `/carta/` | Chicos y familias | Jugable · [docs/CARTA.md](docs/CARTA.md) |
+| ¿Dónde anda Papá Noel? | `/donde-anda/` | Chicos y familias | Jugable, se abre al mandar la carta · [docs/DONDE-ANDA.md](docs/DONDE-ANDA.md) |
 | ¿Cuánto falta para Navidad? | `/cuanto-falta/` | Familias | Próximamente (solo en el lobby) |
-| ¿Dónde anda Papá Noel? | `/donde-anda/` | Familias | Próximamente (solo en el lobby) |
 | Reyes Magos Express | `/reyes/` | Familias | Próximamente (solo en el lobby) |
+
+Fuera del catálogo infantil hay un juego de humor para adolescentes y adultos, [Papá Noel está hasta las bolas](docs/HASTA-LAS-BOLAS.md) (`/hasta-las-bolas/`). Se abre solo con el enlace directo: ni el lobby ni los juegos infantiles lo muestran.
+
+**Privacidad:** las cartas, los nombres y los deseos no salen del navegador ni se guardan. Solo se recuerdan en el dispositivo las preferencias de sonido, el progreso del juego y una marca anónima de "carta enviada". No hay analítica, ubicación ni pedidos a otros sitios.
+
+Cada juego tiene su propia ruta, su bundle y sus assets: abrir uno no descarga los otros.
 
 `/` es el lobby: lista los juegos desde `src/arcade/games.ts`.
 
@@ -22,20 +31,22 @@ npm run dev        # http://127.0.0.1:5173/  ·  /carta/  ·  /hasta-las-bolas/
 ## Comprobar
 
 ```powershell
-npm run check      # lint + build + test:smoke (juego 1) + test:carta (juego 2 y lobby)
+npx playwright install chromium   # solo la primera vez
+npm run check                     # lint + build + todas las pruebas
 ```
 
-Cada prueba levanta su propio servidor Vite (5199 y 5198) y usa el Chromium de Playwright. Las capturas quedan en `qa/screenshots/`.
+Cada prueba levanta su propio servidor Vite y usa el Chromium de Playwright. Las capturas quedan en `qa/screenshots/`.
 
-## Stack
+## Tecnologías
 
-React 19 + TypeScript + Vite 7 + CSS. **Sin motor de juegos ni librerías de animación**: los juegos son puestas en escena (escenas, beats, cámaras), no simulaciones. Alcanzan transiciones y keyframes CSS (todo `transform`/`opacity`), un canvas chico para partículas y Web Audio para el sonido. Las únicas dependencias nuevas de esta etapa son dos tipografías autoalojadas: Fredoka y Patrick Hand.
+React 19 + TypeScript + Vite 7 + CSS. **Sin motor de juegos ni librerías de animación**: los juegos son puestas en escena (escenas, beats, cámaras), no simulaciones. Alcanzan transiciones y keyframes CSS (todo `transform`/`opacity`), un canvas chico para partículas y Web Audio para el sonido. Las tipografías están autoalojadas (Fontsource).
 
 ## Estructura
 
 ```
 index.html                  Lobby            → src/hub/
 carta/index.html            Juego 2          → src/games/carta/
+donde-anda/index.html       Juego 3          → src/games/donde-anda/
 hasta-las-bolas/index.html  Juego 1          → src/games/hasta-las-bolas/
 src/
   arcade/                   Compartido entre juegos
@@ -61,4 +72,10 @@ docs/                       Un documento por juego + ASSETS.md (arte del juego 1
 3. Si tiene personajes, definirlos con el motor de `src/arcade/anim` (ver docs/CARTA.md, "Arquitectura de personajes").
 4. Sumar su prueba en `tests/` y al script `test`.
 
-El sitio se publica como archivos estáticos (`dist/`): cada ruta tiene su `index.html`, así que no hace falta configurar redirecciones en el hosting.
+## Publicación
+
+El sitio se publica en Vercel como archivos estáticos (`dist/`). Cada push a `main` lo actualiza; el resto de las ramas no publica. Paso a paso: [docs/PUBLICAR.md](docs/PUBLICAR.md).
+
+## Derechos
+
+El código, los personajes y las ilustraciones son de NODO Digital: que el repositorio sea público no da permiso para reutilizarlos. Las tipografías tienen licencia SIL Open Font y la geografía sale de Natural Earth (dominio público).
