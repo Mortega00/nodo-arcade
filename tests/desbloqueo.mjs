@@ -81,7 +81,8 @@ async function expectOpen(page, label) {
 /** Del sobre a la oficina, salteando las animaciones (el envío se completa igual: la marca se anota al llegar). */
 async function sendToOffice(page) {
   await page.getByRole('button', { name: '¡Mi carta está lista!' }).click()
-  await page.getByRole('button', { name: '¡Llevarla al buzón!' }).click({ timeout: 15000 })
+  // La animación del sobre dura unos 14,7 s antes de habilitar el botón.
+  await page.getByRole('button', { name: '¡Llevarla al buzón!' }).click({ timeout: 30000 })
   await page.getByRole('button', { name: 'Saltar', exact: true }).click()
   await page.getByRole('button', { name: 'Saltar el viaje' }).click()
   await page.getByRole('button', { name: 'Saltar al final' }).click()
