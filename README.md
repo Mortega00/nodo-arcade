@@ -74,7 +74,7 @@ docs/                       Un documento por juego + ASSETS.md (arte del juego 1
 
 ## Publicación
 
-El sitio se publica en Vercel como archivos estáticos (`dist/`). Cada push a `main` lo actualiza; el resto de las ramas no publica. Paso a paso: [docs/PUBLICAR.md](docs/PUBLICAR.md).
+El sitio se publica en Cloudflare Pages como archivos estáticos (`dist/`). Cada push a `main` lo actualiza; el resto de las ramas no publica. Paso a paso: [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
 ## Derechos
 

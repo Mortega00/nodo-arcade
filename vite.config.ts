@@ -12,8 +12,10 @@ const pages = {
   'donde-anda': 'donde-anda/index.html',
 }
 
-// Las tarjetas de WhatsApp y redes necesitan direcciones absolutas: Vercel informa el dominio de producción al compilar.
-const siteUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'nodo-arcade.vercel.app'}`
+// Las tarjetas de WhatsApp y redes necesitan direcciones absolutas. Cloudflare Pages informa al compilar la dirección
+// de cada despliegue (https://{hash}.{proyecto}.pages.dev): sin el hash queda la de producción. SITE_URL la reemplaza
+// si algún día hay un dominio propio.
+const siteUrl = process.env.SITE_URL ?? process.env.CF_PAGES_URL?.replace(/^https:\/\/[^.]+\.(?=[^.]+\.pages\.dev)/, 'https://') ?? 'https://nodo-arcade.pages.dev'
 
 export default defineConfig({
   plugins: [react(), { name: 'site-url', transformIndexHtml: html => html.replaceAll('__SITE_URL__', siteUrl) }],
