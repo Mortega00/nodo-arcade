@@ -33,7 +33,7 @@ git switch desarrollo
 Uno o dos minutos después del push a `main`, el sitio queda actualizado. Para comprobarlo con las mismas pruebas, pero contra el sitio real:
 
 ```powershell
-$env:NODO_URL = "https://DOMINIO-DEL-SITIO"
+$env:NODO_URL = "https://nodo-arcade.pages.dev"
 npm test
 Remove-Item Env:NODO_URL
 ```

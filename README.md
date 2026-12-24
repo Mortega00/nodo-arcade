@@ -2,7 +2,7 @@
 
 Juegos navideños interactivos de NODO Digital, hechos en Argentina y pensados primero para celular. Son para chicos y familias: se juegan en el navegador, sin instalar nada ni crear una cuenta.
 
-**Sitio:** todavía sin publicar.
+**Sitio:** https://nodo-arcade.pages.dev/
 
 ## Juegos
 
